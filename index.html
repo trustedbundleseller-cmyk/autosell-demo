@@ -1,1 +1,88 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUTOSELL | Member Portal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fa;font-family:Arial;color:#172033}
+header{background:#111c36;color:white;padding:22px}
+header h2{margin:0;color:#42d6a4}
+header p{margin:7px 0 0;color:#ccd5e7}
+main{max-width:600px;margin:20px auto;padding:15px}
+.card{background:white;border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 14px #17203312}
+input{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:9px}
+button{background:#087d61;color:white;border:0;padding:13px 18px;border-radius:9px;width:100%;font-weight:bold;margin-top:8px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+nav button{background:#17233e}
+.small{color:#68738a;font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h2>AUTOSELL</h2>
+<p>Member Portal</p>
+</header>
+<main>
+<section class="card" id="login">
+<h2>Member Login</h2>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loginMember()">Login</button>
+<p class="small">Demo interface only. Secure account registration will be added with backend authentication.</p>
+</section>
+
+<section class="hidden" id="dashboard">
+<div class="card">
+<h2>Welcome, Member!</h2>
+<p>Your Member ID: <b id="memberId">AS1001</b></p>
+<p class="small">AUTOSELL Member Dashboard</p>
+</div>
+<div class="card">
+<h3>Member Services</h3>
+<nav>
+<button onclick="show('orders')">My Orders</button>
+<button onclick="show('wallet')">Wallet</button>
+<button onclick="show('referral')">Referral</button>
+<button onclick="show('team')">My Team</button>
+</nav>
+</div>
+<div class="card" id="orders"><h3>My Orders</h3><p class="small">Your product orders will appear here.</p></div>
+<div class="card" id="wallet"><h3>Wallet</h3><p class="small">Payment history will appear here. No real balance or payouts are connected.</p></div>
+<div class="card" id="referral">
+<h3>Invite Members</h3>
+<p>Your demo referral code: <b>AUTO1001</b></p>
+<button onclick="share()">Share Invite</button>
+</div>
+<div class="card" id="team"><h3>My Team</h3><p class="small">Invited members will appear here after backend setup.</p></div>
+<button onclick="logout()">Logout</button>
+</section>
+</main>
+<script>
+function loginMember(){
+let e=document.getElementById('email').value;
+let p=document.getElementById('password').value;
+if(!e||!p){alert('Enter email and password');return;}
+document.getElementById('login').classList.add('hidden');
+document.getElementById('dashboard').classList.remove('hidden');
+}
+function logout(){
+document.getElementById('dashboard').classList.add('hidden');
+document.getElementById('login').classList.remove('hidden');
+}
+function show(id){
+document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+function share(){
+let url=location.href+'?ref=AUTO1001';
+if(navigator.share){navigator.share({title:'AUTOSELL',url:url});}
+else if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>alert('Invite link copied'));}
+else{alert(url);}
+}
+</script>
+</body>
+</html>
+
