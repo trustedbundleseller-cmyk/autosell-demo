@@ -25,6 +25,7 @@ module.exports = async (req, res) => {
   }
 
   try {
+    // Customer login verification
     const authHeader = req.headers.authorization || "";
     const idToken = authHeader.startsWith("Bearer ")
       ? authHeader.substring(7)
@@ -33,22 +34,34 @@ module.exports = async (req, res) => {
     if (!idToken) {
       return res.status(401).json({
         success: false,
-        message: "Login required"
+        message: "Please login first"
       });
     }
 
     const decoded = await admin.auth().verifyIdToken(idToken);
     const uid = decoded.uid;
 
-    const { packageId, payinName, payinPhone } = req.body || {};
+    const {
+      packageId,
+      payinName,
+      payinPhone
+    } = req.body || {};
 
     if (!packageId || !payinName || !payinPhone) {
       return res.status(400).json({
         success: false,
-        message: "Package, name and phone are required"
+        message: "Package, name and phone required"
       });
     }
 
+    if (!/^[0-9]{10}$/.test(String(payinPhone))) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter valid 10 digit phone number"
+      });
+    }
+
+    // Read package from Firestore
     const packageRef = db
       .collection("creditPackages")
       .doc(String(packageId));
@@ -73,22 +86,27 @@ module.exports = async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        message: "Invalid or inactive package"
+        message: "Invalid or inactive credit package"
       });
     }
 
     const amount = Number(creditPackage.amount).toFixed(2);
     const credits = Number(creditPackage.credits);
 
+    // Create unique order number
     const merchantOrderNo =
-      "SL" + Date.now() + crypto.randomBytes(4).toString("hex");
+      "SL" +
+      Date.now() +
+      crypto.randomBytes(4).toString("hex");
 
     const baseUrl = process.env.APP_BASE_URL;
+    const apiToken = process.env.SILKPAY_API_TOKEN;
 
-    if (!baseUrl || !process.env.SILKPAY_API_TOKEN) {
+    if (!baseUrl || !apiToken) {
       throw new Error("PAYMENT_ENV_NOT_CONFIGURED");
     }
 
+    // Save order before contacting gateway
     const orderRef = db
       .collection("paymentOrders")
       .doc(merchantOrderNo);
@@ -105,12 +123,13 @@ module.exports = async (req, res) => {
       createdAt: admin.firestore.FieldValue.serverTimestamp()
     });
 
+    // Create SilkPay payment
     const gatewayResponse = await fetch(
       "https://api.silkpay.live/merchant/api/payin/create",
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.SILKPAY_API_TOKEN}`,
+          Authorization: `Bearer ${apiToken}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
@@ -120,32 +139,37 @@ module.exports = async (req, res) => {
           payinName: String(payinName).trim(),
           payinPhone: String(payinPhone).trim(),
           payinEmail: decoded.email || "",
-          notifyUrl: `${baseUrl}/payin-webhook`,
-          returnUrl: `${baseUrl}/payment-success`
+          notifyUrl: `${baseUrl}/api/payin-webhook`,
+          returnUrl: `${baseUrl}/`
         })
       }
     );
 
-    const data = await gatewayResponse.json();
-    const paymentData = data?.data || {};
+    const gatewayData = await gatewayResponse.json();
+
+    const paymentData = gatewayData?.data || {};
     const cashierUrl = paymentData.cashierUrl;
     const gatewayOrderNo = paymentData.gatewayOrderNo;
 
-    if (!gatewayResponse.ok || !cashierUrl || !gatewayOrderNo) {
+    if (
+      !gatewayResponse.ok ||
+      !cashierUrl ||
+      !gatewayOrderNo
+    ) {
       await orderRef.update({
         status: "failed",
-        gatewayResponse: {
-          message: data?.message || "Gateway create failed"
-        },
         updatedAt: admin.firestore.FieldValue.serverTimestamp()
       });
 
+      console.error("SilkPay response:", gatewayData);
+
       return res.status(502).json({
         success: false,
-        message: "Unable to create payment"
+        message: gatewayData?.message || "Payment creation failed"
       });
     }
 
+    // Save gateway order details
     await orderRef.update({
       gatewayOrderNo,
       status: "pending",
@@ -159,12 +183,12 @@ module.exports = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("PAYIN ERROR:", error.message);
+    console.error("PAYIN ERROR:", error);
 
     return res.status(500).json({
       success: false,
       message: error.message === "PAYMENT_ENV_NOT_CONFIGURED"
-        ? "Payment environment is not configured"
+        ? "Payment environment not configured"
         : "Payment creation failed"
     });
   }
