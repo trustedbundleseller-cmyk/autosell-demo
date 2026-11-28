@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SHURAKSHA LIFE</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif;padding-bottom:76px}
@@ -38,244 +39,347 @@ nav span{display:block;font-size:21px;margin-bottom:4px}
 hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 </style>
 </head>
+
 <body>
 
 <header>
- SHURAKSHA LIFE
- <span style="font-size:11px;color:#cce4ff">DEMO</span>
+SHURAKSHA LIFE
+<span style="font-size:11px;color:#cce4ff">WELCOME</span>
 </header>
 
 <main>
 
 <!-- HOME -->
 <section id="home" class="page active">
- <div class="wallet">
-  MY WALLET
-  <strong>₹0.00</strong>
-  <small>Demo balance only</small>
- </div>
- <h2>Company Products</h2>
- <div id="homeProducts" class="grid"></div>
- <div class="notice">For product information, availability and purchase enquiries, please contact us through WhatsApp. No investment returns or payouts are offered here.</div>
+
+<div class="wallet">
+MY WALLET
+<strong>₹0.00</strong>
+<small>Wallet services are currently unavailable</small>
+</div>
+
+<h2>Company Products</h2>
+<div id="homeProducts" class="grid"></div>
+
+<div class="notice">
+For product information, availability and purchase enquiries, please contact us through WhatsApp. This website does not offer investment returns or payouts. Online payment and wallet services are currently unavailable.
+</div>
+
 </section>
 
 <!-- BUYING AND SELLING -->
 <section id="trade" class="page">
- <h2>My Buying</h2>
- <div class="item">
-  <p>For product enquiries and purchase assistance, contact our team.</p>
-  <a class="contact" href="https://wa.me/919279332163?text=Hello%2C%20I%20need%20product%20purchase%20assistance" target="_blank">CONTACT WHATSAPP</a>
- </div>
- <hr>
- <h2>My Selling</h2>
- <div class="item">
-  <p class="muted">Selling and resale are not available on this demo website.</p>
-  <a class="contact" href="https://wa.me/919279332163?text=Hello%2C%20I%20have%20a%20product%20enquiry" target="_blank">CONTACT WHATSAPP</a>
- </div>
+
+<h2>My Buying</h2>
+
+<div class="item">
+<p>For product enquiries and purchase assistance, contact our team.</p>
+<a class="contact"
+href="https://wa.me/919279332163?text=Hello%2C%20I%20need%20product%20purchase%20assistance"
+target="_blank" rel="noopener">CONTACT WHATSAPP</a>
+</div>
+
+<hr>
+
+<h2>My Selling</h2>
+
+<div class="item">
+<p class="muted">Selling and resale services are currently unavailable.</p>
+<a class="contact"
+href="https://wa.me/919279332163?text=Hello%2C%20I%20have%20a%20product%20enquiry"
+target="_blank" rel="noopener">CONTACT WHATSAPP</a>
+</div>
+
 </section>
 
 <!-- BANK / UPI -->
 <section id="bank" class="page">
- <h2>Bank / UPI Details</h2>
- <div class="notice">Demo screen only. Do not enter real bank account numbers, UPI PINs, passwords or payment credentials here.</div>
 
- <div class="item">
-  <h3>Payment Methods</h3>
-  <label>Choose Payment Method</label>
-  <select id="paymentMethod">
-   <option>UPI ID</option>
-   <option>Google Pay Business</option>
-   <option>PhonePe Business</option>
-   <option>Paytm Business</option>
-   <option>BharatPe Business</option>
-   <option>Bank Account</option>
-  </select>
-  <label>UPI ID / Account Reference</label>
-  <input placeholder="Demo only" disabled>
-  <label>Account Holder Name</label>
-  <input placeholder="Demo only" disabled>
-  <label>Bank Name</label>
-  <input placeholder="Demo only" disabled>
-  <label>IFSC Code</label>
-  <input placeholder="Demo only" disabled>
-  <button class="buy" onclick="alert('Secure payment setup is not enabled in this demo.')">Continue to Secure Setup</button>
- </div>
+<h2>Bank / UPI Details</h2>
 
- <div class="item">
-  <h3>Withdrawal Method</h3>
-  <label>Choose Withdrawal Method</label>
-  <select id="withdrawMethod">
-   <option>UPI</option>
-   <option>Google Pay Business</option>
-   <option>PhonePe Business</option>
-   <option>Paytm Business</option>
-   <option>BharatPe Business</option>
-   <option>Bank Transfer (NEFT/IMPS)</option>
-  </select>
-  <button class="buy" onclick="alert('Withdrawals are not available in this demo.')">Withdrawal Setup</button>
- </div>
+<div class="notice">
+Payment and withdrawal services are currently unavailable. Do not enter bank account numbers, UPI PINs, passwords or payment credentials on this page.
+</div>
 
- <div class="item">
-  <h3>Withdrawal History</h3>
-  <p class="muted">No withdrawals recorded.</p>
- </div>
+<div class="item">
+<h3>Payment Methods</h3>
+
+<label>Choose Payment Method</label>
+<select id="paymentMethod">
+<option>UPI ID</option>
+<option>Google Pay Business</option>
+<option>PhonePe Business</option>
+<option>Paytm Business</option>
+<option>BharatPe Business</option>
+<option>Bank Account</option>
+</select>
+
+<label>UPI ID / Account Reference</label>
+<input placeholder="Service unavailable" disabled>
+
+<label>Account Holder Name</label>
+<input placeholder="Service unavailable" disabled>
+
+<label>Bank Name</label>
+<input placeholder="Service unavailable" disabled>
+
+<label>IFSC Code</label>
+<input placeholder="Service unavailable" disabled>
+
+<button class="buy" onclick="alert('Payment services are currently unavailable.')">
+Payment Setup
+</button>
+</div>
+
+<div class="item">
+<h3>Withdrawal Method</h3>
+
+<label>Choose Withdrawal Method</label>
+<select id="withdrawMethod">
+<option>UPI</option>
+<option>Google Pay Business</option>
+<option>PhonePe Business</option>
+<option>Paytm Business</option>
+<option>BharatPe Business</option>
+<option>Bank Transfer (NEFT/IMPS)</option>
+</select>
+
+<button class="buy" onclick="alert('Withdrawal services are currently unavailable.')">
+Withdrawal Setup
+</button>
+</div>
+
+<div class="item">
+<h3>Withdrawal History</h3>
+<p class="muted">No withdrawal records available.</p>
+</div>
+
 </section>
 
 <!-- PROFILE -->
 <section id="profile" class="page">
- <h2>My Profile</h2>
- <div class="item">
-  <b>Member ID: SL1001</b>
-  <p class="muted">Demo Member Account</p>
- </div>
 
- <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
- <button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
- <button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
- <button class="menu" onclick="openDetail('referral')">Referral / Invite　›</button>
- <button class="menu" onclick="openDetail('team')">My Team　›</button>
- <button class="menu" onclick="openDetail('history')">Transaction History　›</button>
- <button class="menu" onclick="openDetail('settings')">Settings　›</button>
- <button class="menu" onclick="openDetail('support')">Contact Support　›</button>
- <button class="menu" onclick="logout()">Logout　›</button>
+<h2>My Profile</h2>
 
- <div id="detail" class="item" style="display:none">
-  <button class="smallbtn" onclick="backProfile()">← Back</button>
-  <div id="detailContent"></div>
- </div>
+<div class="item">
+<b>Member ID: Not Assigned</b>
+<p class="muted">Account details are not connected.</p>
+</div>
+
+<button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
+<button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
+<button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
+<button class="menu" onclick="openDetail('referral')">Referral / Invite　›</button>
+<button class="menu" onclick="openDetail('team')">My Team　›</button>
+<button class="menu" onclick="openDetail('history')">Transaction History　›</button>
+<button class="menu" onclick="openDetail('settings')">Settings　›</button>
+<button class="menu" onclick="openDetail('support')">Contact Support　›</button>
+<button class="menu" onclick="logout()">Logout　›</button>
+
+<div id="detail" class="item" style="display:none">
+<button class="smallbtn" onclick="backProfile()">← Back</button>
+<div id="detailContent"></div>
+</div>
+
 </section>
 </main>
 
 <nav>
- <button class="active" onclick="tab('home',this)"><span>⌂</span>Home</button>
- <button onclick="tab('trade',this)"><span>⇄</span>Buying/Selling</button>
- <button onclick="tab('bank',this)"><span>▣</span>Bank/UPI</button>
- <button onclick="tab('profile',this)"><span>👤</span>Profile</button>
+<button class="active" onclick="tab('home',this)">
+<span>⌂</span>Home
+</button>
+
+<button onclick="tab('trade',this)">
+<span>⇄</span>Buying/Selling
+</button>
+
+<button onclick="tab('bank',this)">
+<span>▣</span>Bank/UPI
+</button>
+
+<button onclick="tab('profile',this)">
+<span>👤</span>Profile
+</button>
 </nav>
 
 <script>
+
 const companies=[
- ["Hindustan Unilever","🧴",1000],
- ["ITC","🍪",1500],
- ["Dabur","🌿",2000],
- ["Tata Consumer Products","☕",2500],
- ["Nestlé India","🥛",3000],
- ["Britannia","🍞",3500],
- ["Godrej Consumer Products","🏠",4000],
- ["Marico","🧴",4500],
- ["Amul","🧈",5000],
- ["Procter & Gamble","🧼",7000],
- ["Samsung","📱",8000],
- ["Bajaj Electricals","💡",10000]
+["Hindustan Unilever","🧴",1000],
+["ITC","🍪",1500],
+["Dabur","🌿",2000],
+["Tata Consumer Products","☕",2500],
+["Nestlé India","🥛",3000],
+["Britannia","🍞",3500],
+["Godrej Consumer Products","🏠",4000],
+["Marico","🧴",4500],
+["Amul","🧈",5000],
+["Procter & Gamble","🧼",7000],
+["Samsung","📱",8000],
+["Bajaj Electricals","💡",10000]
 ];
 
 const referralID="SL1001";
 const whatsappNumber="919279332163";
 
 function productCard(c,i){
- const message=encodeURIComponent("Hello, I want product details about "+c[0]+". Price shown: ₹"+c[2].toLocaleString("en-IN"));
- const link="https://wa.me/"+whatsappNumber+"?text="+message;
 
- return `<div class="card">
-  <div class="photo">${c[1]}</div>
-  <div class="name">${c[0]}</div>
-  <div class="info">Quantity: 100</div>
-  <div class="price">₹${c[2].toLocaleString("en-IN")}</div>
-  <a class="contact" href="${link}" target="_blank" rel="noopener">CONTACT WHATSAPP</a>
- </div>`;
+const message=encodeURIComponent(
+"Hello, I want product details about "+c[0]+
+". Price shown: ₹"+c[2].toLocaleString("en-IN")
+);
+
+const link="https://wa.me/"+whatsappNumber+"?text="+message;
+
+return `
+<div class="card">
+<div class="photo">${c[1]}</div>
+<div class="name">${c[0]}</div>
+<div class="info">For availability, contact us</div>
+<div class="price">₹${c[2].toLocaleString("en-IN")}</div>
+<a class="contact" href="${link}" target="_blank" rel="noopener">
+CONTACT WHATSAPP
+</a>
+</div>`;
 }
 
 function loadProducts(){
- document.getElementById("homeProducts").innerHTML=
- companies.map(productCard).join("");
+document.getElementById("homeProducts").innerHTML=
+companies.map(productCard).join("");
 }
 
 function tab(id,button){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
 }
 
 function openDetail(type){
- let d=document.getElementById("detail");
- document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
- d.style.display="block";
- let html="";
 
- if(type==="personal"){
-  html=`<h3>Personal Details</h3>
-  <label>Full Name</label><input id="pname" placeholder="Enter your name">
-  <label>Date of Birth</label><input id="dob" type="date">
-  <label>Location</label><input id="location" placeholder="City / State">
-  <label>Gender</label>
-  <select id="gender"><option>Select</option><option>Male</option><option>Female</option><option>Other</option></select>
-  <button onclick="alert('Demo only. Secure profile saving requires a backend.')">Save Demo Details</button>`;
- }
+let d=document.getElementById("detail");
 
- if(type==="kyc"){
-  html=`<h3>KYC Verification</h3>
-  <p>Aadhaar Verification: <span class="status">Not Verified</span></p>
-  <p>PAN Verification: <span class="status">Not Verified</span></p>
-  <div class="notice">Do not upload Aadhaar or PAN to this demo. Real verification must use a legally authorized, secure KYC provider.</div>
-  <button onclick="alert('Secure KYC provider integration is required.')">Start Secure KYC</button>`;
- }
+document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
 
- if(type==="government"){
-  html=`<h3>Government Registration & Approval</h3>
-  <p>Company registration: <span class="status">Not Submitted</span></p>
-  <p>Government approval: <span class="status">Not Verified</span></p>
-  <p>Registration number: Not provided</p>
-  <p>Approval certificate: Not provided</p>
-  <div class="notice">Only genuine verified registrations and approvals can be displayed.</div>`;
- }
+d.style.display="block";
 
- if(type==="referral"){
-  html=`<h3>Referral / Invite</h3>
-  <p>Your Unique Referral ID</p>
-  <h2>${referralID}</h2>
-  <p class="muted">Referral count will update after backend integration.</p>
-  <button onclick="copyReferral()">Copy Referral ID</button>`;
- }
+let html="";
 
- if(type==="team"){
-  html=`<h3>My Team</h3><p>Joined Members: 0</p><p class="muted">Demo team list. Real member records need a secure backend.</p>`;
- }
+if(type==="personal"){
+html=`
+<h3>Personal Details</h3>
+<p class="muted">Profile saving is not currently available.</p>
+<label>Full Name</label>
+<input placeholder="Profile service unavailable" disabled>
+<label>Date of Birth</label>
+<input type="date" disabled>
+<label>Location</label>
+<input placeholder="Profile service unavailable" disabled>
+<label>Gender</label>
+<select disabled>
+<option>Select</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+`;
+}
 
- if(type==="history"){
-  html=`<h3>Transaction History</h3>
-  <p class="muted">No transactions recorded in this demo.</p>`;
- }
+if(type==="kyc"){
+html=`
+<h3>KYC Verification</h3>
+<p>Aadhaar Verification: <span class="status">Not Available</span></p>
+<p>PAN Verification: <span class="status">Not Available</span></p>
+<div class="notice">
+KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.
+</div>
+`;
+}
 
- if(type==="settings"){
-  html=`<h3>Settings</h3><p>Account preferences</p><p>Language: English</p><p>Security: Backend integration pending</p>`;
- }
+if(type==="government"){
+html=`
+<h3>Government Registration & Approval</h3>
+<p>Company registration: <span class="status">Not Submitted</span></p>
+<p>Government approval: <span class="status">Not Verified</span></p>
+<p>Registration number: Not provided</p>
+<p>Approval certificate: Not provided</p>
+<div class="notice">
+Only genuine verified registrations and approvals can be displayed.
+</div>
+`;
+}
 
- if(type==="support"){
-  html=`<h3>Contact Support</h3>
-  <p>Contact our customer support team through WhatsApp.</p>
-  <a class="contact" href="https://wa.me/919279332163?text=Hello%2C%20I%20need%20SHURAKSHA%20LIFE%20support" target="_blank" rel="noopener">CONTACT WHATSAPP</a>`;
- }
+if(type==="referral"){
+html=`
+<h3>Referral / Invite</h3>
+<p>Your Referral ID</p>
+<h2>${referralID}</h2>
+<p class="muted">Referral service is not currently connected.</p>
+<button onclick="copyReferral()">Copy Referral ID</button>
+`;
+}
 
- document.getElementById("detailContent").innerHTML=html;
+if(type==="team"){
+html=`
+<h3>My Team</h3>
+<p>Joined Members: 0</p>
+<p class="muted">Member records are not currently connected.</p>
+`;
+}
+
+if(type==="history"){
+html=`
+<h3>Transaction History</h3>
+<p class="muted">No transaction records available.</p>
+`;
+}
+
+if(type==="settings"){
+html=`
+<h3>Settings</h3>
+<p>Account preferences</p>
+<p>Language: English</p>
+<p>Security: Account security service is not connected.</p>
+`;
+}
+
+if(type==="support"){
+html=`
+<h3>Contact Support</h3>
+<p>Contact our customer support team through WhatsApp.</p>
+<a class="contact"
+href="https://wa.me/919279332163?text=Hello%2C%20I%20need%20SHURAKSHA%20LIFE%20support"
+target="_blank" rel="noopener">
+CONTACT WHATSAPP
+</a>
+`;
+}
+
+document.getElementById("detailContent").innerHTML=html;
 }
 
 function backProfile(){
- document.getElementById("detail").style.display="none";
- document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
+document.getElementById("detail").style.display="none";
+document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
 }
 
 function copyReferral(){
- if(navigator.clipboard){
-  navigator.clipboard.writeText(referralID).then(()=>alert("Referral ID copied"));
- }else alert("Your Referral ID: "+referralID);
+if(navigator.clipboard){
+navigator.clipboard.writeText(referralID).then(()=>{
+alert("Referral ID copied");
+});
+}else{
+alert("Your Referral ID: "+referralID);
+}
 }
 
 function logout(){
- alert("Demo logout. Real secure login is not connected yet.");
+alert("Login service is not currently connected.");
 }
 
 loadProducts();
+
 </script>
 </body>
 </html>
