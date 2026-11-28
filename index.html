@@ -5,89 +5,277 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SHURAKSHA LIFE</title>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif}
-header{background:#102b49;color:white;padding:18px;display:flex;align-items:center;justify-content:space-between}
-header h2{margin:0;font-size:20px}
-.contact{background:#25D366;color:white;padding:12px 16px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block}
-.hero{background:linear-gradient(135deg,#102b49,#087b61);color:white;text-align:center;padding:45px 18px}
-.hero h1{margin:0 0 12px}
-main{max-width:1050px;margin:auto;padding:18px}
-.section-title{text-align:center;margin:28px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.product{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 12px #0001}
-.product h3{color:#102b49}
-.price{font-size:23px;font-weight:bold;color:#087b61;margin:14px 0}
-.product a{display:block;text-align:center}
-.info{background:white;padding:20px;margin-top:20px;border-radius:12px;line-height:1.7}
-footer{background:#102b49;color:white;text-align:center;padding:25px;margin-top:35px}
-footer a{color:#8ee7bd}
-@media(max-width:480px){header h2{font-size:16px}.hero h1{font-size:25px}}
+body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif;padding-bottom:76px}
+header{background:#102b49;color:white;padding:18px;font-size:21px;font-weight:bold;display:flex;justify-content:space-between}
+main{max-width:700px;margin:auto;padding:14px}
+.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:18px 0 12px}
+h3{font-size:16px}
+.wallet{background:linear-gradient(120deg,#102b49,#2875a7);color:white;padding:20px;border-radius:14px}
+.wallet strong{font-size:28px;display:block;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card,.item{background:white;padding:13px;border-radius:12px;box-shadow:0 2px 8px #0001;margin-bottom:10px}
+.photo{height:105px;background:#edf2f8;border-radius:9px;display:grid;place-items:center;font-size:48px;margin-bottom:10px}
+.name{font-size:14px;font-weight:bold;min-height:34px}
+.info{font-size:13px;margin:8px 0}
+.price{font-size:20px;font-weight:bold;color:#174b78;margin:8px 0}
+button{border:0;border-radius:8px;background:#1768b5;color:white;padding:11px 14px;font-weight:bold;cursor:pointer}
+.buy{width:100%;margin-top:10px}
+.contact{display:block;text-align:center;text-decoration:none;background:#25D366;color:white;border-radius:8px;padding:11px 10px;font-weight:bold;margin-top:10px}
+.menu{display:block;width:100%;text-align:left;background:white;color:#17243a;border:1px solid #e1e6ed;margin:7px 0;padding:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:8px;margin:6px 0 12px;background:white}
+label{font-size:13px;font-weight:bold}
+.muted{font-size:12px;color:#758399}
+.notice{background:#fff3dc;color:#76530b;padding:12px;border-radius:9px;font-size:12px;margin:12px 0}
+.status{display:inline-block;padding:5px 9px;border-radius:15px;background:#fff0d5;color:#865d0a;font-size:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 2px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001;z-index:10}
+nav button{background:white;color:#65748a;font-size:11px;padding:5px 0}
+nav button.active{color:#1768b5}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+.smallbtn{font-size:12px;padding:8px}
+hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 </style>
 </head>
-
 <body>
 
 <header>
-<h2>SHURAKSHA LIFE</h2>
-<a class="contact" href="https://wa.me/919279332163" target="_blank">CONTACT</a>
+ SHURAKSHA LIFE
+ <span style="font-size:11px;color:#cce4ff">DEMO</span>
 </header>
 
-<section class="hero">
-<h1>WELCOME TO SHURAKSHA LIFE</h1>
-<p>Explore our products and contact our support team.</p>
-<a class="contact" href="https://wa.me/919279332163" target="_blank">CONTACT WHATSAPP</a>
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+ <div class="wallet">
+  MY WALLET
+  <strong>₹0.00</strong>
+  <small>Demo balance only</small>
+ </div>
+ <h2>Company Products</h2>
+ <div id="homeProducts" class="grid"></div>
+ <div class="notice">For product information, availability and purchase enquiries, please contact us through WhatsApp. No investment returns or payouts are offered here.</div>
 </section>
 
-<main>
-<h2 class="section-title">OUR PRODUCTS</h2>
+<!-- BUYING AND SELLING -->
+<section id="trade" class="page">
+ <h2>My Buying</h2>
+ <div class="item">
+  <p>For product enquiries and purchase assistance, contact our team.</p>
+  <a class="contact" href="https://wa.me/919279332163?text=Hello%2C%20I%20need%20product%20purchase%20assistance" target="_blank">CONTACT WHATSAPP</a>
+ </div>
+ <hr>
+ <h2>My Selling</h2>
+ <div class="item">
+  <p class="muted">Selling and resale are not available on this demo website.</p>
+  <a class="contact" href="https://wa.me/919279332163?text=Hello%2C%20I%20have%20a%20product%20enquiry" target="_blank">CONTACT WHATSAPP</a>
+ </div>
+</section>
 
-<div class="grid" id="products">
+<!-- BANK / UPI -->
+<section id="bank" class="page">
+ <h2>Bank / UPI Details</h2>
+ <div class="notice">Demo screen only. Do not enter real bank account numbers, UPI PINs, passwords or payment credentials here.</div>
 
-<div class="product">
-<h3>Digital Product 1</h3>
-<p>Product details and information.</p>
-<div class="price">₹100</div>
-<a class="contact" href="https://wa.me/919279332163?text=Hello%2C%20I%20want%20details%20about%20Digital%20Product%201" target="_blank">CONTACT WHATSAPP</a>
-</div>
+ <div class="item">
+  <h3>Payment Methods</h3>
+  <label>Choose Payment Method</label>
+  <select id="paymentMethod">
+   <option>UPI ID</option>
+   <option>Google Pay Business</option>
+   <option>PhonePe Business</option>
+   <option>Paytm Business</option>
+   <option>BharatPe Business</option>
+   <option>Bank Account</option>
+  </select>
+  <label>UPI ID / Account Reference</label>
+  <input placeholder="Demo only" disabled>
+  <label>Account Holder Name</label>
+  <input placeholder="Demo only" disabled>
+  <label>Bank Name</label>
+  <input placeholder="Demo only" disabled>
+  <label>IFSC Code</label>
+  <input placeholder="Demo only" disabled>
+  <button class="buy" onclick="alert('Secure payment setup is not enabled in this demo.')">Continue to Secure Setup</button>
+ </div>
 
-<div class="product">
-<h3>Digital Product 2</h3>
-<p>Product details and information.</p>
-<div class="price">₹200</div>
-<a class="contact" href="https://wa.me/919279332163?text=Hello%2C%20I%20want%20details%20about%20Digital%20Product%202" target="_blank">CONTACT WHATSAPP</a>
-</div>
+ <div class="item">
+  <h3>Withdrawal Method</h3>
+  <label>Choose Withdrawal Method</label>
+  <select id="withdrawMethod">
+   <option>UPI</option>
+   <option>Google Pay Business</option>
+   <option>PhonePe Business</option>
+   <option>Paytm Business</option>
+   <option>BharatPe Business</option>
+   <option>Bank Transfer (NEFT/IMPS)</option>
+  </select>
+  <button class="buy" onclick="alert('Withdrawals are not available in this demo.')">Withdrawal Setup</button>
+ </div>
 
-<div class="product">
-<h3>Digital Product 3</h3>
-<p>Product details and information.</p>
-<div class="price">₹300</div>
-<a class="contact" href="https://wa.me/919279332163?text=Hello%2C%20I%20want%20details%20about%20Digital%20Product%203" target="_blank">CONTACT WHATSAPP</a>
-</div>
+ <div class="item">
+  <h3>Withdrawal History</h3>
+  <p class="muted">No withdrawals recorded.</p>
+ </div>
+</section>
 
-</div>
+<!-- PROFILE -->
+<section id="profile" class="page">
+ <h2>My Profile</h2>
+ <div class="item">
+  <b>Member ID: SL1001</b>
+  <p class="muted">Demo Member Account</p>
+ </div>
 
-<div class="info">
-<h2>ABOUT US</h2>
-<p>Welcome to SHURAKSHA LIFE. Contact us for product information and customer assistance.</p>
-</div>
+ <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
+ <button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
+ <button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
+ <button class="menu" onclick="openDetail('referral')">Referral / Invite　›</button>
+ <button class="menu" onclick="openDetail('team')">My Team　›</button>
+ <button class="menu" onclick="openDetail('history')">Transaction History　›</button>
+ <button class="menu" onclick="openDetail('settings')">Settings　›</button>
+ <button class="menu" onclick="openDetail('support')">Contact Support　›</button>
+ <button class="menu" onclick="logout()">Logout　›</button>
 
-<div class="info">
-<h2>CUSTOMER SUPPORT</h2>
-<p>For any questions, contact our WhatsApp support.</p>
-<a class="contact" href="https://wa.me/919279332163" target="_blank">CONTACT WHATSAPP</a>
-</div>
-
+ <div id="detail" class="item" style="display:none">
+  <button class="smallbtn" onclick="backProfile()">← Back</button>
+  <div id="detailContent"></div>
+ </div>
+</section>
 </main>
 
-<footer>
-<h3>SHURAKSHA LIFE</h3>
-<p>Customer Support</p>
-<a href="https://wa.me/919279332163" target="_blank">WhatsApp Contact</a>
-<p>© 2026 SHURAKSHA LIFE</p>
-</footer>
+<nav>
+ <button class="active" onclick="tab('home',this)"><span>⌂</span>Home</button>
+ <button onclick="tab('trade',this)"><span>⇄</span>Buying/Selling</button>
+ <button onclick="tab('bank',this)"><span>▣</span>Bank/UPI</button>
+ <button onclick="tab('profile',this)"><span>👤</span>Profile</button>
+</nav>
 
+<script>
+const companies=[
+ ["Hindustan Unilever","🧴",1000],
+ ["ITC","🍪",1500],
+ ["Dabur","🌿",2000],
+ ["Tata Consumer Products","☕",2500],
+ ["Nestlé India","🥛",3000],
+ ["Britannia","🍞",3500],
+ ["Godrej Consumer Products","🏠",4000],
+ ["Marico","🧴",4500],
+ ["Amul","🧈",5000],
+ ["Procter & Gamble","🧼",7000],
+ ["Samsung","📱",8000],
+ ["Bajaj Electricals","💡",10000]
+];
+
+const referralID="SL1001";
+const whatsappNumber="919279332163";
+
+function productCard(c,i){
+ const message=encodeURIComponent("Hello, I want product details about "+c[0]+". Price shown: ₹"+c[2].toLocaleString("en-IN"));
+ const link="https://wa.me/"+whatsappNumber+"?text="+message;
+
+ return `<div class="card">
+  <div class="photo">${c[1]}</div>
+  <div class="name">${c[0]}</div>
+  <div class="info">Quantity: 100</div>
+  <div class="price">₹${c[2].toLocaleString("en-IN")}</div>
+  <a class="contact" href="${link}" target="_blank" rel="noopener">CONTACT WHATSAPP</a>
+ </div>`;
+}
+
+function loadProducts(){
+ document.getElementById("homeProducts").innerHTML=
+ companies.map(productCard).join("");
+}
+
+function tab(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function openDetail(type){
+ let d=document.getElementById("detail");
+ document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
+ d.style.display="block";
+ let html="";
+
+ if(type==="personal"){
+  html=`<h3>Personal Details</h3>
+  <label>Full Name</label><input id="pname" placeholder="Enter your name">
+  <label>Date of Birth</label><input id="dob" type="date">
+  <label>Location</label><input id="location" placeholder="City / State">
+  <label>Gender</label>
+  <select id="gender"><option>Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+  <button onclick="alert('Demo only. Secure profile saving requires a backend.')">Save Demo Details</button>`;
+ }
+
+ if(type==="kyc"){
+  html=`<h3>KYC Verification</h3>
+  <p>Aadhaar Verification: <span class="status">Not Verified</span></p>
+  <p>PAN Verification: <span class="status">Not Verified</span></p>
+  <div class="notice">Do not upload Aadhaar or PAN to this demo. Real verification must use a legally authorized, secure KYC provider.</div>
+  <button onclick="alert('Secure KYC provider integration is required.')">Start Secure KYC</button>`;
+ }
+
+ if(type==="government"){
+  html=`<h3>Government Registration & Approval</h3>
+  <p>Company registration: <span class="status">Not Submitted</span></p>
+  <p>Government approval: <span class="status">Not Verified</span></p>
+  <p>Registration number: Not provided</p>
+  <p>Approval certificate: Not provided</p>
+  <div class="notice">Only genuine verified registrations and approvals can be displayed.</div>`;
+ }
+
+ if(type==="referral"){
+  html=`<h3>Referral / Invite</h3>
+  <p>Your Unique Referral ID</p>
+  <h2>${referralID}</h2>
+  <p class="muted">Referral count will update after backend integration.</p>
+  <button onclick="copyReferral()">Copy Referral ID</button>`;
+ }
+
+ if(type==="team"){
+  html=`<h3>My Team</h3><p>Joined Members: 0</p><p class="muted">Demo team list. Real member records need a secure backend.</p>`;
+ }
+
+ if(type==="history"){
+  html=`<h3>Transaction History</h3>
+  <p class="muted">No transactions recorded in this demo.</p>`;
+ }
+
+ if(type==="settings"){
+  html=`<h3>Settings</h3><p>Account preferences</p><p>Language: English</p><p>Security: Backend integration pending</p>`;
+ }
+
+ if(type==="support"){
+  html=`<h3>Contact Support</h3>
+  <p>Contact our customer support team through WhatsApp.</p>
+  <a class="contact" href="https://wa.me/919279332163?text=Hello%2C%20I%20need%20SHURAKSHA%20LIFE%20support" target="_blank" rel="noopener">CONTACT WHATSAPP</a>`;
+ }
+
+ document.getElementById("detailContent").innerHTML=html;
+}
+
+function backProfile(){
+ document.getElementById("detail").style.display="none";
+ document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
+}
+
+function copyReferral(){
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(referralID).then(()=>alert("Referral ID copied"));
+ }else alert("Your Referral ID: "+referralID);
+}
+
+function logout(){
+ alert("Demo logout. Real secure login is not connected yet.");
+}
+
+loadProducts();
+</script>
 </body>
 </html>
