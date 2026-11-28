@@ -7,141 +7,141 @@
 <title>SHURAKSHA LIFE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f5f9;color:#17243a;font-family:Arial;padding-bottom:75px}
-header{background:#102c4b;color:white;padding:19px;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:21px;letter-spacing:1px}
-main{max-width:680px;margin:auto;padding:14px}
+body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial;padding-bottom:75px}
+header{background:#102c4b;color:white;padding:19px;font-size:22px;font-weight:bold}
+main{max-width:700px;margin:auto;padding:14px}
 .page{display:none}.page.active{display:block}
-.wallet{background:linear-gradient(120deg,#102c4b,#2875a7);color:white;padding:20px;border-radius:15px;margin-bottom:16px}
-.wallet small{color:#dcecff}.amount{font-size:28px;font-weight:bold;margin:8px 0}
-h2{font-size:19px;margin:20px 0 12px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
-.card,.item{background:white;border-radius:12px;padding:14px;box-shadow:0 2px 8px #17243a0d}
-.logo{height:55px;background:#edf3f9;border-radius:9px;display:grid;place-items:center;font-size:27px;margin-bottom:10px}
-.card b{font-size:14px}.muted{color:#758399;font-size:12px}
-.price{font-size:18px;font-weight:bold;margin:9px 0}
-button{border:0;border-radius:8px;background:#1767b1;color:white;padding:11px 13px;font-weight:bold;cursor:pointer}
-button:disabled{background:#aab4c1}
-.full{width:100%;margin-top:8px}
+.wallet{background:#153e66;color:white;padding:20px;border-radius:15px;margin-bottom:18px}
+.amount{font-size:28px;font-weight:bold;margin:8px 0}
+h2{font-size:19px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border-radius:13px;padding:11px;box-shadow:0 2px 9px #0001}
+.photo{height:105px;background:#edf2f8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:55px;margin-bottom:10px}
+.name{font-size:14px;font-weight:bold;min-height:34px}
+.info{font-size:13px;margin-top:8px;color:#596579}
+.price{font-size:20px;font-weight:bold;margin:8px 0;color:#173e65}
+.return{background:#fff3dc;padding:8px;border-radius:8px;margin-top:8px;font-size:13px}
+.buy{width:100%;padding:11px;background:#1768b5;color:white;border:0;border-radius:8px;font-weight:bold;margin-top:10px}
 nav{position:fixed;bottom:0;left:0;right:0;background:white;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 2px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001}
-nav button{background:white;color:#65748a;font-size:11px;padding:5px 0}
-nav button.active{color:#1767b1;background:#edf5ff}
-nav span{display:block;font-size:21px;margin-bottom:4px}
-.profile-btn{display:block;width:100%;text-align:left;background:white;color:#17243a;border:1px solid #e7ebf0;margin:7px 0}
-.notice{background:#fff4d9;color:#70510b;padding:12px;border-radius:9px;font-size:12px;margin:12px 0}
-#toast{display:none;position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#17243a;color:white;padding:12px;border-radius:9px}
+nav button{background:white;border:0;color:#65748a;font-size:11px}
+nav button.active{color:#1768b5}
+nav span{display:block;font-size:22px;margin-bottom:4px}
+.item{background:white;padding:14px;border-radius:10px;margin:10px 0}
+.menu{display:block;width:100%;padding:14px;background:white;color:#17243a;border:1px solid #ddd;border-radius:8px;text-align:left;margin:7px 0}
+.notice{background:#fff3dc;padding:12px;border-radius:9px;font-size:12px;margin:14px 0}
 </style>
 </head>
 <body>
-<header>
- <b>SHURAKSHA LIFE</b>
- <span style="font-size:11px;color:#c9e7ff">DEMO</span>
-</header>
+<header>SHURAKSHA LIFE</header>
 <main>
+
 <section id="home" class="page active">
  <div class="wallet">
   <small>MY WALLET · DEMO</small>
   <div class="amount">₹0.00</div>
-  <small>Demo display only — no real funds</small>
+  <small>Demo display only</small>
  </div>
- <h2>Welcome to SHURAKSHA LIFE</h2>
- <p class="muted">Explore our brand catalogue</p>
- <div class="grid" id="homeBrands"></div>
- <div class="notice">Demo catalogue only. No company partnership or product authorization is implied.</div>
+ <h2>Company Products</h2>
+ <div class="products" id="homeProducts"></div>
+ <div class="notice">10% is an illustrative calculation only, not a promised investment return. No real payment is enabled.</div>
 </section>
 
 <section id="buying" class="page">
- <h2>Brand Products</h2>
- <p class="muted">Select a brand to view its sample catalogue.</p>
- <div class="grid" id="buyBrands"></div>
- <div id="brandProducts"></div>
+ <h2>Buying</h2>
+ <div class="products" id="buyProducts"></div>
 </section>
 
 <section id="trade" class="page">
- <h2>My Buying</h2><div id="orders"></div>
- <h2>My Selling</h2><div id="sales"></div>
+ <h2>My Buying</h2>
+ <div id="orders"></div>
+ <h2>My Selling</h2>
+ <div id="sales"></div>
 </section>
 
 <section id="profile" class="page">
  <h2>My Profile</h2>
- <div class="item"><b>Member ID: SL1001</b><p class="muted">Demo Member Account</p></div>
- <div id="menu">
-  <button class="profile-btn" onclick="detail('Personal Details')">Personal Details　›</button>
-  <button class="profile-btn" onclick="detail('Bank / UPI Details')">Bank / UPI Details　›</button>
-  <button class="profile-btn" onclick="detail('KYC Verification')">KYC Verification　›</button>
-  <button class="profile-btn" onclick="detail('Government Approval')">Government Approval　›</button>
-  <button class="profile-btn" onclick="detail('Referral / Invite')">Referral / Invite　›</button>
-  <button class="profile-btn" onclick="detail('My Team')">My Team　›</button>
-  <button class="profile-btn" onclick="detail('Transaction History')">Transaction History　›</button>
-  <button class="profile-btn" onclick="detail('Settings')">Settings　›</button>
-  <button class="profile-btn" onclick="detail('Help & Support')">Help & Support　›</button>
-  <button class="profile-btn" onclick="detail('About SHURAKSHA LIFE')">About Us　›</button>
- </div>
- <div id="details" style="display:none" class="item">
-  <button onclick="back()" style="background:#64748b">← Back</button>
-  <h3 id="detailTitle"></h3><p id="detailText"></p>
+ <div class="item">Member ID: SL1001</div>
+ <button class="menu" onclick="show('Personal Details')">Personal Details</button>
+ <button class="menu" onclick="show('Bank / UPI Details')">Bank / UPI Details</button>
+ <button class="menu" onclick="show('KYC Verification')">KYC Verification</button>
+ <button class="menu" onclick="show('Government Approval')">Government Approval</button>
+ <button class="menu" onclick="show('Referral / Invite')">Referral / Invite</button>
+ <button class="menu" onclick="show('My Team')">My Team</button>
+ <button class="menu" onclick="show('Transaction History')">Transaction History</button>
+ <button class="menu" onclick="show('Settings')">Settings</button>
+ <div id="profileInfo" class="item" style="display:none">
+  <button onclick="document.getElementById('profileInfo').style.display='none'">Back</button>
+  <h3 id="profileTitle"></h3>
+  <p id="profileText"></p>
  </div>
 </section>
 </main>
+
 <nav>
  <button class="active" onclick="tab('home',this)"><span>⌂</span>Home</button>
  <button onclick="tab('buying',this)"><span>🛍</span>Buying</button>
  <button onclick="tab('trade',this)"><span>⇄</span>Buying/Selling</button>
  <button onclick="tab('profile',this)"><span>👤</span>Profile</button>
 </nav>
-<div id="toast"></div>
+
 <script>
-const brands=[
- ["Hindustan Unilever","🧴",["Soap","Shampoo","Personal Care"],1000],
- ["ITC","🍪",["Foods","Biscuits","Personal Care"],1500],
- ["Dabur","🌿",["Healthcare","Personal Care","Foods"],2000],
- ["Tata Consumer Products","☕",["Tea","Coffee","Packaged Foods"],2500],
- ["Nestlé India","🥛",["Milk Products","Coffee","Foods"],3000],
- ["Britannia","🍞",["Biscuits","Bread","Dairy"],3500],
- ["Godrej Consumer Products","🏠",["Home Care","Personal Care"],4000],
- ["Marico","🛢️",["Hair Care","Edible Oils"],4500],
- ["Amul","🥛",["Milk","Butter","Dairy Products"],5000],
- ["Procter & Gamble","🧼",["Personal Care","Home Care"],7000],
- ["Samsung","📱",["Mobiles","Electronics","Appliances"],8000],
- ["Bajaj Electricals","💡",["Fans","Lighting","Appliances"],10000]
+const companies=[
+ ["Hindustan Unilever","🧴",1000],
+ ["ITC","🍪",1500],
+ ["Dabur","🌿",2000],
+ ["Tata Consumer Products","☕",2500],
+ ["Nestlé India","🥛",3000],
+ ["Britannia","🍞",3500],
+ ["Godrej Consumer Products","🏠",4000],
+ ["Marico","🧴",4500],
+ ["Amul","🧈",5000],
+ ["Procter & Gamble","🧼",7000],
+ ["Samsung","📱",8000],
+ ["Bajaj Electricals","💡",10000]
 ];
+
 let orders=[],sales=[];
-function toast(t){let x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",2200)}
-function tab(id,b){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");if(id==="trade")render()}
-function brandCard(b,i){return `<div class="card"><div class="logo">${b[1]}</div><b>${b[0]}</b><p class="muted">Brand catalogue</p><button class="full" onclick="viewBrand(${i})">View Products</button></div>`}
-function init(){document.getElementById("homeBrands").innerHTML=brands.map(brandCard).join("");document.getElementById("buyBrands").innerHTML=brands.map(brandCard).join("")}
-function viewBrand(i){
- let b=brands[i],html=`<h2>${b[0]} – Sample Categories</h2><p class="muted">These are category examples, not verified live inventory or official brand listings.</p><div class="grid">`;
- b[2].forEach((p,j)=>{html+=`<div class="card"><div class="logo">${b[1]}</div><b>${p}</b><p class="muted">Sample catalogue item</p><div class="price">Price to be confirmed</div><button class="full" onclick="toast('Actual supplier and product price must be added first')">Product Details</button></div>`});
- document.getElementById("brandProducts").innerHTML=html+"</div>";
+
+function card(c,i){
+ let ret=c[2]*0.10;
+ return `<div class="card">
+ <div class="photo">${c[1]}</div>
+ <div class="name">${c[0]}</div>
+ <div class="info">Quantity: 1</div>
+ <div class="price">₹${c[2].toLocaleString("en-IN")}</div>
+ <div class="return">
+ Returns calculation: ₹${ret.toLocaleString("en-IN")}<br>
+ Percent: 10% (illustrative only)
+ </div>
+ <button class="buy" onclick="buy(${i})">Buy</button>
+ </div>`;
 }
-function detail(t){
- document.getElementById("menu").style.display="none";document.getElementById("details").style.display="block";
- document.getElementById("detailTitle").textContent=t;
- let messages={
- "Bank / UPI Details":"Demo only. Do not enter real bank details here. Secure backend and verified payment provider are required.",
- "KYC Verification":"Not submitted. Real KYC needs a secure authorized verification provider.",
- "Government Approval":"Not verified. No government approval is claimed by this demo.",
- "Referral / Invite":"Demo referral code: SHURAKSHA1001. No referral payouts enabled.",
- "My Team":"No demo members yet.",
- "Transaction History":"No real payment transactions. Demo history only.",
- "Personal Details":"Demo member SL1001. Real account registration is not connected.",
- "Settings":"Demo settings. Account security will be added in the production system.",
- "Help & Support":"Support service will be connected in the production website.",
- "About SHURAKSHA LIFE":"Product catalogue demo. No brand partnership is implied."
- };
- document.getElementById("detailText").textContent=messages[t]||"Demo information";
+
+function load(){
+ document.getElementById("homeProducts").innerHTML=companies.map(card).join("");
+ document.getElementById("buyProducts").innerHTML=companies.map(card).join("");
 }
-function back(){document.getElementById("menu").style.display="block";document.getElementById("details").style.display="none"}
-function render(){
- document.getElementById("orders").innerHTML=orders.length?orders.map(o=>{
- let left=3600000-(Date.now()-o.time),ready=left<=0;
- return `<div class="item"><b>${o.name}</b><p>Demo order · ₹${o.price}</p><p class="muted">${ready?"Waiting period completed":"Time remaining: "+Math.ceil(left/60000)+" minutes"}</p><button ${ready?"":"disabled"} onclick="sell(${o.id})">Sell Demo</button></div>`
- }).join(""):'<div class="item muted">No demo purchases.</div>';
- document.getElementById("sales").innerHTML=sales.length?sales.map(o=>`<div class="item">${o.name}<p class="muted">Demo sale recorded. No money transferred.</p></div>`).join(""):'<div class="item muted">No demo sales.</div>';
+
+function buy(i){
+ alert("Demo only: No payment has been collected. A real product, supplier and verified payment system must be connected before purchasing.");
 }
-function sell(id){let o=orders.find(x=>x.id===id);if(!o||Date.now()-o.time<3600000)return toast("One-hour wait not completed");orders=orders.filter(x=>x.id!==id);sales.push(o);render();toast("Demo sale recorded")}
-init();setInterval(render,60000);
+
+function tab(id,b){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");
+}
+
+function show(title){
+ document.getElementById("profileInfo").style.display="block";
+ document.getElementById("profileTitle").textContent=title;
+ document.getElementById("profileText").textContent=
+ title==="Government Approval"?"Status: Not verified. No government approval is claimed by this demo.":
+ title==="Bank / UPI Details"?"Demo only. Do not enter actual bank details.":
+ "This feature is a demo placeholder. Real secure service is not connected.";
+}
+load();
 </script>
 </body>
 </html>
