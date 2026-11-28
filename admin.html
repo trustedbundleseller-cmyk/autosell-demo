@@ -12,16 +12,20 @@ header{padding:18px;background:#141c30;font-size:21px;font-weight:bold}
 main{max-width:950px;margin:auto;padding:16px}
 .card{background:#141c30;padding:18px;margin:14px 0;border:1px solid #293650;border-radius:12px}
 input,select{width:100%;padding:13px;margin:8px 0;background:#0b1020;color:white;border:1px solid #40516e;border-radius:8px}
-button{padding:11px 14px;background:#087b61;color:white;border:0;border-radius:8px;margin:4px}
+button{padding:11px 14px;background:#087b61;color:white;border:0;border-radius:8px;margin:4px;cursor:pointer}
+button.danger{background:#a52b3b}
+button.secondary{background:#40516e}
 nav{display:flex;flex-wrap:wrap;gap:5px;margin:15px 0}
 nav button{background:#263854}
 nav button.active{background:#087b61}
 .panel{display:none}
 .panel.active{display:block}
 small{color:#aab7ce}
-.staff{border:1px solid #40516e;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+.staff,.product{border:1px solid #40516e;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
 #app{display:none}
 #message{color:#ffb6b6;white-space:pre-wrap}
+.status{color:#8ee7bd}
+hr{border:0;border-top:1px solid #40516e;margin:18px 0}
 </style>
 </head>
 <body>
@@ -58,17 +62,15 @@ small{color:#aab7ce}
 <section id="dashboard" class="panel active card">
 <h2>Dashboard</h2>
 <p>Welcome to SHURAKSHA LIFE Super Admin.</p>
-<p>Staff Management is available.</p>
+<p>Admin Panel is active.</p>
 </section>
 
 <section id="staff" class="panel card">
 <h2>Staff Management</h2>
 <p>Add Staff Role</p>
 <small>First create the Staff Email account in Firebase Authentication. Then enter that account's UID below.</small>
-
 <input id="staffUid" placeholder="Staff Firebase UID">
 <input id="staffEmail" type="email" placeholder="Staff Email">
-
 <select id="staffRole">
 <option value="withdrawal_manager">Withdrawal Manager</option>
 <option value="support_manager">Customer Support</option>
@@ -77,10 +79,8 @@ small{color:#aab7ce}
 <option value="product_manager">Product Manager</option>
 <option value="finance_manager">Finance Manager</option>
 </select>
-
 <button id="addStaffBtn">Add Staff</button>
 <p id="staffMessage"></p>
-
 <hr>
 <h3>Staff List</h3>
 <button id="refreshStaffBtn">Refresh Staff List</button>
@@ -103,13 +103,31 @@ small{color:#aab7ce}
 </section>
 
 <section id="orders" class="panel card">
-<h2>Buy / Sell Orders</h2>
+<h2>Orders</h2>
 <p>Order management setup required.</p>
 </section>
 
 <section id="products" class="panel card">
 <h2>Products & Stock</h2>
-<p>Product management setup required.</p>
+
+<h3>Add / Edit Product</h3>
+<input id="productName" placeholder="Product Name">
+<input id="productPrice" type="number" min="1" placeholder="Price in INR">
+<input id="productStock" type="number" min="0" placeholder="Available Stock">
+
+<label>
+<input id="productActive" type="checkbox" checked style="width:auto">
+Product Active
+</label>
+
+<button id="saveProductBtn">Add Product</button>
+<button id="cancelEditBtn" class="secondary" style="display:none">Cancel Edit</button>
+<p id="productMessage"></p>
+
+<hr>
+<h3>Product List</h3>
+<button id="refreshProductsBtn">Refresh Products</button>
+<div id="productList">Open Products to load products.</div>
 </section>
 
 <section id="kyc" class="panel card">
@@ -125,13 +143,15 @@ small{color:#aab7ce}
 </main>
 
 <script type="module">
-import {initializeApp} from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
 import {
 getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
 import {
-getFirestore,doc,getDoc,collection,getDocs,setDoc,updateDoc
+getFirestore,doc,getDoc,collection,getDocs,setDoc,
+updateDoc,addDoc,deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
@@ -144,26 +164,36 @@ appId:"1:162801541016:web:d0f632dd87fca85ec795ed",
 measurementId:"G-WH5K4XLEKN"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+const firebaseApp=initializeApp(firebaseConfig);
+const auth=getAuth(firebaseApp);
+const db=getFirestore(firebaseApp);
+
 const loginBox=document.getElementById("login");
 const appBox=document.getElementById("app");
 const message=document.getElementById("message");
+
 let currentAdmin=null;
+let editingProductId=null;
 
 async function checkAdmin(user){
 loginBox.style.display="none";
 appBox.style.display="none";
+
 try{
 const snap=await getDoc(doc(db,"adminUsers",user.uid));
+
 if(!snap.exists()) throw new Error("Admin record not found");
+
 const data=snap.data();
-if(data.role!=="super_admin" || data.active!==true)
+
+if(data.role!=="super_admin" || data.active!==true){
 throw new Error("Super Admin access denied");
+}
+
 currentAdmin=user;
 document.getElementById("adminEmail").textContent="Logged in: "+user.email;
 appBox.style.display="block";
+
 }catch(e){
 message.textContent=e.message;
 loginBox.style.display="block";
@@ -174,10 +204,14 @@ await signOut(auth);
 document.getElementById("loginBtn").onclick=async()=>{
 message.textContent="";
 try{
-await signInWithEmailAndPassword(auth,
+await signInWithEmailAndPassword(
+auth,
 document.getElementById("email").value.trim(),
-document.getElementById("password").value);
-}catch(e){message.textContent="Login failed: "+e.message;}
+document.getElementById("password").value
+);
+}catch(e){
+message.textContent="Login failed: "+e.message;
+}
 };
 
 document.getElementById("logoutBtn").onclick=()=>signOut(auth);
@@ -195,24 +229,32 @@ document.querySelectorAll("nav button").forEach(button=>{
 button.onclick=()=>{
 document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
 document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+
 document.getElementById(button.dataset.page).classList.add("active");
 button.classList.add("active");
+
 if(button.dataset.page==="staff") loadStaff();
+if(button.dataset.page==="products") loadProducts();
 };
 });
+
+/* STAFF MANAGEMENT */
 
 const staffMessage=document.getElementById("staffMessage");
 const staffList=document.getElementById("staffList");
 
 async function loadStaff(){
 staffList.textContent="Loading...";
+
 try{
 const result=await getDocs(collection(db,"staffUsers"));
 staffList.replaceChildren();
+
 if(result.empty){
 staffList.textContent="No staff added yet.";
 return;
 }
+
 result.forEach(item=>{
 const data=item.data();
 const card=document.createElement("div");
@@ -225,6 +267,7 @@ info.textContent="Email: "+(data.email||"Not entered")+
 " | Status: "+(data.active===true?"Active":"Blocked");
 
 const role=document.createElement("select");
+
 [
 ["withdrawal_manager","Withdrawal Manager"],
 ["support_manager","Customer Support"],
@@ -242,27 +285,37 @@ role.appendChild(option);
 
 const save=document.createElement("button");
 save.textContent="Save Role";
+
 save.onclick=async()=>{
 try{
 await updateDoc(doc(db,"staffUsers",item.id),{role:role.value});
 staffMessage.textContent="Role updated.";
 loadStaff();
-}catch(e){staffMessage.textContent=e.message;}
+}catch(e){
+staffMessage.textContent=e.message;
+}
 };
 
 const status=document.createElement("button");
 status.textContent=data.active===true?"Block Staff":"Unblock Staff";
+status.className=data.active===true?"danger":"secondary";
+
 status.onclick=async()=>{
 try{
-await updateDoc(doc(db,"staffUsers",item.id),{active:!(data.active===true)});
+await updateDoc(doc(db,"staffUsers",item.id),{
+active:!(data.active===true)
+});
 staffMessage.textContent="Staff status updated.";
 loadStaff();
-}catch(e){staffMessage.textContent=e.message;}
+}catch(e){
+staffMessage.textContent=e.message;
+}
 };
 
 card.append(info,role,save,status);
 staffList.appendChild(card);
 });
+
 }catch(e){
 staffList.textContent="Could not load staff: "+e.message;
 }
@@ -270,6 +323,7 @@ staffList.textContent="Could not load staff: "+e.message;
 
 document.getElementById("addStaffBtn").onclick=async()=>{
 staffMessage.textContent="";
+
 const uid=document.getElementById("staffUid").value.trim();
 const email=document.getElementById("staffEmail").value.trim();
 const role=document.getElementById("staffRole").value;
@@ -278,26 +332,199 @@ if(!uid || !email){
 staffMessage.textContent="Enter Staff UID and Email.";
 return;
 }
-if(uid===currentAdmin.uid){
+
+if(!currentAdmin || uid===currentAdmin.uid){
 staffMessage.textContent="Admin UID cannot be added as staff.";
 return;
 }
+
 try{
 await setDoc(doc(db,"staffUsers",uid),{
 email:email,
 role:role,
 active:true
 });
+
 staffMessage.textContent="Staff role added successfully.";
 document.getElementById("staffUid").value="";
 document.getElementById("staffEmail").value="";
 loadStaff();
+
 }catch(e){
 staffMessage.textContent="Error: "+e.message;
 }
 };
 
 document.getElementById("refreshStaffBtn").onclick=loadStaff;
+
+/* PRODUCT MANAGEMENT */
+
+const productName=document.getElementById("productName");
+const productPrice=document.getElementById("productPrice");
+const productStock=document.getElementById("productStock");
+const productActive=document.getElementById("productActive");
+const productMessage=document.getElementById("productMessage");
+const productList=document.getElementById("productList");
+const saveProductBtn=document.getElementById("saveProductBtn");
+const cancelEditBtn=document.getElementById("cancelEditBtn");
+
+function resetProductForm(){
+editingProductId=null;
+productName.value="";
+productPrice.value="";
+productStock.value="";
+productActive.checked=true;
+saveProductBtn.textContent="Add Product";
+cancelEditBtn.style.display="none";
+}
+
+cancelEditBtn.onclick=()=>{
+resetProductForm();
+productMessage.textContent="Edit cancelled.";
+};
+
+saveProductBtn.onclick=async()=>{
+productMessage.textContent="";
+
+if(!currentAdmin){
+productMessage.textContent="Please login again.";
+return;
+}
+
+const name=productName.value.trim();
+const price=Number(productPrice.value);
+const stock=Number(productStock.value);
+
+if(!name){
+productMessage.textContent="Enter Product Name.";
+return;
+}
+
+if(!Number.isSafeInteger(price) || price<=0){
+productMessage.textContent="Enter a valid whole-number price.";
+return;
+}
+
+if(!Number.isSafeInteger(stock) || stock<0){
+productMessage.textContent="Enter a valid stock quantity.";
+return;
+}
+
+const productData={
+name:name,
+price:price,
+stock:stock,
+active:productActive.checked,
+updatedAt:new Date()
+};
+
+saveProductBtn.disabled=true;
+
+try{
+if(editingProductId){
+await updateDoc(doc(db,"products",editingProductId),productData);
+productMessage.textContent="Product updated successfully.";
+}else{
+productData.createdAt=new Date();
+await addDoc(collection(db,"products"),productData);
+productMessage.textContent="Product added successfully.";
+}
+
+resetProductForm();
+await loadProducts();
+
+}catch(e){
+productMessage.textContent="Product save failed: "+e.message;
+}finally{
+saveProductBtn.disabled=false;
+}
+};
+
+async function loadProducts(){
+productList.textContent="Loading products...";
+productMessage.textContent="";
+
+try{
+const result=await getDocs(collection(db,"products"));
+productList.replaceChildren();
+
+if(result.empty){
+productList.textContent="No products added yet.";
+return;
+}
+
+result.forEach(item=>{
+const data=item.data();
+const card=document.createElement("div");
+card.className="product";
+
+const title=document.createElement("h3");
+title.textContent=data.name||"Unnamed Product";
+
+const details=document.createElement("p");
+details.textContent="Price: ₹"+(data.price??0)+
+" | Stock: "+(data.stock??0)+
+" | Status: "+(data.active===true?"Active":"Inactive");
+
+const edit=document.createElement("button");
+edit.textContent="Edit";
+
+edit.onclick=()=>{
+editingProductId=item.id;
+productName.value=data.name||"";
+productPrice.value=data.price??"";
+productStock.value=data.stock??"";
+productActive.checked=data.active===true;
+saveProductBtn.textContent="Update Product";
+cancelEditBtn.style.display="inline-block";
+productMessage.textContent="Editing: "+(data.name||"Product");
+document.getElementById("products").scrollIntoView({behavior:"smooth"});
+};
+
+const toggle=document.createElement("button");
+toggle.textContent=data.active===true?"Deactivate":"Activate";
+toggle.className="secondary";
+
+toggle.onclick=async()=>{
+try{
+await updateDoc(doc(db,"products",item.id),{
+active:!(data.active===true),
+updatedAt:new Date()
+});
+productMessage.textContent="Product status updated.";
+await loadProducts();
+}catch(e){
+productMessage.textContent="Status update failed: "+e.message;
+}
+};
+
+const remove=document.createElement("button");
+remove.textContent="Delete";
+remove.className="danger";
+
+remove.onclick=async()=>{
+if(!confirm("Delete this product permanently?")) return;
+
+try{
+await deleteDoc(doc(db,"products",item.id));
+productMessage.textContent="Product deleted.";
+if(editingProductId===item.id) resetProductForm();
+await loadProducts();
+}catch(e){
+productMessage.textContent="Delete failed: "+e.message;
+}
+};
+
+card.append(title,details,edit,toggle,remove);
+productList.appendChild(card);
+});
+
+}catch(e){
+productList.textContent="Could not load products: "+e.message;
+}
+}
+
+document.getElementById("refreshProductsBtn").onclick=loadProducts;
 </script>
 </body>
 </html>
