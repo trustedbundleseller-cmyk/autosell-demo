@@ -3,32 +3,33 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SHURAKSHA LIFE Admin</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:white;font-family:Arial}
+body{margin:0;background:#0b1020;color:#fff;font-family:Arial}
 header{padding:18px;background:#141c30;font-size:21px;font-weight:bold}
-main{max-width:950px;margin:auto;padding:16px}
+main{max-width:1000px;margin:auto;padding:16px}
 .card{background:#141c30;padding:18px;margin:14px 0;border:1px solid #293650;border-radius:12px}
 input,select{width:100%;padding:13px;margin:8px 0;background:#0b1020;color:white;border:1px solid #40516e;border-radius:8px}
 button{padding:11px 14px;background:#087b61;color:white;border:0;border-radius:8px;margin:4px;cursor:pointer}
-button.danger{background:#a52b3b}
-button.secondary{background:#40516e}
+.secondary{background:#40516e}
+.danger{background:#a52b3b}
 nav{display:flex;flex-wrap:wrap;gap:5px;margin:15px 0}
 nav button{background:#263854}
 nav button.active{background:#087b61}
 .panel{display:none}
 .panel.active{display:block}
 small{color:#aab7ce}
-.staff,.product{border:1px solid #40516e;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
 #app{display:none}
 #message{color:#ffb6b6;white-space:pre-wrap}
-.status{color:#8ee7bd}
-hr{border:0;border-top:1px solid #40516e;margin:18px 0}
+.staff,.product{border:1px solid #40516e;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+.preview{max-width:240px;max-height:240px;display:block;margin:12px auto;border-radius:10px}
+.notice{padding:12px;background:#352b16;border:1px solid #79612b;border-radius:8px;color:#ffe3a1}
 </style>
 </head>
 <body>
+
 <header>SHURAKSHA LIFE — SUPER ADMIN</header>
 <main>
 
@@ -41,6 +42,7 @@ hr{border:0;border-top:1px solid #40516e;margin:18px 0}
 </section>
 
 <div id="app">
+
 <div class="card">
 <h2>Super Admin Dashboard</h2>
 <p id="adminEmail"></p>
@@ -49,26 +51,21 @@ hr{border:0;border-top:1px solid #40516e;margin:18px 0}
 
 <nav>
 <button class="active" data-page="dashboard">Dashboard</button>
-<button data-page="staff">Staff Management</button>
-<button data-page="users">Users</button>
-<button data-page="withdraw">Withdrawals</button>
-<button data-page="support">Support</button>
-<button data-page="orders">Orders</button>
+<button data-page="staff">Staff</button>
 <button data-page="products">Products</button>
-<button data-page="kyc">KYC</button>
-<button data-page="settings">Settings</button>
+<button data-page="settings">QR Settings Demo</button>
 </nav>
 
 <section id="dashboard" class="panel active card">
 <h2>Dashboard</h2>
-<p>Welcome to SHURAKSHA LIFE Super Admin.</p>
+<p>Welcome to SHURAKSHA LIFE Admin.</p>
 <p>Admin Panel is active.</p>
+<div class="notice">QR / UPI settings are demonstration-only. No real payment is accepted.</div>
 </section>
 
 <section id="staff" class="panel card">
 <h2>Staff Management</h2>
-<p>Add Staff Role</p>
-<small>First create the Staff Email account in Firebase Authentication. Then enter that account's UID below.</small>
+<small>Create staff account in Firebase Authentication first.</small>
 <input id="staffUid" placeholder="Staff Firebase UID">
 <input id="staffEmail" type="email" placeholder="Staff Email">
 <select id="staffRole">
@@ -82,73 +79,51 @@ hr{border:0;border-top:1px solid #40516e;margin:18px 0}
 <button id="addStaffBtn">Add Staff</button>
 <p id="staffMessage"></p>
 <hr>
-<h3>Staff List</h3>
-<button id="refreshStaffBtn">Refresh Staff List</button>
-<div id="staffList">Loading...</div>
-</section>
-
-<section id="users" class="panel card">
-<h2>User Management</h2>
-<p>Backend setup required.</p>
-</section>
-
-<section id="withdraw" class="panel card">
-<h2>Withdrawals</h2>
-<p>Secure payment backend required.</p>
-</section>
-
-<section id="support" class="panel card">
-<h2>Customer Support</h2>
-<p>Support ticket management setup required.</p>
-</section>
-
-<section id="orders" class="panel card">
-<h2>Orders</h2>
-<p>Order management setup required.</p>
+<button id="refreshStaffBtn">Refresh Staff</button>
+<div id="staffList"></div>
 </section>
 
 <section id="products" class="panel card">
-<h2>Products & Stock</h2>
-
-<h3>Add / Edit Product</h3>
+<h2>Products Management</h2>
 <input id="productName" placeholder="Product Name">
-<input id="productPrice" type="number" min="1" placeholder="Price in INR">
-<input id="productStock" type="number" min="0" placeholder="Available Stock">
-
-<label>
-<input id="productActive" type="checkbox" checked style="width:auto">
-Product Active
-</label>
-
+<input id="productPrice" type="number" min="1" placeholder="Price INR">
+<input id="productStock" type="number" min="0" placeholder="Stock">
+<label><input id="productActive" type="checkbox" checked style="width:auto"> Product Active</label>
 <button id="saveProductBtn">Add Product</button>
 <button id="cancelEditBtn" class="secondary" style="display:none">Cancel Edit</button>
 <p id="productMessage"></p>
-
 <hr>
-<h3>Product List</h3>
 <button id="refreshProductsBtn">Refresh Products</button>
-<div id="productList">Open Products to load products.</div>
-</section>
-
-<section id="kyc" class="panel card">
-<h2>KYC Management</h2>
-<p>Authorized KYC provider integration required.</p>
+<div id="productList"></div>
 </section>
 
 <section id="settings" class="panel card">
-<h2>Website Settings</h2>
-<p>Settings and activity logs setup required.</p>
+<h2>QR Image & UPI Settings — Demo</h2>
+
+<div class="notice">
+Demo only. This section does not create payment requests, verify payments, or collect money.
+</div>
+
+<h3>Upload QR Image</h3>
+<input type="file" id="qrFile" accept="image/*">
+<img id="qrPreview" class="preview" alt="QR Preview" style="display:none">
+<button id="clearQR" class="danger">Remove Preview</button>
+
+<hr>
+<h3>Demo UPI ID</h3>
+<input id="upiId" placeholder="example@upi">
+<button id="saveDemoSettings">Save Demo Settings</button>
+<p id="settingsMessage"></p>
 </section>
+
 </div>
 </main>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
 import {
 getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
 import {
 getFirestore,doc,getDoc,collection,getDocs,setDoc,
 updateDoc,addDoc,deleteDoc
@@ -168,106 +143,126 @@ const firebaseApp=initializeApp(firebaseConfig);
 const auth=getAuth(firebaseApp);
 const db=getFirestore(firebaseApp);
 
-const loginBox=document.getElementById("login");
-const appBox=document.getElementById("app");
-const message=document.getElementById("message");
-
+const $=id=>document.getElementById(id);
 let currentAdmin=null;
 let editingProductId=null;
+let qrData="";
 
 async function checkAdmin(user){
-loginBox.style.display="none";
-appBox.style.display="none";
-
+$("login").style.display="none";
+$("app").style.display="none";
 try{
 const snap=await getDoc(doc(db,"adminUsers",user.uid));
-
 if(!snap.exists()) throw new Error("Admin record not found");
-
 const data=snap.data();
-
-if(data.role!=="super_admin" || data.active!==true){
+if(data.role!=="super_admin"||data.active!==true)
 throw new Error("Super Admin access denied");
-}
-
 currentAdmin=user;
-document.getElementById("adminEmail").textContent="Logged in: "+user.email;
-appBox.style.display="block";
-
+$("adminEmail").textContent="Logged in: "+user.email;
+$("app").style.display="block";
 }catch(e){
-message.textContent=e.message;
-loginBox.style.display="block";
+$("message").textContent=e.message;
+$("login").style.display="block";
 await signOut(auth);
 }
 }
 
-document.getElementById("loginBtn").onclick=async()=>{
-message.textContent="";
+$("loginBtn").onclick=async()=>{
+$("message").textContent="";
 try{
-await signInWithEmailAndPassword(
-auth,
-document.getElementById("email").value.trim(),
-document.getElementById("password").value
-);
-}catch(e){
-message.textContent="Login failed: "+e.message;
-}
+await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+}catch(e){$("message").textContent="Login failed: "+e.message}
 };
-
-document.getElementById("logoutBtn").onclick=()=>signOut(auth);
+$("logoutBtn").onclick=()=>signOut(auth);
 
 onAuthStateChanged(auth,user=>{
 if(user) checkAdmin(user);
 else{
 currentAdmin=null;
-appBox.style.display="none";
-loginBox.style.display="block";
+$("app").style.display="none";
+$("login").style.display="block";
 }
 });
 
-document.querySelectorAll("nav button").forEach(button=>{
-button.onclick=()=>{
+document.querySelectorAll("nav button").forEach(btn=>{
+btn.onclick=()=>{
 document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
 document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-
-document.getElementById(button.dataset.page).classList.add("active");
-button.classList.add("active");
-
-if(button.dataset.page==="staff") loadStaff();
-if(button.dataset.page==="products") loadProducts();
+$(btn.dataset.page).classList.add("active");
+btn.classList.add("active");
+if(btn.dataset.page==="staff") loadStaff();
+if(btn.dataset.page==="products") loadProducts();
 };
 });
 
-/* STAFF MANAGEMENT */
-
-const staffMessage=document.getElementById("staffMessage");
-const staffList=document.getElementById("staffList");
-
-async function loadStaff(){
-staffList.textContent="Loading...";
-
-try{
-const result=await getDocs(collection(db,"staffUsers"));
-staffList.replaceChildren();
-
-if(result.empty){
-staffList.textContent="No staff added yet.";
+/* DEMO QR PREVIEW - LOCAL ONLY */
+$("qrFile").onchange=()=>{
+const file=$("qrFile").files[0];
+if(!file)return;
+if(!file.type.startsWith("image/")){
+$("settingsMessage").textContent="Choose an image file.";
 return;
 }
+if(file.size>2*1024*1024){
+$("settingsMessage").textContent="Image must be under 2 MB.";
+return;
+}
+const reader=new FileReader();
+reader.onload=()=>{
+qrData=reader.result;
+$("qrPreview").src=qrData;
+$("qrPreview").style.display="block";
+$("settingsMessage").textContent="Image preview ready (not uploaded).";
+};
+reader.readAsDataURL(file);
+};
 
+$("clearQR").onclick=()=>{
+qrData="";
+$("qrFile").value="";
+$("qrPreview").removeAttribute("src");
+$("qrPreview").style.display="none";
+$("settingsMessage").textContent="Preview cleared.";
+};
+
+$("saveDemoSettings").onclick=()=>{
+const upi=$("upiId").value.trim();
+if(upi&&!/^[\w.-]+@[\w.-]+$/.test(upi)){
+$("settingsMessage").textContent="Enter a valid demo UPI ID format.";
+return;
+}
+try{
+localStorage.setItem("shuraksha_demo_upi",upi);
+localStorage.setItem("shuraksha_demo_qr",qrData);
+$("settingsMessage").textContent="Demo settings saved on this browser only.";
+}catch(e){
+$("settingsMessage").textContent="Could not save. Try a smaller image.";
+}
+};
+
+try{
+$("upiId").value=localStorage.getItem("shuraksha_demo_upi")||"";
+qrData=localStorage.getItem("shuraksha_demo_qr")||"";
+if(qrData){
+$("qrPreview").src=qrData;
+$("qrPreview").style.display="block";
+}
+}catch(e){}
+
+/* STAFF */
+async function loadStaff(){
+$("staffList").textContent="Loading...";
+try{
+const result=await getDocs(collection(db,"staffUsers"));
+$("staffList").replaceChildren();
+if(result.empty){$("staffList").textContent="No staff added.";return}
 result.forEach(item=>{
 const data=item.data();
 const card=document.createElement("div");
 card.className="staff";
-
 const info=document.createElement("p");
-info.textContent="Email: "+(data.email||"Not entered")+
-" | UID: "+item.id+
-" | Role: "+(data.role||"")+
-" | Status: "+(data.active===true?"Active":"Blocked");
-
+info.textContent=`${data.email||""} | ${item.id} | ${data.role||""} | ${data.active?"Active":"Blocked"}`;
 const role=document.createElement("select");
-
 [
 ["withdrawal_manager","Withdrawal Manager"],
 ["support_manager","Customer Support"],
@@ -275,256 +270,134 @@ const role=document.createElement("select");
 ["kyc_manager","KYC Manager"],
 ["product_manager","Product Manager"],
 ["finance_manager","Finance Manager"]
-].forEach(([value,label])=>{
-const option=document.createElement("option");
-option.value=value;
-option.textContent=label;
-if(data.role===value) option.selected=true;
-role.appendChild(option);
+].forEach(([v,l])=>{
+const o=document.createElement("option");
+o.value=v;o.textContent=l;o.selected=data.role===v;role.appendChild(o);
 });
-
 const save=document.createElement("button");
 save.textContent="Save Role";
-
 save.onclick=async()=>{
-try{
-await updateDoc(doc(db,"staffUsers",item.id),{role:role.value});
-staffMessage.textContent="Role updated.";
-loadStaff();
-}catch(e){
-staffMessage.textContent=e.message;
-}
+try{await updateDoc(doc(db,"staffUsers",item.id),{role:role.value});loadStaff();}
+catch(e){$("staffMessage").textContent=e.message}
 };
-
-const status=document.createElement("button");
-status.textContent=data.active===true?"Block Staff":"Unblock Staff";
-status.className=data.active===true?"danger":"secondary";
-
-status.onclick=async()=>{
-try{
-await updateDoc(doc(db,"staffUsers",item.id),{
-active:!(data.active===true)
-});
-staffMessage.textContent="Staff status updated.";
-loadStaff();
-}catch(e){
-staffMessage.textContent=e.message;
-}
+const toggle=document.createElement("button");
+toggle.textContent=data.active?"Block":"Unblock";
+toggle.className="secondary";
+toggle.onclick=async()=>{
+try{await updateDoc(doc(db,"staffUsers",item.id),{active:!data.active});loadStaff();}
+catch(e){$("staffMessage").textContent=e.message}
 };
-
-card.append(info,role,save,status);
-staffList.appendChild(card);
+card.append(info,role,save,toggle);
+$("staffList").appendChild(card);
 });
-
-}catch(e){
-staffList.textContent="Could not load staff: "+e.message;
-}
+}catch(e){$("staffList").textContent=e.message}
 }
 
-document.getElementById("addStaffBtn").onclick=async()=>{
-staffMessage.textContent="";
-
-const uid=document.getElementById("staffUid").value.trim();
-const email=document.getElementById("staffEmail").value.trim();
-const role=document.getElementById("staffRole").value;
-
-if(!uid || !email){
-staffMessage.textContent="Enter Staff UID and Email.";
-return;
-}
-
-if(!currentAdmin || uid===currentAdmin.uid){
-staffMessage.textContent="Admin UID cannot be added as staff.";
-return;
-}
-
+$("addStaffBtn").onclick=async()=>{
+const uid=$("staffUid").value.trim();
+const email=$("staffEmail").value.trim();
+if(!uid||!email){$("staffMessage").textContent="Enter UID and email.";return}
+if(!currentAdmin||uid===currentAdmin.uid){$("staffMessage").textContent="Invalid staff UID.";return}
 try{
 await setDoc(doc(db,"staffUsers",uid),{
-email:email,
-role:role,
-active:true
+email,role:$("staffRole").value,active:true
 });
-
-staffMessage.textContent="Staff role added successfully.";
-document.getElementById("staffUid").value="";
-document.getElementById("staffEmail").value="";
+$("staffMessage").textContent="Staff added.";
+$("staffUid").value="";$("staffEmail").value="";
 loadStaff();
-
-}catch(e){
-staffMessage.textContent="Error: "+e.message;
-}
+}catch(e){$("staffMessage").textContent=e.message}
 };
+$("refreshStaffBtn").onclick=loadStaff;
 
-document.getElementById("refreshStaffBtn").onclick=loadStaff;
-
-/* PRODUCT MANAGEMENT */
-
-const productName=document.getElementById("productName");
-const productPrice=document.getElementById("productPrice");
-const productStock=document.getElementById("productStock");
-const productActive=document.getElementById("productActive");
-const productMessage=document.getElementById("productMessage");
-const productList=document.getElementById("productList");
-const saveProductBtn=document.getElementById("saveProductBtn");
-const cancelEditBtn=document.getElementById("cancelEditBtn");
-
+/* PRODUCTS */
 function resetProductForm(){
 editingProductId=null;
-productName.value="";
-productPrice.value="";
-productStock.value="";
-productActive.checked=true;
-saveProductBtn.textContent="Add Product";
-cancelEditBtn.style.display="none";
+$("productName").value="";
+$("productPrice").value="";
+$("productStock").value="";
+$("productActive").checked=true;
+$("saveProductBtn").textContent="Add Product";
+$("cancelEditBtn").style.display="none";
 }
+$("cancelEditBtn").onclick=resetProductForm;
 
-cancelEditBtn.onclick=()=>{
-resetProductForm();
-productMessage.textContent="Edit cancelled.";
-};
-
-saveProductBtn.onclick=async()=>{
-productMessage.textContent="";
-
-if(!currentAdmin){
-productMessage.textContent="Please login again.";
+$("saveProductBtn").onclick=async()=>{
+if(!currentAdmin)return;
+const name=$("productName").value.trim();
+const price=Number($("productPrice").value);
+const stock=Number($("productStock").value);
+if(!name||!Number.isSafeInteger(price)||price<=0||
+!Number.isSafeInteger(stock)||stock<0){
+$("productMessage").textContent="Enter valid product details.";
 return;
 }
-
-const name=productName.value.trim();
-const price=Number(productPrice.value);
-const stock=Number(productStock.value);
-
-if(!name){
-productMessage.textContent="Enter Product Name.";
-return;
-}
-
-if(!Number.isSafeInteger(price) || price<=0){
-productMessage.textContent="Enter a valid whole-number price.";
-return;
-}
-
-if(!Number.isSafeInteger(stock) || stock<0){
-productMessage.textContent="Enter a valid stock quantity.";
-return;
-}
-
-const productData={
-name:name,
-price:price,
-stock:stock,
-active:productActive.checked,
+const data={
+name,price,stock,active:$("productActive").checked,
 updatedAt:new Date()
 };
-
-saveProductBtn.disabled=true;
-
 try{
-if(editingProductId){
-await updateDoc(doc(db,"products",editingProductId),productData);
-productMessage.textContent="Product updated successfully.";
-}else{
-productData.createdAt=new Date();
-await addDoc(collection(db,"products"),productData);
-productMessage.textContent="Product added successfully.";
+if(editingProductId)
+await updateDoc(doc(db,"products",editingProductId),data);
+else{
+data.createdAt=new Date();
+await addDoc(collection(db,"products"),data);
 }
-
+$("productMessage").textContent="Product saved.";
 resetProductForm();
-await loadProducts();
-
-}catch(e){
-productMessage.textContent="Product save failed: "+e.message;
-}finally{
-saveProductBtn.disabled=false;
-}
+loadProducts();
+}catch(e){$("productMessage").textContent=e.message}
 };
 
 async function loadProducts(){
-productList.textContent="Loading products...";
-productMessage.textContent="";
-
+$("productList").textContent="Loading...";
 try{
 const result=await getDocs(collection(db,"products"));
-productList.replaceChildren();
-
-if(result.empty){
-productList.textContent="No products added yet.";
-return;
-}
-
+$("productList").replaceChildren();
+if(result.empty){$("productList").textContent="No products.";return}
 result.forEach(item=>{
 const data=item.data();
 const card=document.createElement("div");
 card.className="product";
-
 const title=document.createElement("h3");
-title.textContent=data.name||"Unnamed Product";
-
+title.textContent=data.name||"Unnamed";
 const details=document.createElement("p");
-details.textContent="Price: ₹"+(data.price??0)+
-" | Stock: "+(data.stock??0)+
-" | Status: "+(data.active===true?"Active":"Inactive");
-
+details.textContent=`Price: ₹${data.price||0} | Stock: ${data.stock||0} | ${data.active?"Active":"Inactive"}`;
 const edit=document.createElement("button");
 edit.textContent="Edit";
-
 edit.onclick=()=>{
 editingProductId=item.id;
-productName.value=data.name||"";
-productPrice.value=data.price??"";
-productStock.value=data.stock??"";
-productActive.checked=data.active===true;
-saveProductBtn.textContent="Update Product";
-cancelEditBtn.style.display="inline-block";
-productMessage.textContent="Editing: "+(data.name||"Product");
-document.getElementById("products").scrollIntoView({behavior:"smooth"});
+$("productName").value=data.name||"";
+$("productPrice").value=data.price??"";
+$("productStock").value=data.stock??"";
+$("productActive").checked=data.active===true;
+$("saveProductBtn").textContent="Update Product";
+$("cancelEditBtn").style.display="inline-block";
 };
-
 const toggle=document.createElement("button");
-toggle.textContent=data.active===true?"Deactivate":"Activate";
+toggle.textContent=data.active?"Deactivate":"Activate";
 toggle.className="secondary";
-
 toggle.onclick=async()=>{
 try{
 await updateDoc(doc(db,"products",item.id),{
-active:!(data.active===true),
-updatedAt:new Date()
+active:!data.active,updatedAt:new Date()
 });
-productMessage.textContent="Product status updated.";
-await loadProducts();
-}catch(e){
-productMessage.textContent="Status update failed: "+e.message;
-}
+loadProducts();
+}catch(e){$("productMessage").textContent=e.message}
 };
-
 const remove=document.createElement("button");
 remove.textContent="Delete";
 remove.className="danger";
-
 remove.onclick=async()=>{
-if(!confirm("Delete this product permanently?")) return;
-
-try{
-await deleteDoc(doc(db,"products",item.id));
-productMessage.textContent="Product deleted.";
-if(editingProductId===item.id) resetProductForm();
-await loadProducts();
-}catch(e){
-productMessage.textContent="Delete failed: "+e.message;
-}
+if(!confirm("Delete this product?"))return;
+try{await deleteDoc(doc(db,"products",item.id));loadProducts();}
+catch(e){$("productMessage").textContent=e.message}
 };
-
 card.append(title,details,edit,toggle,remove);
-productList.appendChild(card);
+$("productList").appendChild(card);
 });
-
-}catch(e){
-productList.textContent="Could not load products: "+e.message;
+}catch(e){$("productList").textContent=e.message}
 }
-}
-
-document.getElementById("refreshProductsBtn").onclick=loadProducts;
+$("refreshProductsBtn").onclick=loadProducts;
 </script>
 </body>
 </html>
