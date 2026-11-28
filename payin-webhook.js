@@ -29,8 +29,7 @@ function verifySignature(payload) {
     )
     .map(key => `${key}=${data[key]}`);
 
-  const stringToSign =
-    pairs.join("&") + `&key=${token}`;
+  const stringToSign = pairs.join("&") + `&key=${token}`;
 
   const expected = crypto
     .createHash("md5")
@@ -74,11 +73,14 @@ module.exports = async (req, res) => {
       utr
     } = payload;
 
+    const state = Number(payinState);
+
     if (
       !merchantOrderNo ||
       !gatewayOrderNo ||
-      !amount ||
-      ![1, 2, 3, 4].includes(Number(payinState))
+      amount === undefined ||
+      !Number.isFinite(Number(amount)) ||
+      ![1, 2, 3, 4].includes(state)
     ) {
       return res.status(400).json({
         success: false,
@@ -86,18 +88,18 @@ module.exports = async (req, res) => {
       });
     }
 
-    const ref = db
+    const orderRef = db
       .collection("paymentOrders")
       .doc(String(merchantOrderNo));
 
     const result = await db.runTransaction(async tx => {
-      const snap = await tx.get(ref);
+      const orderSnap = await tx.get(orderRef);
 
-      if (!snap.exists) {
+      if (!orderSnap.exists) {
         throw new Error("ORDER_NOT_FOUND");
       }
 
-      const order = snap.data();
+      const order = orderSnap.data();
 
       if (
         Number(order.amount).toFixed(2) !==
@@ -113,6 +115,12 @@ module.exports = async (req, res) => {
         throw new Error("GATEWAY_ORDER_MISMATCH");
       }
 
+      if (!order.uid || !Number.isFinite(Number(order.credits)) ||
+          Number(order.credits) <= 0) {
+        throw new Error("INVALID_ORDER");
+      }
+
+      // Never downgrade a payment that is already paid.
       if (order.status === "paid") {
         return "already_paid";
       }
@@ -124,17 +132,76 @@ module.exports = async (req, res) => {
         4: "expired"
       };
 
-      tx.update(ref, {
-        status: states[Number(payinState)],
-        gatewayOrderNo,
+      if (state !== 2) {
+        tx.update(orderRef, {
+          status: states[state],
+          gatewayOrderNo,
+          utr: utr || null,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+
+        return states[state];
+      }
+
+      const walletRef = db
+        .collection("wallets")
+        .doc(String(order.uid));
+
+      const creditTxnRef = db
+        .collection("creditTransactions")
+        .doc(String(merchantOrderNo));
+
+      const walletSnap = await tx.get(walletRef);
+      const creditTxnSnap = await tx.get(creditTxnRef);
+
+      if (creditTxnSnap.exists) {
+        tx.update(orderRef, {
+          status: "paid",
+          gatewayOrderNo,
+          utr: utr || null,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+
+        return "already_credited";
+      }
+
+      const currentBalance = walletSnap.exists
+        ? Number(walletSnap.data().balance || 0)
+        : 0;
+
+      const credits = Number(order.credits);
+
+      if (!Number.isFinite(currentBalance)) {
+        throw new Error("INVALID_WALLET_BALANCE");
+      }
+
+      tx.set(walletRef, {
+        uid: String(order.uid),
+        balance: currentBalance + credits,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+
+      tx.create(creditTxnRef, {
+        uid: String(order.uid),
+        merchantOrderNo: String(merchantOrderNo),
+        gatewayOrderNo: String(gatewayOrderNo),
+        type: "credit_purchase",
+        amount: Number(order.amount),
+        credits,
         utr: utr || null,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        ...(Number(payinState) === 2
-          ? { paidAt: admin.firestore.FieldValue.serverTimestamp() }
-          : {})
+        status: "completed",
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
       });
 
-      return states[Number(payinState)];
+      tx.update(orderRef, {
+        status: "paid",
+        gatewayOrderNo,
+        utr: utr || null,
+        paidAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+
+      return "paid_and_credited";
     });
 
     return res.status(200).json({
@@ -143,16 +210,19 @@ module.exports = async (req, res) => {
     });
 
   } catch (error) {
+    console.error("WEBHOOK ERROR:", error.message);
+
     const code = error.message;
 
     return res.status(
       code === "ORDER_NOT_FOUND" ? 404 :
       code === "AMOUNT_MISMATCH" ||
-      code === "GATEWAY_ORDER_MISMATCH" ? 400 : 500
+      code === "GATEWAY_ORDER_MISMATCH" ||
+      code === "INVALID_ORDER" ||
+      code === "INVALID_WALLET_BALANCE" ? 400 : 500
     ).json({
       success: false,
       message: code || "Webhook processing failed"
     });
   }
 };
-
