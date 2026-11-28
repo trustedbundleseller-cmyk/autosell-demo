@@ -14,4 +14,3 @@ module.exports = async (req, res) => {
     message: "Product verification is not configured yet."
   });
 };
-
