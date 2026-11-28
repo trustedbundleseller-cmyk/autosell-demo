@@ -3,205 +3,182 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AUTOSELL Member Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUTOSELL Demo</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f4f8;font-family:Arial;color:#17213a}
-header{background:#101b35;color:white;padding:18px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:bold;color:#40d6a5}
-header small{color:#c5d0e5}
-main{max-width:700px;margin:auto;padding:14px}
-.card{background:white;padding:17px;border-radius:15px;margin:12px 0;box-shadow:0 3px 12px #1112}
-h2,h3{margin-top:5px}
-input,select{width:100%;padding:13px;border:1px solid #d9deea;border-radius:9px;margin:7px 0;font-size:15px}
-button{border:0;border-radius:9px;padding:12px;background:#087d63;color:white;font-weight:bold;cursor:pointer}
-button:disabled{background:#9ba4b5}
-.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.nav button{background:#172744;font-size:12px;padding:13px 5px}
-.product{border:1px solid #e5e8ef;border-radius:12px;padding:14px;margin:10px 0}
-.price{font-size:21px;font-weight:bold;color:#087d63}
-.muted{color:#788298;font-size:13px}
-.hidden{display:none!important}
-.green{color:#078260}
-.orange{color:#c27a08}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.tag{background:#e5f8f1;color:#087d63;padding:5px 9px;border-radius:20px;font-size:12px}
-footer{text-align:center;color:#8891a3;font-size:12px;padding:20px}
+body{margin:0;background:#f3f5f9;font-family:Arial,sans-serif;color:#182235;padding-bottom:75px}
+header{background:#101b30;color:white;padding:18px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:22px;letter-spacing:1px}
+.tag{background:#e8a82c;color:#172033;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold}
+main{max-width:650px;margin:auto;padding:15px}
+.page{display:none}.page.active{display:block}
+.wallet{background:linear-gradient(120deg,#172c50,#2764a5);color:white;padding:22px;border-radius:16px;margin-bottom:18px}
+.wallet small{color:#dce8fa}.amount{font-size:30px;font-weight:bold;margin:9px 0}
+h2{font-size:19px;margin:20px 0 12px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:14px;border-radius:13px;box-shadow:0 2px 9px #14213b10}
+.product-icon{font-size:35px;background:#edf2fa;border-radius:10px;text-align:center;padding:15px}
+.price{font-weight:bold;font-size:19px;margin:9px 0}
+button{border:0;border-radius:9px;padding:11px 14px;background:#1766c1;color:white;font-weight:bold;cursor:pointer}
+button:disabled{background:#9ca8b7;cursor:not-allowed}
+.full{width:100%;margin-top:10px}
+.item{background:white;padding:15px;border-radius:12px;margin:10px 0}
+.muted{color:#718096;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 2px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #0001;z-index:5}
+nav button{background:white;color:#536174;padding:5px 1px;font-size:11px}
+nav button.active{color:#1766c1;background:#edf4ff}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+.profile-btn{display:flex;justify-content:space-between;align-items:center;width:100%;background:white;color:#172235;border:1px solid #e6eaf0;margin:7px 0;text-align:left}
+input{width:100%;padding:12px;border:1px solid #d8deea;border-radius:8px;margin:7px 0}
+.notice{background:#fff6df;color:#75520a;padding:12px;border-radius:9px;font-size:13px;margin:12px 0}
+#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#172235;color:white;padding:12px 18px;border-radius:9px;display:none;z-index:10}
 </style>
 </head>
 <body>
-<header>
- <div><div class="logo">AUTOSELL</div><small>Member Marketplace</small></div>
- <small id="headerStatus">Welcome</small>
-</header>
+<header><b>AUTOSELL</b><span class="tag">DEMO WEBSITE</span></header>
 <main>
-<section id="auth">
- <div class="card">
-  <h2>Member Login</h2>
-  <input id="email" type="email" placeholder="Email address">
-  <input id="pass" type="password" placeholder="Password">
-  <button onclick="login()">Login to AUTOSELL</button>
-  <p class="muted">Demo login only. Do not enter a real password.</p>
-  <hr>
-  <h3>Create Demo Account</h3>
-  <input id="newName" placeholder="Your name">
-  <input id="newEmail" type="email" placeholder="Email address">
-  <input id="newPass" type="password" placeholder="Create password">
-  <button onclick="register()">Register</button>
+<section id="home" class="page active">
+ <div class="wallet">
+  <small>MY WALLET · DEMO</small>
+  <div class="amount">₹0.00</div>
+  <small>Demo only — no real money</small>
  </div>
+ <h2>Welcome, Member 👋</h2>
+ <h2>Featured Products</h2>
+ <div class="products" id="homeProducts"></div>
+ <div class="notice">Demo website. Product orders and sales are simulated. No guaranteed returns or real payouts.</div>
 </section>
 
-<section id="app" class="hidden">
- <div class="card">
-  <div class="row"><div><h2 id="welcome">Hello, Member</h2><span class="muted">Member ID: <b id="memberId">AS1001</b></span></div><span class="tag">DEMO</span></div>
-  <p class="muted">Your AUTOSELL dashboard</p>
+<section id="buying" class="page">
+ <h2>Buying Products</h2>
+ <p class="muted">Choose a demo product to place a sample order.</p>
+ <div class="products" id="buyProducts"></div>
+</section>
+
+<section id="trade" class="page">
+ <h2>My Buying</h2>
+ <div id="orders"></div>
+ <h2>My Selling</h2>
+ <div id="sales"></div>
+</section>
+
+<section id="profile" class="page">
+ <h2>My Profile</h2>
+ <div class="item"><b>Member ID:</b> AUTO1001<br><span class="muted">Demo Member</span></div>
+ <div id="profileMenu">
+  <button class="profile-btn" onclick="showDetail('personal')">Personal Details <span>›</span></button>
+  <button class="profile-btn" onclick="showDetail('bank')">Bank / UPI Details <span>›</span></button>
+  <button class="profile-btn" onclick="showDetail('kyc')">KYC Verification <span>›</span></button>
+  <button class="profile-btn" onclick="showDetail('government')">Government Approval <span>›</span></button>
+  <button class="profile-btn" onclick="showDetail('referral')">Referral / Invite <span>›</span></button>
+  <button class="profile-btn" onclick="showDetail('team')">My Team <span>›</span></button>
+  <button class="profile-btn" onclick="showDetail('history')">Transaction History <span>›</span></button>
+  <button class="profile-btn" onclick="showDetail('settings')">Settings <span>›</span></button>
+  <button class="profile-btn" onclick="showDetail('help')">Help & Support <span>›</span></button>
+  <button class="profile-btn" onclick="showDetail('about')">About AUTOSELL <span>›</span></button>
  </div>
-
- <div class="nav">
-  <button onclick="page('home')">Home</button>
-  <button onclick="page('products')">Products</button>
-  <button onclick="page('buying')">My Buying</button>
-  <button onclick="page('selling')">My Selling</button>
-  <button onclick="page('wallet')">Wallet</button>
-  <button onclick="page('bank')">Bank / UPI</button>
-  <button onclick="page('referral')">Referral</button>
-  <button onclick="page('team')">My Team</button>
-  <button onclick="page('history')">History</button>
-  <button onclick="page('admin')">Admin Demo</button>
-  <button onclick="logout()">Logout</button>
+ <div id="detail" style="display:none">
+  <button onclick="backProfile()" style="background:#64748b">← Back to Profile</button>
+  <div id="detailContent" class="item"></div>
  </div>
-
- <section id="home" class="view">
-  <div class="card">
-   <h3>Dashboard Overview</h3>
-   <div class="row"><span>Demo Wallet</span><b>₹<span id="walletAmount">0</span></b></div>
-   <div class="row"><span>My Orders</span><b id="orderCount">0</b></div>
-   <div class="row"><span>Completed Demo Sales</span><b id="saleCount">0</b></div>
-  </div>
-  <div class="card"><h3>How AUTOSELL Works</h3>
-   <p>1. Choose a product</p><p>2. Place a demo order</p>
-   <p>3. Wait for 60 minutes</p><p>4. Sell manually after the waiting period</p>
-   <p class="muted">Demo sale does not create real money or guarantee a profit.</p>
-  </div>
- </section>
-
- <section id="products" class="view hidden">
-  <div class="card"><h2>Product Catalogue</h2><p class="muted">Sample products for website preview</p>
-   <div class="product"><h3>Demo Digital Product 1</h3><p class="muted">Sample catalogue item</p><div class="row"><span class="price">₹100</span><button onclick="buy('Demo Digital Product 1',100)">Buy Demo</button></div></div>
-   <div class="product"><h3>Demo Digital Product 2</h3><p class="muted">Sample catalogue item</p><div class="row"><span class="price">₹250</span><button onclick="buy('Demo Digital Product 2',250)">Buy Demo</button></div></div>
-   <div class="product"><h3>Demo Service 3</h3><p class="muted">Sample catalogue item</p><div class="row"><span class="price">₹500</span><button onclick="buy('Demo Service 3',500)">Buy Demo</button></div></div>
-  </div>
- </section>
-
- <section id="buying" class="view hidden"><div class="card"><h2>My Buying</h2><div id="buyList">No orders yet.</div></div></section>
- <section id="selling" class="view hidden"><div class="card"><h2>My Selling</h2><div id="sellList">No sales yet.</div></div></section>
- <section id="wallet" class="view hidden"><div class="card"><h2>Wallet</h2><h1 class="green">₹<span id="wallet2">0</span></h1><p class="muted">Demo balance only. No real funds are held or transferred.</p></div></section>
-
- <section id="bank" class="view hidden">
-  <div class="card"><h2>Bank / UPI Details</h2>
-   <p class="muted">Preview form only. Do not enter actual bank details. This demo does not save or process payment information.</p>
-   <input placeholder="Account holder name (demo)">
-   <input placeholder="Bank name (demo)">
-   <input placeholder="Account number (demo)">
-   <input placeholder="IFSC code (demo)">
-   <input placeholder="UPI ID (demo)">
-   <button onclick="alert('Demo only: payment details are not saved.')">Save Demo Details</button>
-  </div>
- </section>
-
- <section id="referral" class="view hidden"><div class="card"><h2>Invite Members</h2><p>Your demo referral code: <b>AUTO1001</b></p><button onclick="share()">Share Invite Link</button></div></section>
- <section id="team" class="view hidden"><div class="card"><h2>My Team</h2><p class="muted">Referral member list will appear here after secure backend setup.</p></div></section>
- <section id="history" class="view hidden"><div class="card"><h2>Transaction History</h2><div id="historyList">No transactions yet.</div></div></section>
- <section id="admin" class="view hidden"><div class="card"><h2>Admin Dashboard Preview</h2><p>Demo members: 1</p><p id="adminOrders">Demo orders: 0</p><p>Product catalogue: 3 sample items</p><p class="muted">This is not a protected admin panel. Real admin access needs secure server authentication.</p></div></section>
 </section>
 </main>
-<footer>AUTOSELL Demo Website · No real payments or financial transactions</footer>
+
+<nav>
+ <button class="active" onclick="tab('home',this)"><span>⌂</span>Home</button>
+ <button onclick="tab('buying',this)"><span>🛍</span>Buying</button>
+ <button onclick="tab('trade',this)"><span>⇄</span>Buying/Selling</button>
+ <button onclick="tab('profile',this)"><span>👤</span>Profile</button>
+</nav>
+<div id="toast"></div>
 
 <script>
-let user=null;
-let orders=JSON.parse(localStorage.getItem('as_orders')||'[]');
-let sales=JSON.parse(localStorage.getItem('as_sales')||'[]');
-let history=JSON.parse(localStorage.getItem('as_history')||'[]');
-
-function save(){
- localStorage.setItem('as_orders',JSON.stringify(orders));
- localStorage.setItem('as_sales',JSON.stringify(sales));
- localStorage.setItem('as_history',JSON.stringify(history));
+const products=[
+ {id:1,name:"Demo Product 1",price:100,icon:"📦"},
+ {id:2,name:"Demo Product 2",price:250,icon:"🎁"},
+ {id:3,name:"Demo Service 3",price:500,icon:"🛠️"},
+ {id:4,name:"Demo Product 4",price:1000,icon:"💼"}
+];
+let orders=[],sales=[];
+function toast(msg){
+ let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";
+ setTimeout(()=>t.style.display="none",2500);
 }
-function register(){
- let n=document.getElementById('newName').value;
- let e=document.getElementById('newEmail').value;
- let p=document.getElementById('newPass').value;
- if(!n||!e||!p){alert('Fill all fields');return;}
- user={name:n,email:e,id:'AS'+Math.floor(1000+Math.random()*9000)};
- openApp();
+function tab(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ if(id==="trade")renderOrders();
 }
-function login(){
- let e=document.getElementById('email').value;
- let p=document.getElementById('pass').value;
- if(!e||!p){alert('Enter demo email and password');return;}
- user={name:e.split('@')[0],email:e,id:'AS1001'};
- openApp();
+function productHTML(p){
+ return `<div class="card"><div class="product-icon">${p.icon}</div>
+ <b>${p.name}</b><div class="price">₹${p.price}</div>
+ <button class="full" onclick="buy(${p.id})">Buy Demo</button></div>`;
 }
-function openApp(){
- document.getElementById('auth').classList.add('hidden');
- document.getElementById('app').classList.remove('hidden');
- document.getElementById('welcome').textContent='Hello, '+user.name;
- document.getElementById('memberId').textContent=user.id;
- document.getElementById('headerStatus').textContent='Member';
- refresh();
- page('home');
+function renderProducts(){
+ document.getElementById("homeProducts").innerHTML=products.slice(0,2).map(productHTML).join("");
+ document.getElementById("buyProducts").innerHTML=products.map(productHTML).join("");
 }
-function logout(){
- user=null;
- document.getElementById('app').classList.add('hidden');
- document.getElementById('auth').classList.remove('hidden');
+function buy(id){
+ let p=products.find(x=>x.id===id);
+ if(!confirm("Place a demo order for "+p.name+" at ₹"+p.price+"?"))return;
+ orders.push({id:Date.now(),name:p.name,price:p.price,time:Date.now()});
+ toast("Demo order created");
+ renderOrders();
 }
-function page(id){
- document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
- refresh();
-}
-function buy(name,price){
- if(!confirm('Place demo order for '+name+' at ₹'+price+'?'))return;
- let o={id:'ORD'+Date.now(),name,price,time:Date.now(),status:'Waiting'};
- orders.push(o);
- history.unshift('Demo purchase: '+name+' — ₹'+price);
- save();refresh();page('buying');
-}
-function refresh(){
- let total=orders.reduce((a,o)=>a+o.price,0);
- document.getElementById('walletAmount').textContent=total;
- document.getElementById('wallet2').textContent=total;
- document.getElementById('orderCount').textContent=orders.length;
- document.getElementById('saleCount').textContent=sales.length;
- document.getElementById('adminOrders').textContent='Demo orders: '+orders.length;
- document.getElementById('buyList').innerHTML=orders.length?orders.map(o=>{
- let left=3600000-(Date.now()-o.time);
- let ready=left<=0;
- return `<div class="product"><b>${o.name}</b><p>Order: ${o.id}</p><p>Demo price: ₹${o.price}</p><p class="${ready?'green':'orange'}">${ready?'Waiting period complete':'Waiting: '+Math.ceil(left/60000)+' minutes remaining'}</p><button ${ready?'':'disabled'} onclick="sell('${o.id}')">${ready?'Sell Demo':'Sell Locked'}</button></div>`;
- }).join(''):'No orders yet.';
- document.getElementById('sellList').innerHTML=sales.length?sales.map(s=>`<div class="product"><b>${s.name}</b><p>Demo sale value: ₹${s.price}</p><p class="green">Demo sale completed</p></div>`).join(''):'No sales yet.';
- document.getElementById('historyList').innerHTML=history.length?history.map(x=>'<p>'+x+'</p>').join(''):'No transactions yet.';
+function renderOrders(){
+ let box=document.getElementById("orders");
+ if(!orders.length)box.innerHTML='<div class="item muted">No demo purchases yet.</div>';
+ else box.innerHTML=orders.map(o=>{
+  let left=3600000-(Date.now()-o.time);
+  let ready=left<=0;
+  let time=ready?"Ready to sell":Math.ceil(left/60000)+" minutes remaining";
+  return `<div class="item"><b>${o.name}</b><p>Purchase value: ₹${o.price}</p>
+  <p class="muted">${time}</p>
+  <button ${ready?"":"disabled"} onclick="sell(${o.id})">Sell Demo</button>
+  <p class="muted">1-hour demo waiting period</p></div>`;
+ }).join("");
+ let s=document.getElementById("sales");
+ s.innerHTML=sales.length?sales.map(x=>`<div class="item"><b>${x.name}</b><p>Demo sale recorded · ₹${x.price}</p></div>`).join(""):'<div class="item muted">No demo sales yet.</div>';
 }
 function sell(id){
- let i=orders.findIndex(o=>o.id===id);
- if(i<0)return;
- if(Date.now()-orders[i].time<3600000){alert('One hour waiting period is not complete.');return;}
- let o=orders.splice(i,1)[0];
- sales.unshift(o);
- history.unshift('Demo sale completed: '+o.name+' — ₹'+o.price);
- save();refresh();
- alert('Demo sale marked completed. No money was transferred.');
+ let o=orders.find(x=>x.id===id);
+ if(!o)return;
+ if(Date.now()-o.time<3600000){toast("One-hour waiting period is not over.");return;}
+ orders=orders.filter(x=>x.id!==id);
+ sales.push(o);
+ renderOrders();
+ toast("Demo sale recorded. No money transferred.");
 }
-function share(){
- let u=location.href+'?ref=AUTO1001';
- if(navigator.share)navigator.share({title:'AUTOSELL',url:u});
- else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>alert('Demo invite link copied'));
- else alert(u);
+function showDetail(type){
+ const content={
+ personal:"<h3>Personal Details</h3><p>Member ID: AUTO1001</p><p>Demo account. Real profile registration is not connected.</p>",
+ bank:"<h3>Bank / UPI Details</h3><p>Real bank details are not collected in this demo. Secure backend required.</p>",
+ kyc:"<h3>KYC Verification</h3><p>Demo status: Not submitted</p><p>Actual KYC requires a secure authorized verification provider.</p>",
+ government:"<h3>Government Approval</h3><p>Status: Not verified</p><p>Approval and registration documents must be verified with the relevant authorities before operating. This demo does not claim government approval.</p>",
+ referral:"<h3>Referral / Invite</h3><p>Your demo referral code: AUTO1001</p><button onclick='copyCode()'>Copy Invite Code</button><p class='muted'>Referral rewards are not enabled.</p>",
+ team:"<h3>My Team</h3><p>No demo members joined yet.</p>",
+ history:"<h3>Transaction History</h3><p>Demo purchases: "+orders.length+"</p><p>Demo sales: "+sales.length+"</p><p>No actual payment transactions.</p>",
+ settings:"<h3>Settings</h3><p>Language: English</p><p>Account settings are demo-only.</p>",
+ help:"<h3>Help & Support</h3><p>Support system will be connected in the real website.</p>",
+ about:"<h3>About AUTOSELL</h3><p>A demo product buying and selling marketplace.</p><p>No investment returns or real money transactions in this demo.</p>"
+ };
+ document.getElementById("profileMenu").style.display="none";
+ document.getElementById("detail").style.display="block";
+ document.getElementById("detailContent").innerHTML=content[type];
 }
-setInterval(refresh,60000);
+function backProfile(){
+ document.getElementById("profileMenu").style.display="block";
+ document.getElementById("detail").style.display="none";
+}
+function copyCode(){
+ if(navigator.clipboard)navigator.clipboard.writeText("AUTO1001").then(()=>toast("Code copied"));
+ else toast("Your code: AUTO1001");
+}
+renderProducts();
+setInterval(renderOrders,60000);
 </script>
 </body>
 </html>
