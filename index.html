@@ -92,18 +92,20 @@ nav span{display:block;font-size:21px;margin-bottom:4px}
 <div id="toast"></div>
 <script>
 const brands=[
- ["Hindustan Unilever","🧴",["Soap","Shampoo","Personal Care"]],
- ["ITC","🍪",["Foods","Biscuits","Personal Care"]],
- ["Dabur","🌿",["Healthcare","Personal Care","Foods"]],
- ["Tata Consumer Products","☕",["Tea","Coffee","Packaged Foods"]],
- ["Nestlé","🥛",["Milk Products","Coffee","Foods"]],
- ["Britannia","🍞",["Biscuits","Bread","Dairy"]],
- ["Godrej","🏠",["Home Care","Personal Care"]],
- ["Marico","🛢️",["Hair Care","Edible Oils"]],
- ["Amul","🥛",["Milk","Butter","Dairy Products"]],
- ["P&G","🧼",["Personal Care","Home Care"]],
- ["Samsung","📱",["Mobiles","Electronics","Appliances"]],
- ["Bajaj Electricals","💡",["Fans","Lighting","Appliances"]]
+ 
+const brands=[
+ ["Hindustan Unilever","🧴",["Soap","Shampoo","Personal Care"],1000],
+ ["ITC","🍪",["Foods","Biscuits","Personal Care"],1500],
+ ["Dabur","🌿",["Healthcare","Personal Care","Foods"],2000],
+ ["Tata Consumer Products","☕",["Tea","Coffee","Packaged Foods"],2500],
+ ["Nestlé India","🥛",["Milk Products","Coffee","Foods"],3000],
+ ["Britannia","🍞",["Biscuits","Bread","Dairy"],3500],
+ ["Godrej Consumer Products","🏠",["Home Care","Personal Care"],4000],
+ ["Marico","🛢️",["Hair Care","Edible Oils"],4500],
+ ["Amul","🥛",["Milk","Butter","Dairy Products"],5000],
+ ["Procter & Gamble","🧼",["Personal Care","Home Care"],7000],
+ ["Samsung","📱",["Mobiles","Electronics","Appliances"],8000],
+ ["Bajaj Electricals","💡",["Fans","Lighting","Appliances"],10000]
 ];
 let orders=[],sales=[];
 function toast(t){let x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",2200)}
