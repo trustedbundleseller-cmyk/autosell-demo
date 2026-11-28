@@ -7,108 +7,206 @@
 <title>SHURAKSHA LIFE Admin</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#fff;font-family:Arial,sans-serif}
-header{padding:20px;background:#141c30;font-size:22px;font-weight:bold}
-main{padding:16px;max-width:900px;margin:auto}
-.card{background:#141c30;padding:18px;margin:12px 0;border:1px solid #293650;border-radius:12px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
-button{background:#263854;color:white;border:0;padding:12px;border-radius:8px}
-button.active{background:#087b61}
+body{margin:0;background:#0b1020;color:white;font-family:Arial}
+header{background:#141c30;padding:18px;font-size:21px;font-weight:bold}
+main{max-width:950px;margin:auto;padding:16px}
+.card{background:#141c30;padding:18px;margin:14px 0;border-radius:12px;border:1px solid #293650}
+input{width:100%;padding:14px;margin:8px 0;background:#0b1020;color:white;border:1px solid #40516e;border-radius:8px}
+button{padding:12px 16px;background:#087b61;color:white;border:0;border-radius:8px;margin:5px;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin:15px 0}
+nav button{background:#263854}
+nav button.active{background:#087b61}
 .panel{display:none}
 .panel.active{display:block}
 small{color:#aab7ce}
-h2{font-size:20px}
+#app{display:none}
+#message{color:#ffb6b6;white-space:pre-wrap}
 </style>
 </head>
 <body>
+
 <header>SHURAKSHA LIFE — ADMIN</header>
+
 <main>
+<section id="login" class="card">
+<h2>Admin Login</h2>
+<p>Login with your registered email and password.</p>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="message"></p>
+</section>
+
+<div id="app">
 <div class="card">
 <h2>Super Admin Dashboard</h2>
-<p>Full Website Management</p>
-<small>Setup interface only. Secure backend connection is required.</small>
+<p id="adminEmail"></p>
+<small>SHURAKSHA LIFE Website Management</small>
+<button id="logoutBtn">Logout</button>
 </div>
 
 <nav>
-<button class="active" onclick="show('dashboard',this)">Dashboard</button>
-<button onclick="show('users',this)">Users</button>
-<button onclick="show('staff',this)">Staff</button>
-<button onclick="show('withdraw',this)">Withdrawals</button>
-<button onclick="show('support',this)">Support</button>
-<button onclick="show('orders',this)">Orders</button>
-<button onclick="show('products',this)">Products</button>
-<button onclick="show('kyc',this)">KYC</button>
-<button onclick="show('settings',this)">Settings</button>
+<button class="active" data-page="dashboard">Dashboard</button>
+<button data-page="users">Users</button>
+<button data-page="staff">Staff</button>
+<button data-page="withdraw">Withdrawals</button>
+<button data-page="support">Support</button>
+<button data-page="orders">Orders</button>
+<button data-page="products">Products</button>
+<button data-page="kyc">KYC</button>
+<button data-page="settings">Settings</button>
 </nav>
 
 <section id="dashboard" class="panel active card">
 <h2>Dashboard</h2>
-<p>Total Users: Backend connection pending</p>
-<p>Staff Members: Backend connection pending</p>
-<p>Pending Withdrawals: Backend connection pending</p>
+<p>Welcome to SHURAKSHA LIFE.</p>
+<p>Admin authentication successful.</p>
 </section>
 
 <section id="users" class="panel card">
 <h2>User Management</h2>
-<p>View, edit, block and unblock users.</p>
-<small>Requires secure backend.</small>
+<p>User list and block/unblock features require secure backend setup.</p>
 </section>
 
 <section id="staff" class="panel card">
 <h2>Staff Management</h2>
-<p>Add staff and assign individual roles.</p>
-<ul>
-<li>Withdrawal Manager — Withdrawals only</li>
-<li>Customer Support — Support only</li>
-<li>Order Manager — Orders only</li>
-<li>KYC Manager — KYC only</li>
-<li>Product Manager — Products only</li>
-<li>Finance Manager — Authorized reports only</li>
-</ul>
-<small>Staff login and permissions require Firebase backend.</small>
+<p>Staff accounts and role permissions require secure backend setup.</p>
 </section>
 
 <section id="withdraw" class="panel card">
-<h2>Withdrawal Management</h2>
-<p>View and manage withdrawal requests.</p>
-<small>Real payouts require verified payment gateway integration.</small>
+<h2>Withdrawals</h2>
+<p>Withdrawal management requires verified payment integration.</p>
 </section>
 
 <section id="support" class="panel card">
 <h2>Customer Support</h2>
-<p>Customer complaints and support tickets.</p>
+<p>Support ticket management.</p>
 </section>
 
 <section id="orders" class="panel card">
 <h2>Buy / Sell Orders</h2>
-<p>Order management dashboard.</p>
+<p>Order management.</p>
 </section>
 
 <section id="products" class="panel card">
 <h2>Products & Stock</h2>
-<p>Product information, prices and stock management.</p>
+<p>Product and stock management.</p>
 </section>
 
 <section id="kyc" class="panel card">
 <h2>KYC Verification</h2>
-<p>Verification status and review queue.</p>
-<small>Use an authorized KYC provider for real documents.</small>
+<p>Authorized KYC review workflow required.</p>
 </section>
 
 <section id="settings" class="panel card">
 <h2>Website Settings</h2>
-<p>Admin settings and activity logs.</p>
+<p>Website settings and activity logs.</p>
 </section>
+</div>
 </main>
 
-<script>
-function show(id,btn){
- document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
- document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- btn.classList.add('active');
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+ getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+ getFirestore, doc, getDoc
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
+ authDomain: "shuraksha-life.firebaseapp.com",
+ projectId: "shuraksha-life",
+ storageBucket: "shuraksha-life.firebasestorage.app",
+ messagingSenderId: "162801541016",
+ appId: "1:162801541016:web:d0f632dd87fca85ec795ed",
+ measurementId: "G-WH5K4XLEKN"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loginBox = document.getElementById("login");
+const appBox = document.getElementById("app");
+const message = document.getElementById("message");
+
+async function checkAdmin(user) {
+  loginBox.style.display = "none";
+  appBox.style.display = "none";
+  try {
+    const adminRef = doc(db, "adminUsers", user.uid);
+    const adminSnap = await getDoc(adminRef);
+
+    if (!adminSnap.exists()) {
+      throw new Error("Admin access not authorized.");
+    }
+
+    const data = adminSnap.data();
+
+    if (data.role !== "super_admin" || data.active !== true) {
+      throw new Error("Super Admin permission denied.");
+    }
+
+    document.getElementById("adminEmail").textContent =
+      "Logged in: " + user.email;
+
+    appBox.style.display = "block";
+  } catch (error) {
+    message.textContent = error.message;
+    loginBox.style.display = "block";
+    await signOut(auth);
+  }
 }
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  message.textContent = "";
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    message.textContent = "Enter email and password.";
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    message.textContent = "Login failed: " + error.message;
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    await checkAdmin(user);
+  } else {
+    appBox.style.display = "none";
+    loginBox.style.display = "block";
+  }
+});
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".panel").forEach(p =>
+      p.classList.remove("active")
+    );
+    document.querySelectorAll("nav button").forEach(b =>
+      b.classList.remove("active")
+    );
+    document.getElementById(button.dataset.page).classList.add("active");
+    button.classList.add("active");
+  });
+});
 </script>
 </body>
 </html>
-
