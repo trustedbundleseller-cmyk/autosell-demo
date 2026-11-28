@@ -1,1 +1,115 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHURAKSHA LIFE Staff</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial}
+header{background:#141c30;padding:18px;font-size:21px;font-weight:bold}
+main{max-width:850px;margin:auto;padding:16px}
+.card{background:#141c30;padding:18px;margin:14px 0;border-radius:12px;border:1px solid #293650}
+input{width:100%;padding:13px;margin:8px 0;background:#0b1020;color:white;border:1px solid #40516e;border-radius:8px}
+button{padding:12px 16px;background:#087b61;color:white;border:0;border-radius:8px;margin:5px}
+#dashboard{display:none}
+small{color:#aab7ce}
+</style>
+</head>
+<body>
+<header>SHURAKSHA LIFE — STAFF</header>
+<main>
+<section id="login" class="card">
+<h2>Staff Login</h2>
+<input id="email" type="email" placeholder="Staff Email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="message"></p>
+</section>
+
+<section id="dashboard">
+<div class="card">
+<h2>Withdrawal Manager</h2>
+<p id="staffEmail"></p>
+<button id="logoutBtn">Logout</button>
+</div>
+
+<div class="card">
+<h3>Withdrawal Requests</h3>
+<p>Pending Requests: Backend connection required</p>
+<p>Approved Requests: Backend connection required</p>
+<p>Rejected Requests: Backend connection required</p>
+<small>Real payment approval is not enabled.</small>
+</div>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,getDoc}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
+authDomain:"shuraksha-life.firebaseapp.com",
+projectId:"shuraksha-life",
+storageBucket:"shuraksha-life.firebasestorage.app",
+messagingSenderId:"162801541016",
+appId:"1:162801541016:web:d0f632dd87fca85ec795ed",
+measurementId:"G-WH5K4XLEKN"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const loginBox=document.getElementById("login");
+const dashboard=document.getElementById("dashboard");
+const message=document.getElementById("message");
+
+async function checkStaff(user){
+loginBox.style.display="none";
+dashboard.style.display="none";
+try{
+const snap=await getDoc(doc(db,"staffUsers",user.uid));
+if(!snap.exists()) throw new Error("Staff account not found");
+const data=snap.data();
+if(data.role!=="withdrawal_manager" || data.active!==true)
+throw new Error("Withdrawal Manager access denied");
+document.getElementById("staffEmail").textContent=user.email;
+dashboard.style.display="block";
+}catch(e){
+message.textContent=e.message;
+loginBox.style.display="block";
+await signOut(auth);
+}
+}
+
+document.getElementById("loginBtn").onclick=async()=>{
+message.textContent="";
+try{
+await signInWithEmailAndPassword(
+auth,
+document.getElementById("email").value.trim(),
+document.getElementById("password").value
+);
+}catch(e){message.textContent="Login failed: "+e.message;}
+};
+
+document.getElementById("logoutBtn").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+if(user) checkStaff(user);
+else{
+dashboard.style.display="none";
+loginBox.style.display="block";
+}
+});
+</script>
+</body>
+</html>
+
