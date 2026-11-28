@@ -48,11 +48,12 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .theirs{background:white;margin-right:auto}
 #messages{height:330px;overflow-y:auto;background:#f2f4f8;padding:10px;border-radius:10px;margin:10px 0}
 .chatRow{padding:13px;background:white;border-radius:9px;margin:7px 0;border:1px solid #e1e6ed;cursor:pointer}
-.packageCard{background:white;padding:14px;border-radius:12px;border:1px solid #dce4ed;margin:9px 0}
+.packageCard{background:white;padding:14px;border-radius:12px;border:1px solid #dce4ed;margin:9px 0;overflow-wrap:anywhere}
 .packagePrice{font-size:23px;font-weight:bold;color:#174b78;margin:8px 0}
 #creditsArea{display:none;margin-top:14px}
 .empty{padding:15px;background:white;border-radius:10px;color:#758399;font-size:13px;overflow-wrap:anywhere}
 .depositBtn{background:#fff;color:#1768b5;margin-top:12px;width:100%;font-size:14px}
+.debug{background:#fff8e8;border:1px solid #e6d6ad;padding:12px;border-radius:10px;margin:10px 0;font-size:12px;overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -68,7 +69,7 @@ SHURAKSHA LIFE
 <h2>Welcome to SHURAKSHA LIFE</h2>
 <p class="muted">Create an account or login to continue.</p>
 
-<div id="signupFields" style="display:none">
+<div id="signupFields">
 <label>Your Name</label>
 <input id="signupName" placeholder="Enter your name">
 </div>
@@ -198,34 +199,34 @@ Payment and withdrawal services are currently unavailable on this page. Do not e
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-  getAuth,
-  onAuthStateChanged,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  updateProfile
+ getAuth,
+ onAuthStateChanged,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,
+ updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
-  getFirestore,
-  collection,
-  addDoc,
-  query,
-  where,
-  orderBy,
-  onSnapshot,
-  doc,
-  serverTimestamp
+ getFirestore,
+ collection,
+ addDoc,
+ query,
+ where,
+ orderBy,
+ onSnapshot,
+ doc,
+ serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
-  authDomain: "shuraksha-life.firebaseapp.com",
-  projectId: "shuraksha-life",
-  storageBucket: "shuraksha-life.firebasestorage.app",
-  messagingSenderId: "162801541016",
-  appId: "1:162801541016:web:d0f632dd87fca85ec795ed",
-  measurementId: "G-WH5K4XLEKN"
+ apiKey: "AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
+ authDomain: "shuraksha-life.firebaseapp.com",
+ projectId: "shuraksha-life",
+ storageBucket: "shuraksha-life.firebasestorage.app",
+ messagingSenderId: "162801541016",
+ appId: "1:162801541016:web:d0f632dd87fca85ec795ed",
+ measurementId: "G-WH5K4XLEKN"
 };
 
 const PAYMENT_API = "https://autosell-demo.vercel.app/api/payin";
@@ -235,18 +236,18 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const companies = [
-  ["Hindustan Unilever","🧴",1000],
-  ["ITC","🍪",1500],
-  ["Dabur","🌿",2000],
-  ["Tata Consumer Products","☕",2500],
-  ["Nestlé India","🥛",3000],
-  ["Britannia","🍞",3500],
-  ["Godrej Consumer Products","🏠",4000],
-  ["Marico","🧴",4500],
-  ["Amul","🧈",5000],
-  ["Procter & Gamble","🧼",7000],
-  ["Samsung","📱",8000],
-  ["Bajaj Electricals","💡",10000]
+ ["Hindustan Unilever","🧴",1000],
+ ["ITC","🍪",1500],
+ ["Dabur","🌿",2000],
+ ["Tata Consumer Products","☕",2500],
+ ["Nestlé India","🥛",3000],
+ ["Britannia","🍞",3500],
+ ["Godrej Consumer Products","🏠",4000],
+ ["Marico","🧴",4500],
+ ["Amul","🧈",5000],
+ ["Procter & Gamble","🧼",7000],
+ ["Samsung","📱",8000],
+ ["Bajaj Electricals","💡",10000]
 ];
 
 let activeChatId = null;
@@ -258,605 +259,653 @@ let stopTransactions = null;
 let currentPackages = [];
 
 window.loginUser = async function(){
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  const msg = document.getElementById("authMessage");
+ const email = document.getElementById("authEmail").value.trim();
+ const password = document.getElementById("authPassword").value;
+ const msg = document.getElementById("authMessage");
 
-  try{
-    await signInWithEmailAndPassword(auth,email,password);
-    msg.textContent = "Login successful.";
-  }catch(e){
-    msg.textContent = e.message;
-  }
+ try{
+   await signInWithEmailAndPassword(auth,email,password);
+   msg.textContent = "Login successful.";
+ }catch(e){
+   msg.textContent = e.message;
+ }
 };
 
 window.signupUser = async function(){
-  const name = document.getElementById("signupName").value.trim();
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  const msg = document.getElementById("authMessage");
+ const name = document.getElementById("signupName").value.trim();
+ const email = document.getElementById("authEmail").value.trim();
+ const password = document.getElementById("authPassword").value;
+ const msg = document.getElementById("authMessage");
 
-  if(!name){
-    msg.textContent = "Please enter your name.";
-    return;
-  }
+ if(!name){
+   msg.textContent = "Please enter your name.";
+   return;
+ }
 
-  if(password.length < 6){
-    msg.textContent = "Password must be at least 6 characters.";
-    return;
-  }
+ if(password.length < 6){
+   msg.textContent = "Password must be at least 6 characters.";
+   return;
+ }
 
-  try{
-    const result = await createUserWithEmailAndPassword(auth,email,password);
-    await updateProfile(result.user,{displayName:name});
-    msg.textContent = "Account created successfully.";
-  }catch(e){
-    msg.textContent = e.message;
-  }
+ try{
+   const result = await createUserWithEmailAndPassword(auth,email,password);
+   await updateProfile(result.user,{displayName:name});
+   msg.textContent = "Account created successfully.";
+ }catch(e){
+   msg.textContent = e.message;
+ }
 };
 
-document.getElementById("signupFields").style.display = "block";
-
 onAuthStateChanged(auth,user=>{
-  if(user){
-    document.getElementById("authScreen").style.display = "none";
-    document.getElementById("appArea").style.display = "block";
-    document.getElementById("memberEmail").textContent = user.email || "Customer";
+ if(user){
+   document.getElementById("authScreen").style.display = "none";
+   document.getElementById("appArea").style.display = "block";
+   document.getElementById("memberEmail").textContent = user.email || "Customer";
 
-    loadProducts();
-    loadChatList();
-    listenWallet();
-    listenPackages();
+   loadProducts();
+   loadChatList();
+   listenWallet();
+   listenPackages();
 
-  }else{
-    document.getElementById("authScreen").style.display = "block";
-    document.getElementById("appArea").style.display = "none";
+ }else{
+   document.getElementById("authScreen").style.display = "block";
+   document.getElementById("appArea").style.display = "none";
 
-    if(stopChatList) stopChatList();
-    if(stopMessages) stopMessages();
-    if(stopWallet) stopWallet();
-    if(stopPackages) stopPackages();
-    if(stopTransactions) stopTransactions();
+   if(stopChatList) stopChatList();
+   if(stopMessages) stopMessages();
+   if(stopWallet) stopWallet();
+   if(stopPackages) stopPackages();
+   if(stopTransactions) stopTransactions();
 
-    stopChatList = null;
-    stopMessages = null;
-    stopWallet = null;
-    stopPackages = null;
-    stopTransactions = null;
-  }
+   stopChatList = null;
+   stopMessages = null;
+   stopWallet = null;
+   stopPackages = null;
+   stopTransactions = null;
+ }
 });
 
 function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[char]));
+ return String(value).replace(/[&<>"']/g,char=>({
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+ }[char]));
 }
 
 function productCard(c){
-  return `
-    <div class="card">
-      <div class="photo">${c[1]}</div>
-      <div class="name">${escapeHTML(c[0])}</div>
-      <div class="info">For availability, contact us</div>
-      <div class="price">₹${c[2].toLocaleString("en-IN")}</div>
-      <button class="contact" onclick="openCredits()">BUY CREDITS</button>
-    </div>
-  `;
+ return `
+   <div class="card">
+     <div class="photo">${c[1]}</div>
+     <div class="name">${escapeHTML(c[0])}</div>
+     <div class="info">For availability, contact us</div>
+     <div class="price">₹${c[2].toLocaleString("en-IN")}</div>
+     <button class="contact" onclick="openCredits()">BUY CREDITS</button>
+   </div>
+ `;
 }
 
 function loadProducts(){
-  document.getElementById("homeProducts").innerHTML =
-    companies.map(productCard).join("");
+ document.getElementById("homeProducts").innerHTML =
+   companies.map(productCard).join("");
 }
 
 function listenWallet(){
-  const user = auth.currentUser;
-  if(!user) return;
+ const user = auth.currentUser;
+ if(!user) return;
 
-  if(stopWallet) stopWallet();
+ if(stopWallet) stopWallet();
 
-  const walletRef = doc(db,"wallets",user.uid);
+ const walletRef = doc(db,"wallets",user.uid);
 
-  stopWallet = onSnapshot(walletRef,snapshot=>{
-    let balance = 0;
+ stopWallet = onSnapshot(walletRef,snapshot=>{
+   let balance = 0;
 
-    if(snapshot.exists()){
-      balance = Number(snapshot.data().balance || 0);
-    }
+   if(snapshot.exists()){
+     balance = Number(snapshot.data().balance || 0);
+   }
 
-    document.getElementById("walletBalance").textContent =
-      balance.toLocaleString("en-IN") + " Credits";
+   document.getElementById("walletBalance").textContent =
+     balance.toLocaleString("en-IN") + " Credits";
 
-    document.getElementById("walletStatus").textContent =
-      "Your available credits balance";
+   document.getElementById("walletStatus").textContent =
+     "Your available credits balance";
 
-  },error=>{
-    console.error("Wallet error:",error);
-    document.getElementById("walletStatus").textContent =
-      "Wallet could not be loaded. Check permissions.";
-  });
+ },error=>{
+   console.error("Wallet error:",error);
+   document.getElementById("walletStatus").textContent =
+     "Wallet could not be loaded. Check permissions.";
+ });
 }
 
-/* UPDATED PACKAGE LOADER:
-   Display packages with valid amount and credits.
-   Backend must still validate package active status before payment.
-*/
+/* PACKAGE DIAGNOSTIC LOADER */
+
+function parsePackageNumber(value){
+ if(typeof value === "number") return value;
+
+ if(typeof value === "string"){
+   const cleaned = value.replace(/[₹,\s]/g,"");
+   return cleaned === "" ? NaN : Number(cleaned);
+ }
+
+ return NaN;
+}
 
 function listenPackages(){
-  if(stopPackages) stopPackages();
+ if(stopPackages) stopPackages();
 
-  const box = document.getElementById("creditPackages");
-  box.innerHTML = '<p class="muted">Loading packages...</p>';
+ const box = document.getElementById("creditPackages");
+ box.innerHTML = '<p class="muted">Checking Firestore package data...</p>';
 
-  stopPackages = onSnapshot(
-    collection(db,"creditPackages"),
+ stopPackages = onSnapshot(
+   collection(db,"creditPackages"),
 
-    snapshot=>{
-      console.log("TOTAL PACKAGES RECEIVED:",snapshot.size);
+   snapshot=>{
+     currentPackages = [];
 
-      currentPackages = [];
+     let debugHTML = `
+       <div class="debug">
+         <h3>Package Diagnostic</h3>
+         <b>Total Documents Received: ${snapshot.size}</b>
+         <p>Checking amount and credits fields below.</p>
+       </div>
+     `;
 
-      snapshot.forEach(item=>{
-        const data = item.data();
+     if(snapshot.empty){
+       box.innerHTML = `
+         <div class="empty">
+           Firestore connected, but creditPackages collection has no documents.
+         </div>
+       `;
+       return;
+     }
 
-        console.log("PACKAGE DEBUG:",{
-          id:item.id,
-          name:data.name,
-          amount:data.amount,
-          amountType:typeof data.amount,
-          credits:data.credits,
-          creditsType:typeof data.credits,
-          active:data.active,
-          activeType:typeof data.active
-        });
+     snapshot.forEach(item=>{
+       const data = item.data();
 
-        const amount = Number(data.amount);
-        const credits = Number(data.credits);
+       const amount = parsePackageNumber(data.amount);
+       const credits = parsePackageNumber(data.credits);
 
-        if(Number.isFinite(amount) && amount > 0 &&
-           Number.isFinite(credits) && credits > 0){
+       const valid =
+         Number.isFinite(amount) && amount > 0 &&
+         Number.isFinite(credits) && credits > 0;
 
-          currentPackages.push({
-            id:item.id,
-            name:data.name || "Credit Package",
-            amount:amount,
-            credits:credits
-          });
-        }
-      });
+       debugHTML += `
+         <div class="packageCard">
+           <b>Document ID: ${escapeHTML(item.id)}</b>
+           <p>Name: ${escapeHTML(data.name ?? "MISSING")}</p>
+           <p>Amount: ${escapeHTML(data.amount ?? "MISSING")}</p>
+           <p>Amount Type: ${escapeHTML(typeof data.amount)}</p>
+           <p>Parsed Amount: ${escapeHTML(amount)}</p>
+           <hr>
+           <p>Credits: ${escapeHTML(data.credits ?? "MISSING")}</p>
+           <p>Credits Type: ${escapeHTML(typeof data.credits)}</p>
+           <p>Parsed Credits: ${escapeHTML(credits)}</p>
+           <p>Active: ${escapeHTML(data.active ?? "MISSING")}</p>
+           <p>Validation: <b>${valid ? "VALID" : "INVALID - CHECK VALUES"}</b></p>
+         </div>
+       `;
 
-      currentPackages.sort((a,b)=>a.amount-b.amount);
+       if(valid){
+         currentPackages.push({
+           id:item.id,
+           name:typeof data.name === "string" && data.name.trim()
+             ? data.name.trim()
+             : "Credit Package",
+           amount:amount,
+           credits:credits
+         });
+       }
+     });
 
-      console.log("DISPLAY PACKAGES:",currentPackages);
+     currentPackages.sort((a,b)=>a.amount-b.amount);
 
-      if(currentPackages.length === 0){
-        box.innerHTML =
-          '<div class="empty">Firestore connected, but no documents have valid amount and credits values. Check package fields.</div>';
-        return;
-      }
+     box.innerHTML = debugHTML;
 
-      renderPackages();
-    },
+     if(currentPackages.length > 0){
+       box.innerHTML += `
+         <div class="debug">
+           <b>Valid Packages Found: ${currentPackages.length}</b>
+           <p>These packages passed the amount and credits checks.</p>
+         </div>
+       `;
 
-    error=>{
-      console.error("PACKAGE FIRESTORE ERROR:",error);
+       box.innerHTML += currentPackages.map(p=>`
+         <div class="packageCard">
+           <b>${escapeHTML(p.name)}</b>
+           <div class="packagePrice">₹${p.amount.toLocaleString("en-IN")}</div>
+           <p>${p.credits.toLocaleString("en-IN")} Credits</p>
+           <button class="buy" onclick="buyCreditPackage('${escapeHTML(p.id)}',this)">
+             CONTINUE TO PAYMENT
+           </button>
+         </div>
+       `).join("");
+     }else{
+       box.innerHTML += `
+         <div class="empty">
+           No valid packages found. Check the Amount, Credits and their data types shown above.
+         </div>
+       `;
+     }
+   },
 
-      box.innerHTML =
-        '<div class="empty">Firestore Error: ' +
-        escapeHTML(error.message) +
-        '<br><br>Error code: ' +
-        escapeHTML(error.code || "unknown") +
-        '</div>';
-    }
-  );
+   error=>{
+     console.error("PACKAGE FIRESTORE ERROR:",error);
+
+     box.innerHTML = `
+       <div class="empty">
+         <b>Firestore Error</b>
+         <p>${escapeHTML(error.message)}</p>
+         <p>Error code: ${escapeHTML(error.code || "unknown")}</p>
+       </div>
+     `;
+   }
+ );
 }
 
 function renderPackages(){
-  const box = document.getElementById("creditPackages");
+ const box = document.getElementById("creditPackages");
 
-  if(!currentPackages.length){
-    box.innerHTML =
-      '<div class="empty">No credit packages available.</div>';
-    return;
-  }
+ if(!currentPackages.length){
+   box.innerHTML = '<div class="empty">No credit packages available.</div>';
+   return;
+ }
 
-  box.innerHTML = currentPackages.map(p=>`
-    <div class="packageCard">
-      <b>${escapeHTML(p.name)}</b>
-      <div class="packagePrice">₹${p.amount.toLocaleString("en-IN")}</div>
-      <p>${p.credits.toLocaleString("en-IN")} Credits</p>
-      <button class="buy" onclick="buyCreditPackage('${escapeHTML(p.id)}',this)">
-        CONTINUE TO PAYMENT
-      </button>
-    </div>
-  `).join("");
+ box.innerHTML = currentPackages.map(p=>`
+   <div class="packageCard">
+     <b>${escapeHTML(p.name)}</b>
+     <div class="packagePrice">₹${p.amount.toLocaleString("en-IN")}</div>
+     <p>${p.credits.toLocaleString("en-IN")} Credits</p>
+     <button class="buy" onclick="buyCreditPackage('${escapeHTML(p.id)}',this)">
+       CONTINUE TO PAYMENT
+     </button>
+   </div>
+ `).join("");
 }
 
 window.openCredits = function(){
-  document.getElementById("creditsArea").style.display = "block";
-  document.getElementById("creditsArea").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
+ document.getElementById("creditsArea").style.display = "block";
+ document.getElementById("creditsArea").scrollIntoView({
+   behavior:"smooth",
+   block:"start"
+ });
 };
 
 window.closeCredits = function(){
-  document.getElementById("creditsArea").style.display = "none";
+ document.getElementById("creditsArea").style.display = "none";
 };
 
 window.buyCreditPackage = async function(packageId,button){
-  const user = auth.currentUser;
+ const user = auth.currentUser;
 
-  if(!user){
-    alert("Please login first.");
-    return;
-  }
+ if(!user){
+   alert("Please login first.");
+   return;
+ }
 
-  const selected = currentPackages.find(p=>p.id === packageId);
+ const selected = currentPackages.find(p=>p.id === packageId);
 
-  if(!selected){
-    alert("This package is not available. Please refresh and try again.");
-    return;
-  }
+ if(!selected){
+   alert("This package is not available. Please refresh and try again.");
+   return;
+ }
 
-  const name = user.displayName || prompt("Enter your full name:");
+ const name = user.displayName || prompt("Enter your full name:");
 
-  if(!name || !name.trim()){
-    alert("Please enter your name.");
-    return;
-  }
+ if(!name || !name.trim()){
+   alert("Please enter your name.");
+   return;
+ }
 
-  const phone = prompt("Enter your 10 digit mobile number:");
+ const phone = prompt("Enter your 10 digit mobile number:");
 
-  if(!phone || !/^[0-9]{10}$/.test(phone.trim())){
-    alert("Please enter a valid 10 digit mobile number.");
-    return;
-  }
+ if(!phone || !/^[0-9]{10}$/.test(phone.trim())){
+   alert("Please enter a valid 10 digit mobile number.");
+   return;
+ }
 
-  if(button){
-    button.disabled = true;
-    button.textContent = "PLEASE WAIT...";
-  }
+ if(button){
+   button.disabled = true;
+   button.textContent = "PLEASE WAIT...";
+ }
 
-  try{
-    const idToken = await user.getIdToken(true);
+ try{
+   const idToken = await user.getIdToken(true);
 
-    const response = await fetch(PAYMENT_API,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "Authorization":"Bearer " + idToken
-      },
-      body:JSON.stringify({
-        packageId:packageId,
-        payinName:name.trim(),
-        payinPhone:phone.trim()
-      })
-    });
+   const response = await fetch(PAYMENT_API,{
+     method:"POST",
+     headers:{
+       "Content-Type":"application/json",
+       "Authorization":"Bearer " + idToken
+     },
+     body:JSON.stringify({
+       packageId:packageId,
+       payinName:name.trim(),
+       payinPhone:phone.trim()
+     })
+   });
 
-    let result;
+   let result;
 
-    try{
-      result = await response.json();
-    }catch(parseError){
-      throw new Error("Server returned an invalid response. Please check Vercel logs.");
-    }
+   try{
+     result = await response.json();
+   }catch(parseError){
+     throw new Error("Server returned an invalid response. Please check Vercel logs.");
+   }
 
-    if(!response.ok || !result.success || !result.cashierUrl){
-      throw new Error(result.message || "Payment could not be started.");
-    }
+   if(!response.ok || !result.success || !result.cashierUrl){
+     throw new Error(result.message || "Payment could not be started.");
+   }
 
-    if(!/^https:\/\//i.test(result.cashierUrl)){
-      throw new Error("Payment gateway returned an invalid URL.");
-    }
+   if(!/^https:\/\//i.test(result.cashierUrl)){
+     throw new Error("Payment gateway returned an invalid URL.");
+   }
 
-    window.location.assign(result.cashierUrl);
+   window.location.assign(result.cashierUrl);
 
-  }catch(error){
-    console.error("BUY CREDIT ERROR:",error);
-    alert(error.message || "Payment error. Please try again.");
+ }catch(error){
+   console.error("BUY CREDIT ERROR:",error);
+   alert(error.message || "Payment error. Please try again.");
 
-    if(button){
-      button.disabled = false;
-      button.textContent = "CONTINUE TO PAYMENT";
-    }
-  }
+   if(button){
+     button.disabled = false;
+     button.textContent = "CONTINUE TO PAYMENT";
+   }
+ }
 };
 
 window.tab = function(id,button){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
 
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
 
-  if(id === "chat") loadChatList();
+ if(id === "chat") loadChatList();
 };
 
 window.openProductChat = async function(productName){
-  const user = auth.currentUser;
-  if(!user) return;
+ const user = auth.currentUser;
+ if(!user) return;
 
-  try{
-    const chatRef = await addDoc(collection(db,"chats"),{
-      customerId:user.uid,
-      customerEmail:user.email,
-      productName:productName,
-      createdAt:serverTimestamp()
-    });
+ try{
+   const chatRef = await addDoc(collection(db,"chats"),{
+     customerId:user.uid,
+     customerEmail:user.email,
+     productName:productName,
+     createdAt:serverTimestamp()
+   });
 
-    openChatWindow(chatRef.id,productName);
-    tab("chat",document.querySelectorAll("nav button")[1]);
+   openChatWindow(chatRef.id,productName);
+   tab("chat",document.querySelectorAll("nav button")[1]);
 
-  }catch(e){
-    alert("Unable to start chat: " + e.message);
-  }
+ }catch(e){
+   alert("Unable to start chat: " + e.message);
+ }
 };
 
 function loadChatList(){
-  const user = auth.currentUser;
-  if(!user) return;
+ const user = auth.currentUser;
+ if(!user) return;
 
-  if(stopChatList) stopChatList();
+ if(stopChatList) stopChatList();
 
-  const q = query(
-    collection(db,"chats"),
-    where("customerId","==",user.uid),
-    orderBy("createdAt","desc")
-  );
+ const q = query(
+   collection(db,"chats"),
+   where("customerId","==",user.uid),
+   orderBy("createdAt","desc")
+ );
 
-  stopChatList = onSnapshot(q,snapshot=>{
-    const box = document.getElementById("chatList");
-    box.innerHTML = "";
+ stopChatList = onSnapshot(q,snapshot=>{
+   const box = document.getElementById("chatList");
+   box.innerHTML = "";
 
-    if(snapshot.empty){
-      box.innerHTML = '<p class="muted">No chats yet.</p>';
-      return;
-    }
+   if(snapshot.empty){
+     box.innerHTML = '<p class="muted">No chats yet.</p>';
+     return;
+   }
 
-    snapshot.forEach(item=>{
-      const data = item.data();
-      const row = document.createElement("div");
-      row.className = "chatRow";
+   snapshot.forEach(item=>{
+     const data = item.data();
+     const row = document.createElement("div");
+     row.className = "chatRow";
 
-      const title = document.createElement("b");
-      title.textContent = data.productName || "Product enquiry";
+     const title = document.createElement("b");
+     title.textContent = data.productName || "Product enquiry";
 
-      const subtitle = document.createElement("p");
-      subtitle.className = "muted";
-      subtitle.textContent = "Open conversation";
+     const subtitle = document.createElement("p");
+     subtitle.className = "muted";
+     subtitle.textContent = "Open conversation";
 
-      row.appendChild(title);
-      row.appendChild(subtitle);
+     row.appendChild(title);
+     row.appendChild(subtitle);
 
-      row.onclick = ()=>openChatWindow(
-        item.id,
-        data.productName || "Product enquiry"
-      );
+     row.onclick = ()=>openChatWindow(
+       item.id,
+       data.productName || "Product enquiry"
+     );
 
-      box.appendChild(row);
-    });
+     box.appendChild(row);
+   });
 
-  },error=>{
-    console.error("Chat list error:",error);
-    document.getElementById("chatList").innerHTML =
-      '<p class="muted">Unable to load chats. Please check permissions.</p>';
-  });
+ },error=>{
+   console.error("Chat list error:",error);
+   document.getElementById("chatList").innerHTML =
+     '<p class="muted">Unable to load chats. Please check permissions.</p>';
+ });
 }
 
 function openChatWindow(chatId,productName){
-  activeChatId = chatId;
+ activeChatId = chatId;
 
-  document.getElementById("chatWindow").style.display = "block";
-  document.getElementById("chatProductName").textContent = productName;
-  document.getElementById("chatList").style.display = "none";
-  document.getElementById("messages").innerHTML = "Loading messages...";
+ document.getElementById("chatWindow").style.display = "block";
+ document.getElementById("chatProductName").textContent = productName;
+ document.getElementById("chatList").style.display = "none";
+ document.getElementById("messages").innerHTML = "Loading messages...";
 
-  if(stopMessages) stopMessages();
+ if(stopMessages) stopMessages();
 
-  const q = query(
-    collection(db,"chats",chatId,"messages"),
-    orderBy("createdAt","asc")
-  );
+ const q = query(
+   collection(db,"chats",chatId,"messages"),
+   orderBy("createdAt","asc")
+ );
 
-  stopMessages = onSnapshot(q,snapshot=>{
-    const box = document.getElementById("messages");
-    box.innerHTML = "";
+ stopMessages = onSnapshot(q,snapshot=>{
+   const box = document.getElementById("messages");
+   box.innerHTML = "";
 
-    snapshot.forEach(item=>{
-      const data = item.data();
+   snapshot.forEach(item=>{
+     const data = item.data();
 
-      const bubble = document.createElement("div");
-      bubble.className = "chatMessage " +
-        (data.senderId === auth.currentUser.uid ? "mine" : "theirs");
+     const bubble = document.createElement("div");
+     bubble.className = "chatMessage " +
+       (data.senderId === auth.currentUser.uid ? "mine" : "theirs");
 
-      const sender = document.createElement("b");
-      sender.textContent = data.senderRole === "customer" ? "You" : "Support";
+     const sender = document.createElement("b");
+     sender.textContent = data.senderRole === "customer" ? "You" : "Support";
 
-      const content = document.createElement("div");
-      content.textContent = data.text || "";
+     const content = document.createElement("div");
+     content.textContent = data.text || "";
 
-      bubble.appendChild(sender);
-      bubble.appendChild(content);
-      box.appendChild(bubble);
-    });
+     bubble.appendChild(sender);
+     bubble.appendChild(content);
+     box.appendChild(bubble);
+   });
 
-    box.scrollTop = box.scrollHeight;
+   box.scrollTop = box.scrollHeight;
 
-  },error=>{
-    console.error("Messages error:",error);
-    document.getElementById("messages").textContent =
-      "Unable to load messages. Please check permissions.";
-  });
+ },error=>{
+   console.error("Messages error:",error);
+   document.getElementById("messages").textContent =
+     "Unable to load messages. Please check permissions.";
+ });
 }
 
 window.closeChat = function(){
-  if(stopMessages) stopMessages();
+ if(stopMessages) stopMessages();
 
-  activeChatId = null;
-  document.getElementById("chatWindow").style.display = "none";
-  document.getElementById("chatList").style.display = "block";
+ activeChatId = null;
+ document.getElementById("chatWindow").style.display = "none";
+ document.getElementById("chatList").style.display = "block";
 
-  loadChatList();
+ loadChatList();
 };
 
 window.sendMessage = async function(){
-  const user = auth.currentUser;
-  const input = document.getElementById("messageText");
-  const message = input.value.trim();
+ const user = auth.currentUser;
+ const input = document.getElementById("messageText");
+ const message = input.value.trim();
 
-  if(!user || !activeChatId || !message) return;
+ if(!user || !activeChatId || !message) return;
 
-  if(message.length > 5000){
-    alert("Message is too long.");
-    return;
-  }
+ if(message.length > 5000){
+   alert("Message is too long.");
+   return;
+ }
 
-  try{
-    await addDoc(collection(db,"chats",activeChatId,"messages"),{
-      senderId:user.uid,
-      senderRole:"customer",
-      text:message,
-      createdAt:serverTimestamp()
-    });
+ try{
+   await addDoc(collection(db,"chats",activeChatId,"messages"),{
+     senderId:user.uid,
+     senderRole:"customer",
+     text:message,
+     createdAt:serverTimestamp()
+   });
 
-    input.value = "";
+   input.value = "";
 
-  }catch(e){
-    alert("Message not sent: " + e.message);
-  }
+ }catch(e){
+   alert("Message not sent: " + e.message);
+ }
 };
 
 window.logout = async function(){
-  try{
-    await signOut(auth);
-  }catch(e){
-    alert(e.message);
-  }
+ try{
+   await signOut(auth);
+ }catch(e){
+   alert(e.message);
+ }
 };
 
 window.openDetail = function(type){
-  const d = document.getElementById("detail");
+ const d = document.getElementById("detail");
 
-  document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
+ document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
 
-  d.style.display = "block";
+ d.style.display = "block";
 
-  let html = "";
+ let html = "";
 
-  if(type === "personal"){
-    html = "<h3>Personal Details</h3><p>" +
-      escapeHTML(auth.currentUser?.displayName || "Name not provided") +
-      "</p><p>" + escapeHTML(auth.currentUser?.email || "") + "</p>";
-  }
+ if(type === "personal"){
+   html = "<h3>Personal Details</h3><p>" +
+     escapeHTML(auth.currentUser?.displayName || "Name not provided") +
+     "</p><p>" + escapeHTML(auth.currentUser?.email || "") + "</p>";
+ }
 
-  if(type === "kyc"){
-    html = "<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
-  }
+ if(type === "kyc"){
+   html = "<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
+ }
 
-  if(type === "government"){
-    html = "<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
-  }
+ if(type === "government"){
+   html = "<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
+ }
 
-  if(type === "referral"){
-    html = "<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
-  }
+ if(type === "referral"){
+   html = "<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
+ }
 
-  if(type === "team"){
-    html = "<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
-  }
+ if(type === "team"){
+   html = "<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
+ }
 
-  if(type === "history"){
-    html = "<h3>Transaction History</h3><div id='transactionList'><p class='muted'>Loading transactions...</p></div>";
-    document.getElementById("detailContent").innerHTML = html;
-    loadTransactionHistory();
-    return;
-  }
+ if(type === "history"){
+   html = "<h3>Transaction History</h3><div id='transactionList'><p class='muted'>Loading transactions...</p></div>";
+   document.getElementById("detailContent").innerHTML = html;
+   loadTransactionHistory();
+   return;
+ }
 
-  if(type === "settings"){
-    html = "<h3>Settings</h3><p>Account email: " +
-      escapeHTML(auth.currentUser?.email || "") + "</p>";
-  }
+ if(type === "settings"){
+   html = "<h3>Settings</h3><p>Account email: " +
+     escapeHTML(auth.currentUser?.email || "") + "</p>";
+ }
 
-  if(type === "support"){
-    html = "<h3>Contact Support</h3><p>Use the Chat tab to contact customer support.</p>";
-  }
+ if(type === "support"){
+   html = "<h3>Contact Support</h3><p>Use the Chat tab to contact customer support.</p>";
+ }
 
-  document.getElementById("detailContent").innerHTML = html;
+ document.getElementById("detailContent").innerHTML = html;
 };
 
 function loadTransactionHistory(){
-  const user = auth.currentUser;
-  if(!user) return;
+ const user = auth.currentUser;
+ if(!user) return;
 
-  if(stopTransactions) stopTransactions();
+ if(stopTransactions) stopTransactions();
 
-  const q = query(
-    collection(db,"creditTransactions"),
-    where("uid","==",user.uid),
-    orderBy("createdAt","desc")
-  );
+ const q = query(
+   collection(db,"creditTransactions"),
+   where("uid","==",user.uid),
+   orderBy("createdAt","desc")
+ );
 
-  stopTransactions = onSnapshot(q,snapshot=>{
-    const box = document.getElementById("transactionList");
-    if(!box) return;
+ stopTransactions = onSnapshot(q,snapshot=>{
+   const box = document.getElementById("transactionList");
+   if(!box) return;
 
-    if(snapshot.empty){
-      box.innerHTML = '<p class="muted">No credit transactions yet.</p>';
-      return;
-    }
+   if(snapshot.empty){
+     box.innerHTML = '<p class="muted">No credit transactions yet.</p>';
+     return;
+   }
 
-    box.innerHTML = "";
+   box.innerHTML = "";
 
-    snapshot.forEach(item=>{
-      const data = item.data();
-      const row = document.createElement("div");
-      row.className = "item";
+   snapshot.forEach(item=>{
+     const data = item.data();
+     const row = document.createElement("div");
+     row.className = "item";
 
-      const title = document.createElement("b");
-      title.textContent = "Credit Purchase";
+     const title = document.createElement("b");
+     title.textContent = "Credit Purchase";
 
-      const amount = document.createElement("p");
-      amount.textContent = "Amount: ₹" +
-        Number(data.amount || 0).toLocaleString("en-IN");
+     const amount = document.createElement("p");
+     amount.textContent = "Amount: ₹" +
+       Number(data.amount || 0).toLocaleString("en-IN");
 
-      const credits = document.createElement("p");
-      credits.textContent = "Credits: " +
-        Number(data.credits || 0).toLocaleString("en-IN");
+     const credits = document.createElement("p");
+     credits.textContent = "Credits: " +
+       Number(data.credits || 0).toLocaleString("en-IN");
 
-      const status = document.createElement("span");
-      status.className = "status";
-      status.textContent = data.status || "Completed";
+     const status = document.createElement("span");
+     status.className = "status";
+     status.textContent = data.status || "Completed";
 
-      row.appendChild(title);
-      row.appendChild(amount);
-      row.appendChild(credits);
-      row.appendChild(status);
+     row.appendChild(title);
+     row.appendChild(amount);
+     row.appendChild(credits);
+     row.appendChild(status);
 
-      box.appendChild(row);
-    });
+     box.appendChild(row);
+   });
 
-  },error=>{
-    console.error("Transaction history error:",error);
-    const box = document.getElementById("transactionList");
-    if(box){
-      box.innerHTML = '<p class="muted">Unable to load transaction history. Check permissions.</p>';
-    }
-  });
+ },error=>{
+   console.error("Transaction history error:",error);
+   const box = document.getElementById("transactionList");
+   if(box){
+     box.innerHTML = '<p class="muted">Unable to load transaction history. Check permissions.</p>';
+   }
+ });
 }
 
 window.backProfile = function(){
-  if(stopTransactions){
-    stopTransactions();
-    stopTransactions = null;
-  }
+ if(stopTransactions){
+   stopTransactions();
+   stopTransactions = null;
+ }
 
-  document.getElementById("detail").style.display = "none";
-  document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
+ document.getElementById("detail").style.display = "none";
+ document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
 };
 
 </script>
