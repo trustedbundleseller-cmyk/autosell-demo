@@ -228,6 +228,8 @@ const firebaseConfig = {
   measurementId: "G-WH5K4XLEKN"
 };
 
+const PAYMENT_API = "https://autosell-demo.vercel.app/api/payin";
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -379,7 +381,10 @@ function listenWallet(){
   });
 }
 
-/* UPDATED CREDIT PACKAGE LOADER */
+/* UPDATED PACKAGE LOADER:
+   Display packages with valid amount and credits.
+   Backend must still validate package active status before payment.
+*/
 
 function listenPackages(){
   if(stopPackages) stopPackages();
@@ -391,7 +396,7 @@ function listenPackages(){
     collection(db,"creditPackages"),
 
     snapshot=>{
-      console.log("TOTAL PACKAGES:",snapshot.size);
+      console.log("TOTAL PACKAGES RECEIVED:",snapshot.size);
 
       currentPackages = [];
 
@@ -406,24 +411,15 @@ function listenPackages(){
           credits:data.credits,
           creditsType:typeof data.credits,
           active:data.active,
-          activeType:typeof data.active,
-          isActive:data.isActive,
-          status:data.status
+          activeType:typeof data.active
         });
-
-        const activeValue = data.active ?? data.isActive ?? data.status;
-
-        const isActive =
-          activeValue === true ||
-          activeValue === 1 ||
-          String(activeValue).toLowerCase() === "true" ||
-          String(activeValue).toLowerCase() === "1" ||
-          String(activeValue).toLowerCase() === "active";
 
         const amount = Number(data.amount);
         const credits = Number(data.credits);
 
-        if(isActive && amount > 0 && credits > 0){
+        if(Number.isFinite(amount) && amount > 0 &&
+           Number.isFinite(credits) && credits > 0){
+
           currentPackages.push({
             id:item.id,
             name:data.name || "Credit Package",
@@ -435,11 +431,11 @@ function listenPackages(){
 
       currentPackages.sort((a,b)=>a.amount-b.amount);
 
-      console.log("ACTIVE PACKAGES:",currentPackages);
+      console.log("DISPLAY PACKAGES:",currentPackages);
 
       if(currentPackages.length === 0){
         box.innerHTML =
-          '<div class="empty">No active packages found. Please check browser console for PACKAGE DEBUG details.</div>';
+          '<div class="empty">Firestore connected, but no documents have valid amount and credits values. Check package fields.</div>';
         return;
       }
 
@@ -452,6 +448,8 @@ function listenPackages(){
       box.innerHTML =
         '<div class="empty">Firestore Error: ' +
         escapeHTML(error.message) +
+        '<br><br>Error code: ' +
+        escapeHTML(error.code || "unknown") +
         '</div>';
     }
   );
@@ -462,7 +460,7 @@ function renderPackages(){
 
   if(!currentPackages.length){
     box.innerHTML =
-      '<div class="empty">No active credit packages available right now.</div>';
+      '<div class="empty">No credit packages available.</div>';
     return;
   }
 
@@ -527,7 +525,7 @@ window.buyCreditPackage = async function(packageId,button){
   try{
     const idToken = await user.getIdToken(true);
 
-    const response = await fetch("/api/payin",{
+    const response = await fetch(PAYMENT_API,{
       method:"POST",
       headers:{
         "Content-Type":"application/json",
@@ -560,7 +558,6 @@ window.buyCreditPackage = async function(packageId,button){
 
   }catch(error){
     console.error("BUY CREDIT ERROR:",error);
-
     alert(error.message || "Payment error. Please try again.");
 
     if(button){
