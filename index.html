@@ -7,80 +7,145 @@
 <title>SHURAKSHA LIFE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial;padding-bottom:75px}
-header{background:#102c4b;color:white;padding:19px;font-size:22px;font-weight:bold}
+body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif;padding-bottom:76px}
+header{background:#102b49;color:white;padding:18px;font-size:21px;font-weight:bold;display:flex;justify-content:space-between}
 main{max-width:700px;margin:auto;padding:14px}
 .page{display:none}.page.active{display:block}
-.wallet{background:#153e66;color:white;padding:20px;border-radius:15px;margin-bottom:18px}
-.amount{font-size:28px;font-weight:bold;margin:8px 0}
-h2{font-size:19px}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{background:white;border-radius:13px;padding:11px;box-shadow:0 2px 9px #0001}
-.photo{height:105px;background:#edf2f8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:55px;margin-bottom:10px}
+h2{font-size:19px;margin:18px 0 12px}
+h3{font-size:16px}
+.wallet{background:linear-gradient(120deg,#102b49,#2875a7);color:white;padding:20px;border-radius:14px}
+.wallet strong{font-size:28px;display:block;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card,.item{background:white;padding:13px;border-radius:12px;box-shadow:0 2px 8px #0001;margin-bottom:10px}
+.photo{height:105px;background:#edf2f8;border-radius:9px;display:grid;place-items:center;font-size:48px;margin-bottom:10px}
 .name{font-size:14px;font-weight:bold;min-height:34px}
-.info{font-size:13px;margin-top:8px;color:#596579}
-.price{font-size:20px;font-weight:bold;margin:8px 0;color:#173e65}
-.return{background:#fff3dc;padding:8px;border-radius:8px;margin-top:8px;font-size:13px}
-.buy{width:100%;padding:11px;background:#1768b5;color:white;border:0;border-radius:8px;font-weight:bold;margin-top:10px}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 2px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001}
-nav button{background:white;border:0;color:#65748a;font-size:11px}
+.info{font-size:13px;margin:8px 0}
+.price{font-size:20px;font-weight:bold;color:#174b78;margin:8px 0}
+.return{background:#fff3dc;border-radius:8px;padding:8px;font-size:12px;line-height:1.7}
+button{border:0;border-radius:8px;background:#1768b5;color:white;padding:11px 14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.buy{width:100%;margin-top:10px}
+.menu{display:block;width:100%;text-align:left;background:white;color:#17243a;border:1px solid #e1e6ed;margin:7px 0;padding:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:8px;margin:6px 0 12px;background:white}
+label{font-size:13px;font-weight:bold}
+.muted{font-size:12px;color:#758399}
+.notice{background:#fff3dc;color:#76530b;padding:12px;border-radius:9px;font-size:12px;margin:12px 0}
+.status{display:inline-block;padding:5px 9px;border-radius:15px;background:#fff0d5;color:#865d0a;font-size:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 2px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001;z-index:10}
+nav button{background:white;color:#65748a;font-size:11px;padding:5px 0}
 nav button.active{color:#1768b5}
-nav span{display:block;font-size:22px;margin-bottom:4px}
-.item{background:white;padding:14px;border-radius:10px;margin:10px 0}
-.menu{display:block;width:100%;padding:14px;background:white;color:#17243a;border:1px solid #ddd;border-radius:8px;text-align:left;margin:7px 0}
-.notice{background:#fff3dc;padding:12px;border-radius:9px;font-size:12px;margin:14px 0}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+.smallbtn{font-size:12px;padding:8px}
+hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 </style>
 </head>
 <body>
-<header>SHURAKSHA LIFE</header>
+
+<header>
+ SHURAKSHA LIFE
+ <span style="font-size:11px;color:#cce4ff">DEMO</span>
+</header>
+
 <main>
 
+<!-- HOME -->
 <section id="home" class="page active">
  <div class="wallet">
-  <small>MY WALLET · DEMO</small>
-  <div class="amount">₹0.00</div>
-  <small>Demo display only</small>
+  MY WALLET
+  <strong>₹0.00</strong>
+  <small>Demo balance only</small>
  </div>
  <h2>Company Products</h2>
- <div class="products" id="homeProducts"></div>
- <div class="notice">10%.</div>
+ <div id="homeProducts" class="grid"></div>
+ <div class="notice">10% calculation is illustrative only. It is not a guaranteed return or promised payout.</div>
 </section>
 
-<section id="buying" class="page">
- <h2>Buying</h2>
- <div class="products" id="buyProducts"></div>
-</section>
-
+<!-- BUYING AND SELLING -->
 <section id="trade" class="page">
  <h2>My Buying</h2>
  <div id="orders"></div>
+ <hr>
  <h2>My Selling</h2>
  <div id="sales"></div>
+ <div class="notice">The one-hour waiting timer is a demo feature. Real resale requires genuine products and completed transactions.</div>
 </section>
 
+<!-- BANK / UPI -->
+<section id="bank" class="page">
+ <h2>Bank / UPI Details</h2>
+ <div class="notice">Demo screen only. Do not enter real bank account numbers, UPI PINs, passwords or payment credentials here.</div>
+
+ <div class="item">
+  <h3>Payment Methods</h3>
+  <label>Choose Payment Method</label>
+  <select id="paymentMethod">
+   <option>UPI ID</option>
+   <option>Google Pay Business</option>
+   <option>PhonePe Business</option>
+   <option>Paytm Business</option>
+   <option>BharatPe Business</option>
+   <option>Bank Account</option>
+  </select>
+  <label>UPI ID / Account Reference</label>
+  <input placeholder="Example: business@upi" disabled>
+  <label>Account Holder Name</label>
+  <input placeholder="Demo only" disabled>
+  <label>Bank Name</label>
+  <input placeholder="Demo only" disabled>
+  <label>IFSC Code</label>
+  <input placeholder="Demo only" disabled>
+  <button class="buy" onclick="alert('Secure bank and UPI onboarding will be enabled after backend and payment provider integration.')">Continue to Secure Setup</button>
+ </div>
+
+ <div class="item">
+  <h3>Withdrawal Method</h3>
+  <label>Choose Withdrawal Method</label>
+  <select id="withdrawMethod">
+   <option>UPI</option>
+   <option>Google Pay Business</option>
+   <option>PhonePe Business</option>
+   <option>Paytm Business</option>
+   <option>BharatPe Business</option>
+   <option>Bank Transfer (NEFT/IMPS)</option>
+  </select>
+  <button class="buy" onclick="alert('Withdrawal is not enabled in this demo. Actual payouts require an approved payment provider and verified account.')">Withdrawal Setup</button>
+ </div>
+
+ <div class="item">
+  <h3>Withdrawal History</h3>
+  <p class="muted">No real withdrawals recorded.</p>
+ </div>
+</section>
+
+<!-- PROFILE -->
 <section id="profile" class="page">
  <h2>My Profile</h2>
- <div class="item">Member ID: SL1001</div>
- <button class="menu" onclick="show('Personal Details')">Personal Details</button>
- <button class="menu" onclick="show('Bank / UPI Details')">Bank / UPI Details</button>
- <button class="menu" onclick="show('KYC Verification')">KYC Verification</button>
- <button class="menu" onclick="show('Government Approval')">Government Approval</button>
- <button class="menu" onclick="show('Referral / Invite')">Referral / Invite</button>
- <button class="menu" onclick="show('My Team')">My Team</button>
- <button class="menu" onclick="show('Transaction History')">Transaction History</button>
- <button class="menu" onclick="show('Settings')">Settings</button>
- <div id="profileInfo" class="item" style="display:none">
-  <button onclick="document.getElementById('profileInfo').style.display='none'">Back</button>
-  <h3 id="profileTitle"></h3>
-  <p id="profileText"></p>
+ <div class="item">
+  <b>Member ID: SL1001</b>
+  <p class="muted">Demo Member Account</p>
+ </div>
+
+ <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
+ <button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
+ <button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
+ <button class="menu" onclick="openDetail('referral')">Referral / Invite　›</button>
+ <button class="menu" onclick="openDetail('team')">My Team　›</button>
+ <button class="menu" onclick="openDetail('history')">Transaction History　›</button>
+ <button class="menu" onclick="openDetail('settings')">Settings　›</button>
+ <button class="menu" onclick="openDetail('support')">Contact Support　›</button>
+ <button class="menu" onclick="logout()">Logout　›</button>
+
+ <div id="detail" class="item" style="display:none">
+  <button class="smallbtn" onclick="backProfile()">← Back</button>
+  <div id="detailContent"></div>
  </div>
 </section>
 </main>
 
 <nav>
  <button class="active" onclick="tab('home',this)"><span>⌂</span>Home</button>
- <button onclick="tab('buying',this)"><span>🛍</span>Buying</button>
  <button onclick="tab('trade',this)"><span>⇄</span>Buying/Selling</button>
+ <button onclick="tab('bank',this)"><span>▣</span>Bank/UPI</button>
  <button onclick="tab('profile',this)"><span>👤</span>Profile</button>
 </nav>
 
@@ -100,48 +165,162 @@ const companies=[
  ["Bajaj Electricals","💡",10000]
 ];
 
-let orders=[],sales=[];
+let orders=[];
+let sales=[];
+const referralID="SL1001";
 
-function card(c,i){
+function productCard(c,i){
  let ret=c[2]*0.10;
  return `<div class="card">
- <div class="photo">${c[1]}</div>
- <div class="name">${c[0]}</div>
- <div class="info">Quantity: 1</div>
- <div class="price">₹${c[2].toLocaleString("en-IN")}</div>
- <div class="return">
- Returns calculation: ₹${ret.toLocaleString("en-IN")}<br>
- Percent: 10% (illustrative only)
- </div>
- <button class="buy" onclick="buy(${i})">Buy</button>
+  <div class="photo">${c[1]}</div>
+  <div class="name">${c[0]}</div>
+  <div class="info">Quantity: 100</div>
+  <div class="price">₹${c[2].toLocaleString("en-IN")}</div>
+  <div class="return">
+   Returns calculation: ₹${ret.toLocaleString("en-IN")}<br>
+   Percent: 10% (illustrative only)
+  </div>
+  <button class="buy" onclick="buy(${i})">Buy</button>
  </div>`;
 }
 
-function load(){
- document.getElementById("homeProducts").innerHTML=companies.map(card).join("");
- document.getElementById("buyProducts").innerHTML=companies.map(card).join("");
+function loadProducts(){
+ document.getElementById("homeProducts").innerHTML=
+ companies.map(productCard).join("");
 }
 
 function buy(i){
- alert("Demo only: No payment has been collected. A real product, supplier and verified payment system must be connected before purchasing.");
+ let c=companies[i];
+ if(!confirm("Create a demo purchase record for "+c[0]+"? No money will be collected."))return;
+ orders.push({
+  name:c[0],
+  price:c[2],
+  time:Date.now(),
+  id:Date.now()+Math.random()
+ });
+ renderOrders();
+ alert("Demo order created. No payment was made.");
 }
 
-function tab(id,b){
+function renderOrders(){
+ let o=document.getElementById("orders");
+ o.innerHTML=orders.length?orders.map(x=>{
+  let left=3600000-(Date.now()-x.time);
+  let ready=left<=0;
+  return `<div class="item">
+   <b>${x.name}</b>
+   <p>Price: ₹${x.price.toLocaleString("en-IN")}</p>
+   <p class="muted">${ready?"Waiting period completed":Math.ceil(left/60000)+" minutes remaining"}</p>
+   <button ${ready?"":"disabled"} onclick="sell('${x.id}')">Sell Demo</button>
+  </div>`;
+ }).join(""):'<div class="item muted">No demo purchases.</div>';
+
+ document.getElementById("sales").innerHTML=sales.length?sales.map(x=>
+  `<div class="item"><b>${x.name}</b><p>Demo sale record</p></div>`
+ ).join(""):'<div class="item muted">No demo sales.</div>';
+}
+
+function sell(id){
+ let x=orders.find(o=>String(o.id)===id);
+ if(!x)return;
+ if(Date.now()-x.time<3600000){
+  alert("One-hour waiting period is not completed.");
+  return;
+ }
+ orders=orders.filter(o=>String(o.id)!==id);
+ sales.push(x);
+ renderOrders();
+ alert("Demo sale recorded. No money transferred.");
+}
+
+function tab(id,button){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ if(id==="trade")renderOrders();
 }
 
-function show(title){
- document.getElementById("profileInfo").style.display="block";
- document.getElementById("profileTitle").textContent=title;
- document.getElementById("profileText").textContent=
- title==="Government Approval"?"Status: Not verified. No government approval is claimed by this demo.":
- title==="Bank / UPI Details"?"Demo only. Do not enter actual bank details.":
- "This feature is a demo placeholder. Real secure service is not connected.";
+function openDetail(type){
+ let d=document.getElementById("detail");
+ document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
+ d.style.display="block";
+ let html="";
+
+ if(type==="personal"){
+  html=`<h3>Personal Details</h3>
+  <label>Full Name</label><input id="pname" placeholder="Enter your name">
+  <label>Date of Birth</label><input id="dob" type="date">
+  <label>Location</label><input id="location" placeholder="City / State">
+  <label>Gender</label>
+  <select id="gender"><option>Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+  <button onclick="alert('Demo only. Secure profile saving requires a backend.')">Save Demo Details</button>`;
+ }
+ if(type==="kyc"){
+  html=`<h3>KYC Verification</h3>
+  <p>Aadhaar Verification: <span class="status">Not Verified</span></p>
+  <p>PAN Verification: <span class="status">Not Verified</span></p>
+  <div class="notice">Do not upload Aadhaar or PAN to this demo. Real verification must use a legally authorized, secure KYC provider.</div>
+  <button onclick="alert('Secure KYC provider integration is required.')">Start Secure KYC</button>`;
+ }
+ if(type==="government"){
+  html=`<h3>Government Registration & Approval</h3>
+  <p>Company registration: <span class="status">Not Submitted</span></p>
+  <p>Government approval: <span class="status">Not Verified</span></p>
+  <p>Registration number: Not provided</p>
+  <p>Approval certificate: Not provided</p>
+  <div class="notice">This website does not claim to be approved by the Government of India. Only genuine verified registrations and approvals can be displayed.</div>`;
+ }
+ if(type==="referral"){
+  html=`<h3>Referral / Invite</h3>
+  <p>Your Unique Referral ID</p>
+  <h2>${referralID}</h2>
+  <p>People referred: ${orders.length>0?0:0}</p>
+  <p class="muted">Referral count will update from real registered members after backend integration.</p>
+  <button onclick="copyReferral()">Copy Referral ID</button>`;
+ }
+ if(type==="team"){
+  html=`<h3>My Team</h3><p>Joined Members: 0</p><p class="muted">Demo team list. Real member records need a secure backend.</p>`;
+ }
+ if(type==="history"){
+  html=`<h3>Transaction History</h3>
+  <p>Demo Buy records: ${orders.length}</p>
+  <p>Demo Sell records: ${sales.length}</p>
+  <hr>
+  ${orders.map(x=>`<p>Demo Buy – ${x.name} – ₹${x.price}</p>`).join("")}
+  ${sales.map(x=>`<p>Demo Sell – ${x.name} – ₹${x.price}</p>`).join("")}
+  <p class="muted">No actual payments or withdrawals are recorded.</p>`;
+ }
+ if(type==="settings"){
+  html=`<h3>Settings</h3><p>Account preferences</p><p>Language: English</p><p>Security: Backend integration pending</p>`;
+ }
+ if(type==="support"){
+  html=`<h3>Contact Support</h3>
+  <label>Subject</label><input placeholder="Enter subject">
+  <label>Message</label><textarea placeholder="Enter your message"></textarea>
+  <button onclick="alert('Support service is not connected in this demo.')">Submit Demo Request</button>`;
+ }
+ document.getElementById("detailContent").innerHTML=html;
 }
-load();
+
+function backProfile(){
+ document.getElementById("detail").style.display="none";
+ document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
+}
+
+function copyReferral(){
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(referralID).then(()=>alert("Referral ID copied"));
+ }else alert("Your Referral ID: "+referralID);
+}
+
+function logout(){
+ alert("Demo logout. Real secure login is not connected yet.");
+}
+
+loadProducts();
+renderOrders();
+setInterval(renderOrders,60000);
 </script>
 </body>
 </html>
