@@ -305,6 +305,7 @@ onAuthStateChanged(auth,user=>{
     loadChatList();
     listenWallet();
     listenPackages();
+
   }else{
     document.getElementById("authScreen").style.display = "block";
     document.getElementById("appArea").style.display = "none";
@@ -378,7 +379,8 @@ function listenWallet(){
   });
 }
 
-/* CREDIT PACKAGE LOADER */
+/* UPDATED CREDIT PACKAGE LOADER */
+
 function listenPackages(){
   if(stopPackages) stopPackages();
 
@@ -389,45 +391,59 @@ function listenPackages(){
     collection(db,"creditPackages"),
 
     snapshot=>{
-      console.log("CREDIT PACKAGE COUNT:",snapshot.size);
+      console.log("TOTAL PACKAGES:",snapshot.size);
 
       currentPackages = [];
 
       snapshot.forEach(item=>{
         const data = item.data();
 
-        console.log("PACKAGE DOCUMENT:",item.id,data);
+        console.log("PACKAGE DEBUG:",{
+          id:item.id,
+          name:data.name,
+          amount:data.amount,
+          amountType:typeof data.amount,
+          credits:data.credits,
+          creditsType:typeof data.credits,
+          active:data.active,
+          activeType:typeof data.active,
+          isActive:data.isActive,
+          status:data.status
+        });
+
+        const activeValue = data.active ?? data.isActive ?? data.status;
 
         const isActive =
-          data.active === true ||
-          data.active === "true";
+          activeValue === true ||
+          activeValue === 1 ||
+          String(activeValue).toLowerCase() === "true" ||
+          String(activeValue).toLowerCase() === "1" ||
+          String(activeValue).toLowerCase() === "active";
 
-        if(
-          isActive &&
-          Number(data.amount) > 0 &&
-          Number(data.credits) > 0
-        ){
+        const amount = Number(data.amount);
+        const credits = Number(data.credits);
+
+        if(isActive && amount > 0 && credits > 0){
           currentPackages.push({
             id:item.id,
             name:data.name || "Credit Package",
-            amount:Number(data.amount),
-            credits:Number(data.credits)
+            amount:amount,
+            credits:credits
           });
         }
       });
 
       currentPackages.sort((a,b)=>a.amount-b.amount);
 
+      console.log("ACTIVE PACKAGES:",currentPackages);
+
       if(currentPackages.length === 0){
         box.innerHTML =
-          '<div class="empty">No active packages found. Firestore documents received: ' +
-          snapshot.size +
-          '. Check browser console for package details.</div>';
+          '<div class="empty">No active packages found. Please check browser console for PACKAGE DEBUG details.</div>';
         return;
       }
 
       renderPackages();
-
     },
 
     error=>{
@@ -673,6 +689,7 @@ function openChatWindow(chatId,productName){
     });
 
     box.scrollTop = box.scrollHeight;
+
   },error=>{
     console.error("Messages error:",error);
     document.getElementById("messages").textContent =
@@ -693,11 +710,11 @@ window.closeChat = function(){
 window.sendMessage = async function(){
   const user = auth.currentUser;
   const input = document.getElementById("messageText");
-  const text = input.value.trim();
+  const message = input.value.trim();
 
-  if(!user || !activeChatId || !text) return;
+  if(!user || !activeChatId || !message) return;
 
-  if(text.length > 5000){
+  if(message.length > 5000){
     alert("Message is too long.");
     return;
   }
@@ -706,7 +723,7 @@ window.sendMessage = async function(){
     await addDoc(collection(db,"chats",activeChatId,"messages"),{
       senderId:user.uid,
       senderRole:"customer",
-      text:text,
+      text:message,
       createdAt:serverTimestamp()
     });
 
@@ -842,7 +859,7 @@ window.backProfile = function(){
   }
 
   document.getElementById("detail").style.display = "none";
-  document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display = "block");
+  document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
 };
 
 </script>
