@@ -24,7 +24,7 @@ h3{font-size:16px}
 .price{font-size:20px;font-weight:bold;color:#174b78;margin:8px 0}
 button{border:0;border-radius:8px;background:#1768b5;color:white;padding:11px 14px;font-weight:bold;cursor:pointer}
 .buy{width:100%;margin-top:10px}
-.contact{display:block;text-align:center;text-decoration:none;background:#25D366;color:white;border-radius:8px;padding:11px 10px;font-weight:bold;margin-top:10px}
+.contact{display:block;text-align:center;text-decoration:none;background:#1768b5;color:white;border-radius:8px;padding:11px 10px;font-weight:bold;margin-top:10px;width:100%}
 .menu{display:block;width:100%;text-align:left;background:white;color:#17243a;border:1px solid #e1e6ed;margin:7px 0;padding:14px}
 input,select,textarea{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:8px;margin:6px 0 12px;background:white}
 label{font-size:13px;font-weight:bold}
@@ -37,6 +37,15 @@ nav button.active{color:#1768b5}
 nav span{display:block;font-size:21px;margin-bottom:4px}
 .smallbtn{font-size:12px;padding:8px}
 hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
+#authScreen{max-width:450px;margin:35px auto;padding:20px}
+.authbox{background:white;padding:22px;border-radius:14px;box-shadow:0 2px 10px #0001}
+.authbox button{width:100%;margin:5px 0}
+#appArea{display:none}
+.chatMessage{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:85%;font-size:14px;overflow-wrap:anywhere}
+.mine{background:#dceeff;margin-left:auto}
+.theirs{background:white;margin-right:auto}
+#messages{height:330px;overflow-y:auto;background:#f2f4f8;padding:10px;border-radius:10px;margin:10px 0}
+.chatRow{padding:13px;background:white;border-radius:9px;margin:7px 0;border:1px solid #e1e6ed;cursor:pointer}
 </style>
 </head>
 
@@ -47,11 +56,33 @@ SHURAKSHA LIFE
 <span style="font-size:11px;color:#cce4ff">WELCOME</span>
 </header>
 
+<div id="authScreen">
+<div class="authbox">
+<h2>Welcome to SHURAKSHA LIFE</h2>
+<p class="muted">Create an account or login to continue.</p>
+
+<div id="signupFields" style="display:none">
+<label>Your Name</label>
+<input id="signupName" placeholder="Enter your name">
+</div>
+
+<label>Email Address</label>
+<input id="authEmail" type="email" placeholder="Enter email" autocomplete="email">
+
+<label>Password</label>
+<input id="authPassword" type="password" placeholder="Enter password" autocomplete="current-password">
+
+<button onclick="loginUser()">LOGIN</button>
+<button onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
+<p id="authMessage" class="muted"></p>
+<p class="muted">For a new account, enter your name, email and password, then select Create Account.</p>
+</div>
+</div>
+
+<div id="appArea">
 <main>
 
-<!-- HOME -->
 <section id="home" class="page active">
-
 <div class="wallet">
 MY WALLET
 <strong>₹0.00</strong>
@@ -62,50 +93,35 @@ MY WALLET
 <div id="homeProducts" class="grid"></div>
 
 <div class="notice">
-For product information, availability and purchase enquiries, please contact us through WhatsApp. This website does not offer investment returns or payouts. Online payment and wallet services are currently unavailable.
+For product information and purchase enquiries, use the CHAT NOW option. This website does not offer investment returns or payouts. Online payment and wallet services are currently unavailable.
 </div>
-
 </section>
 
-<!-- BUYING AND SELLING -->
-<section id="trade" class="page">
-
-<h2>My Buying</h2>
-
-<div class="item">
-<p>For product enquiries and purchase assistance, contact our team.</p>
-<a class="contact"
-href="https://wa.me/919279332163?text=Hello%2C%20I%20need%20product%20purchase%20assistance"
-target="_blank" rel="noopener">CONTACT WHATSAPP</a>
+<section id="chat" class="page">
+<h2>Customer Chat</h2>
+<div id="chatList">
+<p class="muted">Your product enquiry conversations will appear here.</p>
 </div>
 
-<hr>
-
-<h2>My Selling</h2>
-
-<div class="item">
-<p class="muted">Selling and resale services are currently unavailable.</p>
-<a class="contact"
-href="https://wa.me/919279332163?text=Hello%2C%20I%20have%20a%20product%20enquiry"
-target="_blank" rel="noopener">CONTACT WHATSAPP</a>
+<div id="chatWindow" class="item" style="display:none">
+<button class="smallbtn" onclick="closeChat()">← Back to Chats</button>
+<h3 id="chatProductName">Product Chat</h3>
+<div id="messages"></div>
+<textarea id="messageText" rows="2" placeholder="Type your message..."></textarea>
+<button class="buy" onclick="sendMessage()">SEND MESSAGE</button>
+<p class="muted">Photo sharing will be added after image storage is configured.</p>
 </div>
-
 </section>
 
-<!-- BANK / UPI -->
 <section id="bank" class="page">
-
 <h2>Bank / UPI Details</h2>
-
 <div class="notice">
 Payment and withdrawal services are currently unavailable. Do not enter bank account numbers, UPI PINs, passwords or payment credentials on this page.
 </div>
-
 <div class="item">
 <h3>Payment Methods</h3>
-
 <label>Choose Payment Method</label>
-<select id="paymentMethod">
+<select disabled>
 <option>UPI ID</option>
 <option>Google Pay Business</option>
 <option>PhonePe Business</option>
@@ -113,57 +129,23 @@ Payment and withdrawal services are currently unavailable. Do not enter bank acc
 <option>BharatPe Business</option>
 <option>Bank Account</option>
 </select>
-
-<label>UPI ID / Account Reference</label>
-<input placeholder="Service unavailable" disabled>
-
-<label>Account Holder Name</label>
-<input placeholder="Service unavailable" disabled>
-
-<label>Bank Name</label>
-<input placeholder="Service unavailable" disabled>
-
-<label>IFSC Code</label>
-<input placeholder="Service unavailable" disabled>
-
-<button class="buy" onclick="alert('Payment services are currently unavailable.')">
-Payment Setup
-</button>
+<p class="muted">Payment setup is currently unavailable.</p>
 </div>
-
 <div class="item">
 <h3>Withdrawal Method</h3>
-
-<label>Choose Withdrawal Method</label>
-<select id="withdrawMethod">
-<option>UPI</option>
-<option>Google Pay Business</option>
-<option>PhonePe Business</option>
-<option>Paytm Business</option>
-<option>BharatPe Business</option>
-<option>Bank Transfer (NEFT/IMPS)</option>
-</select>
-
-<button class="buy" onclick="alert('Withdrawal services are currently unavailable.')">
-Withdrawal Setup
-</button>
+<p class="muted">Withdrawal services are currently unavailable.</p>
 </div>
-
 <div class="item">
 <h3>Withdrawal History</h3>
 <p class="muted">No withdrawal records available.</p>
 </div>
-
 </section>
 
-<!-- PROFILE -->
 <section id="profile" class="page">
-
 <h2>My Profile</h2>
-
 <div class="item">
-<b>Member ID: Not Assigned</b>
-<p class="muted">Account details are not connected.</p>
+<b id="memberEmail">Customer Account</b>
+<p class="muted">Signed in to SHURAKSHA LIFE</p>
 </div>
 
 <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
@@ -180,29 +162,42 @@ Withdrawal Setup
 <button class="smallbtn" onclick="backProfile()">← Back</button>
 <div id="detailContent"></div>
 </div>
-
 </section>
+
 </main>
 
 <nav>
-<button class="active" onclick="tab('home',this)">
-<span>⌂</span>Home
-</button>
-
-<button onclick="tab('trade',this)">
-<span>⇄</span>Buying/Selling
-</button>
-
-<button onclick="tab('bank',this)">
-<span>▣</span>Bank/UPI
-</button>
-
-<button onclick="tab('profile',this)">
-<span>👤</span>Profile
-</button>
+<button class="active" onclick="tab('home',this)"><span>⌂</span>Home</button>
+<button onclick="tab('chat',this)"><span>💬</span>Chat</button>
+<button onclick="tab('bank',this)"><span>▣</span>Bank/UPI</button>
+<button onclick="tab('profile',this)"><span>👤</span>Profile</button>
 </nav>
+</div>
 
-<script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+ getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,signOut,updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+ getFirestore,collection,addDoc,query,where,orderBy,
+ onSnapshot,doc,getDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
+ authDomain: "shuraksha-life.firebaseapp.com",
+ projectId: "shuraksha-life",
+ storageBucket: "shuraksha-life.firebasestorage.app",
+ messagingSenderId: "162801541016",
+ appId: "1:162801541016:web:d0f632dd87fca85ec795ed",
+ measurementId: "G-WH5K4XLEKN"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
 const companies=[
 ["Hindustan Unilever","🧴",1000],
@@ -219,167 +214,198 @@ const companies=[
 ["Bajaj Electricals","💡",10000]
 ];
 
-const referralID="SL1001";
-const whatsappNumber="919279332163";
+let activeChatId=null;
+let activeProductName="";
+let stopMessages=null;
+let stopChatList=null;
 
-function productCard(c,i){
+window.loginUser=async function(){
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ const msg=document.getElementById("authMessage");
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+  msg.textContent="Login successful.";
+ }catch(e){msg.textContent=e.message;}
+};
 
-const message=encodeURIComponent(
-"Hello, I want product details about "+c[0]+
-". Price shown: ₹"+c[2].toLocaleString("en-IN")
-);
+window.signupUser=async function(){
+ const name=document.getElementById("signupName").value.trim();
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ const msg=document.getElementById("authMessage");
+ if(!name){msg.textContent="Please enter your name.";return;}
+ if(password.length<6){msg.textContent="Password must be at least 6 characters.";return;}
+ try{
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  await updateProfile(result.user,{displayName:name});
+  msg.textContent="Account created successfully.";
+ }catch(e){msg.textContent=e.message;}
+};
 
-const link="https://wa.me/"+whatsappNumber+"?text="+message;
+document.getElementById("signupFields").style.display="block";
 
-return `
-<div class="card">
-<div class="photo">${c[1]}</div>
-<div class="name">${c[0]}</div>
-<div class="info">For availability, contact us</div>
-<div class="price">₹${c[2].toLocaleString("en-IN")}</div>
-<a class="contact" href="${link}" target="_blank" rel="noopener">
-CONTACT WHATSAPP
-</a>
-</div>`;
+onAuthStateChanged(auth,user=>{
+ if(user){
+  document.getElementById("authScreen").style.display="none";
+  document.getElementById("appArea").style.display="block";
+  document.getElementById("memberEmail").textContent=user.email||"Customer";
+  loadProducts();
+  loadChatList();
+ }else{
+  document.getElementById("authScreen").style.display="block";
+  document.getElementById("appArea").style.display="none";
+  if(stopChatList)stopChatList();
+  if(stopMessages)stopMessages();
+ }
+});
+
+function productCard(c){
+ return `
+ <div class="card">
+  <div class="photo">${c[1]}</div>
+  <div class="name">${c[0]}</div>
+  <div class="info">For availability, contact us</div>
+  <div class="price">₹${c[2].toLocaleString("en-IN")}</div>
+  <button class="contact" onclick="openProductChat('${c[0].replace(/'/g,"\\'")}')">CHAT NOW</button>
+ </div>`;
 }
 
 function loadProducts(){
-document.getElementById("homeProducts").innerHTML=
-companies.map(productCard).join("");
+ document.getElementById("homeProducts").innerHTML=companies.map(productCard).join("");
 }
 
-function tab(id,button){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-document.getElementById(id).classList.add("active");
+window.tab=function(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ if(id==="chat")loadChatList();
+};
 
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
+window.openProductChat=async function(productName){
+ const user=auth.currentUser;
+ if(!user)return;
+ try{
+  const chatRef=await addDoc(collection(db,"chats"),{
+   customerId:user.uid,
+   customerEmail:user.email,
+   productName:productName,
+   createdAt:serverTimestamp()
+  });
+  openChatWindow(chatRef.id,productName);
+  tab("chat",document.querySelectorAll("nav button")[1]);
+ }catch(e){alert("Unable to start chat: "+e.message);}
+};
+
+function loadChatList(){
+ const user=auth.currentUser;
+ if(!user)return;
+ if(stopChatList)stopChatList();
+
+ const q=query(collection(db,"chats"),
+  where("customerId","==",user.uid),
+  orderBy("createdAt","desc"));
+
+ stopChatList=onSnapshot(q,snapshot=>{
+  const box=document.getElementById("chatList");
+  box.innerHTML="";
+  if(snapshot.empty){
+   box.innerHTML='<p class="muted">No chats yet. Select CHAT NOW on a product to start a conversation.</p>';
+   return;
+  }
+  snapshot.forEach(item=>{
+   const data=item.data();
+   const row=document.createElement("div");
+   row.className="chatRow";
+   row.innerHTML="<b></b><p class='muted'>Open conversation</p>";
+   row.querySelector("b").textContent=data.productName||"Product enquiry";
+   row.onclick=()=>openChatWindow(item.id,data.productName||"Product enquiry");
+   box.appendChild(row);
+  });
+ });
 }
 
-function openDetail(type){
+function openChatWindow(chatId,productName){
+ activeChatId=chatId;
+ activeProductName=productName;
+ document.getElementById("chatWindow").style.display="block";
+ document.getElementById("chatProductName").textContent=productName;
+ document.getElementById("chatList").style.display="none";
+ document.getElementById("messages").innerHTML="Loading messages...";
+ if(stopMessages)stopMessages();
 
-let d=document.getElementById("detail");
-
-document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
-
-d.style.display="block";
-
-let html="";
-
-if(type==="personal"){
-html=`
-<h3>Personal Details</h3>
-<p class="muted">Profile saving is not currently available.</p>
-<label>Full Name</label>
-<input placeholder="Profile service unavailable" disabled>
-<label>Date of Birth</label>
-<input type="date" disabled>
-<label>Location</label>
-<input placeholder="Profile service unavailable" disabled>
-<label>Gender</label>
-<select disabled>
-<option>Select</option>
-<option>Male</option>
-<option>Female</option>
-<option>Other</option>
-</select>
-`;
+ const q=query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"));
+ stopMessages=onSnapshot(q,snapshot=>{
+  const box=document.getElementById("messages");
+  box.innerHTML="";
+  snapshot.forEach(item=>{
+   const data=item.data();
+   const bubble=document.createElement("div");
+   bubble.className="chatMessage "+(data.senderId===auth.currentUser.uid?"mine":"theirs");
+   const sender=document.createElement("b");
+   sender.textContent=data.senderRole==="customer"?"You":"Support";
+   const content=document.createElement("div");
+   content.textContent=data.text||"";
+   bubble.appendChild(sender);
+   bubble.appendChild(content);
+   box.appendChild(bubble);
+  });
+  box.scrollTop=box.scrollHeight;
+ });
 }
 
-if(type==="kyc"){
-html=`
-<h3>KYC Verification</h3>
-<p>Aadhaar Verification: <span class="status">Not Available</span></p>
-<p>PAN Verification: <span class="status">Not Available</span></p>
-<div class="notice">
-KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.
-</div>
-`;
-}
+window.closeChat=function(){
+ if(stopMessages)stopMessages();
+ activeChatId=null;
+ document.getElementById("chatWindow").style.display="none";
+ document.getElementById("chatList").style.display="block";
+ loadChatList();
+};
 
-if(type==="government"){
-html=`
-<h3>Government Registration & Approval</h3>
-<p>Company registration: <span class="status">Not Submitted</span></p>
-<p>Government approval: <span class="status">Not Verified</span></p>
-<p>Registration number: Not provided</p>
-<p>Approval certificate: Not provided</p>
-<div class="notice">
-Only genuine verified registrations and approvals can be displayed.
-</div>
-`;
-}
+window.sendMessage=async function(){
+ const user=auth.currentUser;
+ const input=document.getElementById("messageText");
+ const text=input.value.trim();
+ if(!user||!activeChatId||!text)return;
+ if(text.length>5000){alert("Message is too long.");return;}
+ try{
+  await addDoc(collection(db,"chats",activeChatId,"messages"),{
+   senderId:user.uid,
+   senderRole:"customer",
+   text:text,
+   createdAt:serverTimestamp()
+  });
+  input.value="";
+ }catch(e){alert("Message not sent: "+e.message);}
+};
 
-if(type==="referral"){
-html=`
-<h3>Referral / Invite</h3>
-<p>Your Referral ID</p>
-<h2>${referralID}</h2>
-<p class="muted">Referral service is not currently connected.</p>
-<button onclick="copyReferral()">Copy Referral ID</button>
-`;
-}
+window.logout=async function(){
+ try{await signOut(auth);}catch(e){alert(e.message);}
+};
 
-if(type==="team"){
-html=`
-<h3>My Team</h3>
-<p>Joined Members: 0</p>
-<p class="muted">Member records are not currently connected.</p>
-`;
-}
+window.openDetail=function(type){
+ const d=document.getElementById("detail");
+ document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
+ d.style.display="block";
+ let html="";
+ if(type==="personal"){
+  html="<h3>Personal Details</h3><p>"+(auth.currentUser?.displayName||"Name not provided")+"</p><p>"+(auth.currentUser?.email||"")+"</p>";
+ }
+ if(type==="kyc")html="<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
+ if(type==="government")html="<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
+ if(type==="referral")html="<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
+ if(type==="team")html="<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
+ if(type==="history")html="<h3>Transaction History</h3><p class='muted'>No transaction records available.</p>";
+ if(type==="settings")html="<h3>Settings</h3><p>Account email: "+(auth.currentUser?.email||"")+"</p>";
+ if(type==="support")html="<h3>Contact Support</h3><p>Use the Chat tab to contact customer support.</p>";
+ document.getElementById("detailContent").innerHTML=html;
+};
 
-if(type==="history"){
-html=`
-<h3>Transaction History</h3>
-<p class="muted">No transaction records available.</p>
-`;
-}
-
-if(type==="settings"){
-html=`
-<h3>Settings</h3>
-<p>Account preferences</p>
-<p>Language: English</p>
-<p>Security: Account security service is not connected.</p>
-`;
-}
-
-if(type==="support"){
-html=`
-<h3>Contact Support</h3>
-<p>Contact our customer support team through WhatsApp.</p>
-<a class="contact"
-href="https://wa.me/919279332163?text=Hello%2C%20I%20need%20SHURAKSHA%20LIFE%20support"
-target="_blank" rel="noopener">
-CONTACT WHATSAPP
-</a>
-`;
-}
-
-document.getElementById("detailContent").innerHTML=html;
-}
-
-function backProfile(){
-document.getElementById("detail").style.display="none";
-document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
-}
-
-function copyReferral(){
-if(navigator.clipboard){
-navigator.clipboard.writeText(referralID).then(()=>{
-alert("Referral ID copied");
-});
-}else{
-alert("Your Referral ID: "+referralID);
-}
-}
-
-function logout(){
-alert("Login service is not currently connected.");
-}
-
-loadProducts();
-
+window.backProfile=function(){
+ document.getElementById("detail").style.display="none";
+ document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
+};
 </script>
 </body>
 </html>
