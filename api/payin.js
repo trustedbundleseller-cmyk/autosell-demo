@@ -2,17 +2,23 @@
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 
-if (!admin.apps.length) {
-  const serviceAccount = JSON.parse(
-    process.env.FIREBASE_SERVICE_ACCOUNT
-  );
+function getDatabase() {
+  if (!admin.apps.length) {
+    const serviceAccountText = process.env.FIREBASE_SERVICE_ACCOUNT;
 
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
-  });
+    if (!serviceAccountText) {
+      throw new Error("FIREBASE_SERVICE_ACCOUNT is missing");
+    }
+
+    admin.initializeApp({
+      credential: admin.credential.cert(
+        JSON.parse(serviceAccountText)
+      )
+    });
+  }
+
+  return admin.firestore();
 }
-
-const db = admin.firestore();
 
 module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json");
@@ -24,7 +30,11 @@ module.exports = async (req, res) => {
     });
   }
 
+  let orderRef = null;
+
   try {
+    const db = getDatabase();
+
     // Customer login verification
     const authHeader = req.headers.authorization || "";
     const idToken = authHeader.startsWith("Bearer ")
@@ -54,7 +64,9 @@ module.exports = async (req, res) => {
       });
     }
 
-    if (!/^[0-9]{10}$/.test(String(payinPhone))) {
+    const phone = String(payinPhone).replace(/\D/g, "");
+
+    if (!/^[0-9]{10}$/.test(phone)) {
       return res.status(400).json({
         success: false,
         message: "Enter valid 10 digit phone number"
@@ -77,12 +89,18 @@ module.exports = async (req, res) => {
 
     const creditPackage = packageSnap.data();
 
+    const numericAmount = Number(creditPackage.amount);
+    const credits = Number(creditPackage.credits);
+
     if (
       creditPackage.active !== true ||
-      !Number.isFinite(Number(creditPackage.amount)) ||
-      !Number.isFinite(Number(creditPackage.credits)) ||
-      Number(creditPackage.amount) <= 0 ||
-      Number(creditPackage.credits) <= 0
+      !Number.isFinite(numericAmount) ||
+      !Number.isFinite(credits) ||
+      numericAmount <= 0 ||
+      credits <= 0 ||
+      !Number.isInteger(numericAmount) ||
+      !Number.isInteger(credits) ||
+      numericAmount !== credits
     ) {
       return res.status(400).json({
         success: false,
@@ -90,24 +108,24 @@ module.exports = async (req, res) => {
       });
     }
 
-    const amount = Number(creditPackage.amount).toFixed(2);
-    const credits = Number(creditPackage.credits);
+    const amount = numericAmount.toFixed(2);
 
-    // Create unique order number
-    const merchantOrderNo =
-      "SL" +
-      Date.now() +
-      crypto.randomBytes(4).toString("hex");
-
-    const baseUrl = process.env.APP_BASE_URL;
+    // Environment variables
+    const baseUrl = (process.env.APP_BASE_URL || "").replace(/\/+$/, "");
     const apiToken = process.env.SILKPAY_API_TOKEN;
 
     if (!baseUrl || !apiToken) {
       throw new Error("PAYMENT_ENV_NOT_CONFIGURED");
     }
 
+    // Unique order number
+    const merchantOrderNo =
+      "SL" +
+      Date.now() +
+      crypto.randomBytes(4).toString("hex");
+
     // Save order before contacting gateway
-    const orderRef = db
+    orderRef = db
       .collection("paymentOrders")
       .doc(merchantOrderNo);
 
@@ -137,7 +155,7 @@ module.exports = async (req, res) => {
           amount,
           currency: "INR",
           payinName: String(payinName).trim(),
-          payinPhone: String(payinPhone).trim(),
+          payinPhone: phone,
           payinEmail: decoded.email || "",
           notifyUrl: `${baseUrl}/api/payin-webhook`,
           returnUrl: `${baseUrl}/`
@@ -145,7 +163,15 @@ module.exports = async (req, res) => {
       }
     );
 
-    const gatewayData = await gatewayResponse.json();
+    const responseText = await gatewayResponse.text();
+
+    let gatewayData;
+
+    try {
+      gatewayData = JSON.parse(responseText);
+    } catch {
+      throw new Error("Invalid response from SilkPay");
+    }
 
     const paymentData = gatewayData?.data || {};
     const cashierUrl = paymentData.cashierUrl;
@@ -154,14 +180,15 @@ module.exports = async (req, res) => {
     if (
       !gatewayResponse.ok ||
       !cashierUrl ||
-      !gatewayOrderNo
+      typeof cashierUrl !== "string" ||
+      !/^https:\/\//i.test(cashierUrl)
     ) {
+      console.error("SilkPay response:", gatewayData);
+
       await orderRef.update({
         status: "failed",
         updatedAt: admin.firestore.FieldValue.serverTimestamp()
       });
-
-      console.error("SilkPay response:", gatewayData);
 
       return res.status(502).json({
         success: false,
@@ -171,7 +198,8 @@ module.exports = async (req, res) => {
 
     // Save gateway order details
     await orderRef.update({
-      gatewayOrderNo,
+      gatewayOrderNo: gatewayOrderNo || "",
+      cashierUrl,
       status: "pending",
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
     });
@@ -179,11 +207,23 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       success: true,
       cashierUrl,
-      merchantOrderNo
+      merchantOrderNo,
+      gatewayOrderNo: gatewayOrderNo || ""
     });
 
   } catch (error) {
     console.error("PAYIN ERROR:", error);
+
+    if (orderRef) {
+      try {
+        await orderRef.update({
+          status: "failed",
+          updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (updateError) {
+        console.error("Order update error:", updateError);
+      }
+    }
 
     return res.status(500).json({
       success: false,
