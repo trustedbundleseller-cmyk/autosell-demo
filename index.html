@@ -51,7 +51,7 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .packageCard{background:white;padding:14px;border-radius:12px;border:1px solid #dce4ed;margin:9px 0}
 .packagePrice{font-size:23px;font-weight:bold;color:#174b78;margin:8px 0}
 #creditsArea{display:none;margin-top:14px}
-.empty{padding:15px;background:white;border-radius:10px;color:#758399;font-size:13px}
+.empty{padding:15px;background:white;border-radius:10px;color:#758399;font-size:13px;overflow-wrap:anywhere}
 .depositBtn{background:#fff;color:#1768b5;margin-top:12px;width:100%;font-size:14px}
 </style>
 </head>
@@ -323,6 +323,16 @@ onAuthStateChanged(auth,user=>{
   }
 });
 
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
 function productCard(c){
   return `
     <div class="card">
@@ -368,40 +378,67 @@ function listenWallet(){
   });
 }
 
+/* CREDIT PACKAGE LOADER */
 function listenPackages(){
   if(stopPackages) stopPackages();
 
-  document.getElementById("creditPackages").innerHTML =
-    '<p class="muted">Loading packages...</p>';
+  const box = document.getElementById("creditPackages");
+  box.innerHTML = '<p class="muted">Loading packages...</p>';
 
-  stopPackages = onSnapshot(collection(db,"creditPackages"),snapshot=>{
-    currentPackages = [];
+  stopPackages = onSnapshot(
+    collection(db,"creditPackages"),
 
-    snapshot.forEach(item=>{
-      const data = item.data();
+    snapshot=>{
+      console.log("CREDIT PACKAGE COUNT:",snapshot.size);
 
-      if(
-        data.active === true &&
-        Number(data.amount) > 0 &&
-        Number(data.credits) > 0
-      ){
-        currentPackages.push({
-          id:item.id,
-          name:data.name || "Credit Package",
-          amount:Number(data.amount),
-          credits:Number(data.credits)
-        });
+      currentPackages = [];
+
+      snapshot.forEach(item=>{
+        const data = item.data();
+
+        console.log("PACKAGE DOCUMENT:",item.id,data);
+
+        const isActive =
+          data.active === true ||
+          data.active === "true";
+
+        if(
+          isActive &&
+          Number(data.amount) > 0 &&
+          Number(data.credits) > 0
+        ){
+          currentPackages.push({
+            id:item.id,
+            name:data.name || "Credit Package",
+            amount:Number(data.amount),
+            credits:Number(data.credits)
+          });
+        }
+      });
+
+      currentPackages.sort((a,b)=>a.amount-b.amount);
+
+      if(currentPackages.length === 0){
+        box.innerHTML =
+          '<div class="empty">No active packages found. Firestore documents received: ' +
+          snapshot.size +
+          '. Check browser console for package details.</div>';
+        return;
       }
-    });
 
-    currentPackages.sort((a,b)=>a.amount-b.amount);
-    renderPackages();
+      renderPackages();
 
-  },error=>{
-    console.error("Package error:",error);
-    document.getElementById("creditPackages").innerHTML =
-      '<div class="empty">Unable to load packages. Please check Firestore permissions.</div>';
-  });
+    },
+
+    error=>{
+      console.error("PACKAGE FIRESTORE ERROR:",error);
+
+      box.innerHTML =
+        '<div class="empty">Firestore Error: ' +
+        escapeHTML(error.message) +
+        '</div>';
+    }
+  );
 }
 
 function renderPackages(){
@@ -423,16 +460,6 @@ function renderPackages(){
       </button>
     </div>
   `).join("");
-}
-
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[char]));
 }
 
 window.openCredits = function(){
@@ -507,6 +534,10 @@ window.buyCreditPackage = async function(packageId,button){
 
     if(!response.ok || !result.success || !result.cashierUrl){
       throw new Error(result.message || "Payment could not be started.");
+    }
+
+    if(!/^https:\/\//i.test(result.cashierUrl)){
+      throw new Error("Payment gateway returned an invalid URL.");
     }
 
     window.location.assign(result.cashierUrl);
