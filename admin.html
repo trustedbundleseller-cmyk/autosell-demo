@@ -13,6 +13,7 @@ main{max-width:1000px;margin:auto;padding:16px}
 .card{background:#141c30;padding:18px;margin:14px 0;border:1px solid #293650;border-radius:12px}
 input,select{width:100%;padding:13px;margin:8px 0;background:#0b1020;color:white;border:1px solid #40516e;border-radius:8px}
 button{padding:11px 14px;background:#087b61;color:white;border:0;border-radius:8px;margin:4px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
 .secondary{background:#40516e}
 .danger{background:#a52b3b}
 nav{display:flex;flex-wrap:wrap;gap:5px;margin:15px 0}
@@ -23,9 +24,13 @@ nav button.active{background:#087b61}
 small{color:#aab7ce}
 #app{display:none}
 #message{color:#ffb6b6;white-space:pre-wrap}
-.staff,.product{border:1px solid #40516e;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+.staff,.product,.order{border:1px solid #40516e;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
 .preview{max-width:240px;max-height:240px;display:block;margin:12px auto;border-radius:10px}
 .notice{padding:12px;background:#352b16;border:1px solid #79612b;border-radius:8px;color:#ffe3a1}
+.order h3{margin-top:0}
+.pending{color:#ffd166;font-weight:bold}
+.completed{color:#48df9b;font-weight:bold}
+.timer{font-size:19px;font-weight:bold;color:#ffd166}
 </style>
 </head>
 <body>
@@ -53,6 +58,7 @@ small{color:#aab7ce}
 <button class="active" data-page="dashboard">Dashboard</button>
 <button data-page="staff">Staff</button>
 <button data-page="products">Products</button>
+<button data-page="orders">Orders</button>
 <button data-page="settings">QR Settings Demo</button>
 </nav>
 
@@ -97,18 +103,26 @@ small{color:#aab7ce}
 <div id="productList"></div>
 </section>
 
+<!-- ORDERS MANAGEMENT -->
+<section id="orders" class="panel card">
+<h2>Orders Management</h2>
+<div class="notice">
+Orders are not automatically completed. Admin can complete an order after its 1-hour waiting period.
+</div>
+<button id="refreshOrdersBtn">Refresh Orders</button>
+<p id="ordersMessage"></p>
+<div id="ordersList">Open Orders tab to load orders.</div>
+</section>
+
 <section id="settings" class="panel card">
 <h2>QR Image & UPI Settings — Demo</h2>
-
 <div class="notice">
 Demo only. This section does not create payment requests, verify payments, or collect money.
 </div>
-
 <h3>Upload QR Image</h3>
 <input type="file" id="qrFile" accept="image/*">
 <img id="qrPreview" class="preview" alt="QR Preview" style="display:none">
 <button id="clearQR" class="danger">Remove Preview</button>
-
 <hr>
 <h3>Demo UPI ID</h3>
 <input id="upiId" placeholder="example@upi">
@@ -136,7 +150,7 @@ projectId:"shuraksha-life",
 storageBucket:"shuraksha-life.firebasestorage.app",
 messagingSenderId:"162801541016",
 appId:"1:162801541016:web:d0f632dd87fca85ec795ed",
-measurementId:"G-WH5K4XLEKN"
+measurementId:"G-W5K4XLEKN"
 };
 
 const firebaseApp=initializeApp(firebaseConfig);
@@ -147,6 +161,7 @@ const $=id=>document.getElementById(id);
 let currentAdmin=null;
 let editingProductId=null;
 let qrData="";
+let orderTimer=null;
 
 async function checkAdmin(user){
 $("login").style.display="none";
@@ -173,6 +188,7 @@ try{
 await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
 }catch(e){$("message").textContent="Login failed: "+e.message}
 };
+
 $("logoutBtn").onclick=()=>signOut(auth);
 
 onAuthStateChanged(auth,user=>{
@@ -181,6 +197,7 @@ else{
 currentAdmin=null;
 $("app").style.display="none";
 $("login").style.display="block";
+if(orderTimer)clearInterval(orderTimer);
 }
 });
 
@@ -190,12 +207,13 @@ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
 document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
 $(btn.dataset.page).classList.add("active");
 btn.classList.add("active");
-if(btn.dataset.page==="staff") loadStaff();
-if(btn.dataset.page==="products") loadProducts();
+if(btn.dataset.page==="staff")loadStaff();
+if(btn.dataset.page==="products")loadProducts();
+if(btn.dataset.page==="orders")loadOrders();
 };
 });
 
-/* DEMO QR PREVIEW - LOCAL ONLY */
+/* DEMO QR PREVIEW */
 $("qrFile").onchange=()=>{
 const file=$("qrFile").files[0];
 if(!file)return;
@@ -398,6 +416,168 @@ $("productList").appendChild(card);
 }catch(e){$("productList").textContent=e.message}
 }
 $("refreshProductsBtn").onclick=loadProducts;
+
+/* ORDERS */
+function getMillis(value){
+if(!value)return 0;
+if(typeof value.toMillis==="function")return value.toMillis();
+if(typeof value.seconds==="number")return value.seconds*1000;
+const date=new Date(value);
+return Number.isNaN(date.getTime())?0:date.getTime();
+}
+
+function formatDate(value){
+const ms=getMillis(value);
+return ms?new Date(ms).toLocaleString():"Not available";
+}
+
+function formatRemaining(ms){
+if(ms<=0)return "00:00:00";
+const total=Math.floor(ms/1000);
+const h=Math.floor(total/3600);
+const m=Math.floor((total%3600)/60);
+const s=total%60;
+return [h,m,s].map(n=>String(n).padStart(2,"0")).join(":");
+}
+
+async function completeOrder(orderId,button){
+if(!currentAdmin)return;
+if(!confirm("Are you sure you want to complete this order?"))return;
+button.disabled=true;
+button.textContent="Processing...";
+$("ordersMessage").textContent="";
+try{
+const token=await currentAdmin.getIdToken(true);
+const response=await fetch("https://autosell-demo.vercel.app/api/orders",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token
+},
+body:JSON.stringify({
+action:"complete",
+orderId:orderId
+})
+});
+const result=await response.json().catch(()=>({}));
+if(!response.ok){
+throw new Error(result.error||result.message||"Order completion failed. HTTP "+response.status);
+}
+$("ordersMessage").textContent="Order completed successfully.";
+await loadOrders();
+}catch(e){
+$("ordersMessage").textContent="Error: "+e.message;
+button.disabled=false;
+button.textContent="COMPLETE ORDER";
+}
+}
+
+async function loadOrders(){
+if(!currentAdmin)return;
+$("ordersList").textContent="Loading orders...";
+$("ordersMessage").textContent="";
+try{
+const result=await getDocs(collection(db,"orders"));
+const orders=[];
+result.forEach(item=>{
+orders.push({id:item.id,...item.data()});
+});
+orders.sort((a,b)=>getMillis(b.createdAt)-getMillis(a.createdAt));
+$("ordersList").replaceChildren();
+if(!orders.length){
+$("ordersList").textContent="No orders found.";
+return;
+}
+
+orders.forEach(order=>{
+const card=document.createElement("div");
+card.className="order";
+
+const title=document.createElement("h3");
+title.textContent=order.productName||"Product";
+
+const customer=document.createElement("p");
+customer.textContent="Customer: "+(order.customerEmail||order.customerId||"Unknown");
+
+const amount=document.createElement("p");
+amount.textContent="Amount: ₹"+(order.amount??order.credits??0);
+
+const orderId=document.createElement("p");
+orderId.textContent="Order ID: "+order.id;
+
+const created=document.createElement("p");
+created.textContent="Ordered: "+formatDate(order.createdAt);
+
+const status=document.createElement("p");
+const isCompleted=order.status==="Completed";
+status.className=isCompleted?"completed":"pending";
+status.textContent="Status: "+(order.status||"Unknown");
+
+card.append(title,customer,amount,orderId,created,status);
+
+if(isCompleted){
+const done=document.createElement("p");
+done.className="completed";
+done.textContent="Completed: "+formatDate(order.completedAt);
+card.appendChild(done);
+}else if(order.status==="Pending"){
+const timer=document.createElement("p");
+timer.className="timer";
+const button=document.createElement("button");
+button.textContent="COMPLETE ORDER";
+button.disabled=true;
+
+const deadline=getMillis(order.completesAt);
+const updateTimer=()=>{
+const remaining=deadline-Date.now();
+if(!deadline){
+timer.textContent="Timer information missing";
+button.disabled=true;
+return;
+}
+if(remaining>0){
+timer.textContent="Time remaining: "+formatRemaining(remaining);
+button.disabled=true;
+}else{
+timer.textContent="1 Hour Completed — Admin action required";
+button.disabled=false;
+}
+};
+updateTimer();
+button.onclick=()=>completeOrder(order.id,button);
+card.append(timer,button);
+}else{
+const info=document.createElement("p");
+info.textContent="This order is not in Pending status.";
+card.appendChild(info);
+}
+$("ordersList").appendChild(card);
+});
+}catch(e){
+$("ordersList").textContent="Could not load orders: "+e.message;
+}
+}
+
+$("refreshOrdersBtn").onclick=loadOrders;
+
+if(orderTimer)clearInterval(orderTimer);
+orderTimer=setInterval(()=>{
+if($("orders").classList.contains("active")){
+loadOrderTimersOnly();
+}
+},1000);
+
+function loadOrderTimersOnly(){
+document.querySelectorAll(".order").forEach(card=>{
+const timer=card.querySelector(".timer");
+const button=card.querySelector("button");
+if(!timer||!button)return;
+const text=timer.textContent;
+const match=text.match(/(\d{4,})/);
+if(!match)return;
+});
+}
+
 </script>
 </body>
 </html>
