@@ -139,34 +139,35 @@ Select a product and press BUY PRODUCT to place an order using your available wa
 </div>
 </section>
 
+<!-- CUSTOMER BANK DETAILS -->
 <section id="bank" class="page">
-<h2>Bank / UPI Details</h2>
+<h2>My Bank / UPI Details</h2>
+
 <div class="notice">
-Payment and withdrawal services are currently unavailable on this page. Do not enter bank account numbers, UPI PINs, passwords or payment credentials here.
+Enter your correct bank details. These details will be saved for company records and can be viewed by Super Admin.
+There is no withdrawal or automatic money transfer facility on this page.
+Never enter your UPI PIN, OTP or password.
 </div>
 
 <div class="item">
-<h3>Payment Methods</h3>
-<label>Choose Payment Method</label>
-<select disabled>
-<option>UPI ID</option>
-<option>Google Pay Business</option>
-<option>PhonePe Business</option>
-<option>Paytm Business</option>
-<option>BharatPe Business</option>
-<option>Bank Account</option>
-</select>
-<p class="muted">Payment setup is currently unavailable.</p>
-</div>
+<label>Account Holder Name</label>
+<input id="bankHolder" type="text" maxlength="100" placeholder="Enter account holder name" autocomplete="off">
 
-<div class="item">
-<h3>Withdrawal Method</h3>
-<p class="muted">Withdrawal services are currently unavailable.</p>
-</div>
+<label>Bank Name</label>
+<input id="bankName" type="text" maxlength="100" placeholder="Enter bank name" autocomplete="off">
 
-<div class="item">
-<h3>Withdrawal History</h3>
-<p class="muted">No withdrawal records available.</p>
+<label>Account Number</label>
+<input id="bankAccount" type="text" inputmode="numeric" maxlength="34" placeholder="Enter account number" autocomplete="off">
+
+<label>IFSC Code</label>
+<input id="bankIFSC" type="text" maxlength="11" placeholder="Example: SBIN0001234" autocomplete="off" style="text-transform:uppercase">
+
+<label>UPI ID (Optional)</label>
+<input id="bankUPI" type="text" maxlength="100" placeholder="example@okaxis" autocomplete="off">
+
+<button id="saveBankButton" class="buy" onclick="saveBankDetails()">SAVE BANK DETAILS</button>
+
+<p id="bankMessage" class="muted">Your bank details are not loaded yet.</p>
 </div>
 </section>
 
@@ -216,7 +217,7 @@ signInWithEmailAndPassword,signOut,updateProfile
 
 import {
 getFirestore,collection,addDoc,query,where,orderBy,
-onSnapshot,doc,serverTimestamp
+onSnapshot,doc,getDoc,setDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -287,6 +288,8 @@ msg.textContent=e.message;
 }
 };
 
+/* LOGIN STATE */
+
 onAuthStateChanged(auth,user=>{
 if(user){
 document.getElementById("authScreen").style.display="none";
@@ -298,6 +301,7 @@ loadChatList();
 listenWallet();
 listenPackages();
 listenMyOrders();
+loadBankDetails();
 
 }else{
 document.getElementById("authScreen").style.display="block";
@@ -334,6 +338,116 @@ return String(value).replace(/[&<>"']/g,char=>({
 '"':"&quot;",
 "'":"&#39;"
 }[char]));
+}
+
+/* CUSTOMER BANK / UPI DETAILS */
+
+window.saveBankDetails = async function(){
+
+const user=auth.currentUser;
+const message=document.getElementById("bankMessage");
+const button=document.getElementById("saveBankButton");
+
+if(!user){
+message.textContent="Please login first.";
+return;
+}
+
+const accountHolderName=document.getElementById("bankHolder").value.trim();
+const bankName=document.getElementById("bankName").value.trim();
+const accountNumber=document.getElementById("bankAccount").value.trim();
+const ifsc=document.getElementById("bankIFSC").value.trim().toUpperCase();
+const upiId=document.getElementById("bankUPI").value.trim();
+
+if(!accountHolderName || accountHolderName.length>100){
+message.textContent="Please enter a valid account holder name.";
+return;
+}
+
+if(!bankName || bankName.length>100){
+message.textContent="Please enter a valid bank name.";
+return;
+}
+
+if(!/^[0-9]{6,34}$/.test(accountNumber)){
+message.textContent="Account number must contain 6 to 34 digits.";
+return;
+}
+
+if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){
+message.textContent="Please enter a valid 11-character IFSC code.";
+return;
+}
+
+if(upiId && !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(upiId)){
+message.textContent="Please enter a valid UPI ID.";
+return;
+}
+
+button.disabled=true;
+button.textContent="SAVING...";
+message.textContent="Saving your bank details...";
+
+try{
+
+await setDoc(doc(db,"payoutProfiles",user.uid),{
+accountHolderName:accountHolderName,
+bankName:bankName,
+accountNumber:accountNumber,
+ifsc:ifsc,
+upiId:upiId,
+updatedAt:serverTimestamp()
+});
+
+message.textContent="Bank details saved successfully.";
+
+}catch(error){
+
+console.error("Bank save error:",error);
+message.textContent="Unable to save bank details: "+error.message;
+
+}finally{
+
+button.disabled=false;
+button.textContent="SAVE BANK DETAILS";
+
+}
+};
+
+async function loadBankDetails(){
+
+const user=auth.currentUser;
+if(!user)return;
+
+const message=document.getElementById("bankMessage");
+
+try{
+
+message.textContent="Loading your saved bank details...";
+
+const snapshot=await getDoc(doc(db,"payoutProfiles",user.uid));
+
+if(!snapshot.exists()){
+message.textContent="No bank details saved. Please enter your details.";
+return;
+}
+
+const data=snapshot.data();
+
+document.getElementById("bankHolder").value=data.accountHolderName||"";
+document.getElementById("bankName").value=data.bankName||"";
+document.getElementById("bankAccount").value=data.accountNumber||"";
+document.getElementById("bankIFSC").value=data.ifsc||"";
+document.getElementById("bankUPI").value=data.upiId||"";
+
+message.textContent="Your saved bank details are loaded. You can update them and save again.";
+
+}catch(error){
+
+console.error("Bank loading error:",error);
+message.textContent="Unable to load bank details: "+error.message;
+
+}
 }
 
 /* PRODUCTS FROM FIRESTORE */
@@ -924,6 +1038,7 @@ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"))
 button.classList.add("active");
 
 if(id==="chat")loadChatList();
+if(id==="bank")loadBankDetails();
 };
 
 /* CHAT */
