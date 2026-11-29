@@ -45,6 +45,30 @@ function getDatabase() {
   return admin.firestore();
 }
 
+/*
+  IMPORTANT:
+  Never change a successfully paid order to failed.
+  This protects against a webhook/payment race condition.
+*/
+async function markOrderFailedUnlessPaid(db, orderRef) {
+  if (!orderRef) return;
+
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(orderRef);
+
+    if (!snap.exists) return;
+
+    const existing = snap.data();
+
+    if (existing.status !== "paid") {
+      tx.update(orderRef, {
+        status: "failed",
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+    }
+  });
+}
+
 module.exports = async (req, res) => {
   setCors(req, res);
 
@@ -70,11 +94,13 @@ module.exports = async (req, res) => {
   }
 
   let orderRef = null;
+  let db = null;
 
   try {
-    const db = getDatabase();
+    db = getDatabase();
 
-    // Verify customer login
+    // 1. Verify customer login
+
     const authHeader = req.headers.authorization || "";
 
     const idToken = authHeader.startsWith("Bearer ")
@@ -90,6 +116,8 @@ module.exports = async (req, res) => {
 
     const decoded = await admin.auth().verifyIdToken(idToken);
     const uid = decoded.uid;
+
+    // 2. Read request
 
     const {
       packageId,
@@ -122,12 +150,15 @@ module.exports = async (req, res) => {
       });
     }
 
+    // 3. Calculate amount and credits
+
     let numericAmount;
     let credits;
     let packageName = "Custom Deposit";
     let selectedPackageId = null;
 
-    // Custom deposit
+    // CUSTOM DEPOSIT
+
     if (
       requestedAmount !== undefined &&
       requestedAmount !== null &&
@@ -151,7 +182,8 @@ module.exports = async (req, res) => {
       credits = numericAmount;
     }
 
-    // Existing package support
+    // EXISTING CREDIT PACKAGE SUPPORT
+
     else if (packageId) {
       const packageRef = db
         .collection("creditPackages")
@@ -187,7 +219,9 @@ module.exports = async (req, res) => {
 
       packageName = creditPackage.name || "Credits";
       selectedPackageId = String(packageId);
-    } else {
+    }
+
+    else {
       return res.status(400).json({
         success: false,
         message: "Enter deposit amount"
@@ -196,7 +230,8 @@ module.exports = async (req, res) => {
 
     const amount = numericAmount.toFixed(2);
 
-    // Payment environment
+    // 4. Payment environment
+
     const baseUrl = (process.env.APP_BASE_URL || "")
       .replace(/\/+$/, "");
 
@@ -206,7 +241,8 @@ module.exports = async (req, res) => {
       throw new Error("PAYMENT_ENV_NOT_CONFIGURED");
     }
 
-    // Unique order number
+    // 5. Generate unique merchant order number
+
     const merchantOrderNo =
       "SL" +
       Date.now() +
@@ -216,7 +252,8 @@ module.exports = async (req, res) => {
       .collection("paymentOrders")
       .doc(merchantOrderNo);
 
-    // Save order before gateway request
+    // 6. Save payment order before gateway request
+
     await orderRef.set({
       uid,
       packageId: selectedPackageId,
@@ -230,7 +267,8 @@ module.exports = async (req, res) => {
       createdAt: admin.firestore.FieldValue.serverTimestamp()
     });
 
-    // Create SilkPay payment
+    // 7. Create SilkPay payment
+
     const gatewayResponse = await fetch(
       "https://api.silkpay.live/merchant/api/payin/create",
       {
@@ -252,6 +290,8 @@ module.exports = async (req, res) => {
       }
     );
 
+    // 8. Read gateway response
+
     const responseText = await gatewayResponse.text();
 
     let gatewayData;
@@ -268,8 +308,11 @@ module.exports = async (req, res) => {
     }
 
     const paymentData = gatewayData?.data || {};
+
     const cashierUrl = paymentData.cashierUrl;
     const gatewayOrderNo = paymentData.gatewayOrderNo;
+
+    // 9. Validate gateway response
 
     if (
       !gatewayResponse.ok ||
@@ -280,10 +323,8 @@ module.exports = async (req, res) => {
       console.error("SilkPay status:", gatewayResponse.status);
       console.error("SilkPay response:", gatewayData);
 
-      await orderRef.update({
-        status: "failed",
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
-      });
+      // Do not overwrite a paid order
+      await markOrderFailedUnlessPaid(db, orderRef);
 
       return res.status(502).json({
         success: false,
@@ -292,7 +333,8 @@ module.exports = async (req, res) => {
       });
     }
 
-    // Update order without overwriting a paid status
+    // 10. Update order safely
+
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(orderRef);
 
@@ -302,6 +344,8 @@ module.exports = async (req, res) => {
 
       const existing = snap.data();
 
+      // Check gateway order number consistency
+
       if (
         existing.gatewayOrderNo &&
         gatewayOrderNo &&
@@ -310,14 +354,23 @@ module.exports = async (req, res) => {
         throw new Error("GATEWAY_ORDER_MISMATCH");
       }
 
+      // Preserve paid status if webhook arrived first
+
       tx.update(orderRef, {
         gatewayOrderNo:
           existing.gatewayOrderNo || gatewayOrderNo || "",
+
         cashierUrl,
-        ...(existing.status === "paid" ? {} : { status: "pending" }),
+
+        ...(existing.status === "paid"
+          ? {}
+          : { status: "pending" }),
+
         updatedAt: admin.firestore.FieldValue.serverTimestamp()
       });
     });
+
+    // 11. Return payment URL to customer
 
     return res.status(200).json({
       success: true,
@@ -331,12 +384,11 @@ module.exports = async (req, res) => {
   } catch (error) {
     console.error("PAYIN ERROR:", error);
 
-    if (orderRef) {
+    // 12. Safely mark failed without overwriting paid
+
+    if (orderRef && db) {
       try {
-        await orderRef.update({
-          status: "failed",
-          updatedAt: admin.firestore.FieldValue.serverTimestamp()
-        });
+        await markOrderFailedUnlessPaid(db, orderRef);
       } catch (updateError) {
         console.error("Order update error:", updateError);
       }
