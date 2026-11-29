@@ -2,13 +2,11 @@
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 
-// Allowed website origins
 const ALLOWED_ORIGINS = [
   "https://trustedbundleseller-cmyk.github.io",
   "https://autosell-demo.vercel.app"
 ];
 
-// Custom deposit limits
 const MIN_DEPOSIT = 100;
 const MAX_DEPOSIT = 50000;
 
@@ -129,7 +127,7 @@ module.exports = async (req, res) => {
     let packageName = "Custom Deposit";
     let selectedPackageId = null;
 
-    // CUSTOM AMOUNT PAYMENT
+    // Custom deposit
     if (
       requestedAmount !== undefined &&
       requestedAmount !== null &&
@@ -153,7 +151,7 @@ module.exports = async (req, res) => {
       credits = numericAmount;
     }
 
-    // OLD PACKAGE PAYMENT SUPPORT
+    // Existing package support
     else if (packageId) {
       const packageRef = db
         .collection("creditPackages")
@@ -189,9 +187,7 @@ module.exports = async (req, res) => {
 
       packageName = creditPackage.name || "Credits";
       selectedPackageId = String(packageId);
-    }
-
-    else {
+    } else {
       return res.status(400).json({
         success: false,
         message: "Enter deposit amount"
@@ -200,7 +196,7 @@ module.exports = async (req, res) => {
 
     const amount = numericAmount.toFixed(2);
 
-    // Payment environment variables
+    // Payment environment
     const baseUrl = (process.env.APP_BASE_URL || "")
       .replace(/\/+$/, "");
 
@@ -210,24 +206,22 @@ module.exports = async (req, res) => {
       throw new Error("PAYMENT_ENV_NOT_CONFIGURED");
     }
 
-    // Unique merchant order number
+    // Unique order number
     const merchantOrderNo =
       "SL" +
       Date.now() +
       crypto.randomBytes(4).toString("hex");
 
-    // Save order before contacting gateway
     orderRef = db
       .collection("paymentOrders")
       .doc(merchantOrderNo);
 
+    // Save order before gateway request
     await orderRef.set({
       uid,
       packageId: selectedPackageId,
       packageName,
-      depositType: selectedPackageId
-        ? "package"
-        : "custom",
+      depositType: selectedPackageId ? "package" : "custom",
       amount,
       credits,
       currency: "INR",
@@ -266,7 +260,7 @@ module.exports = async (req, res) => {
       gatewayData = JSON.parse(responseText);
     } catch {
       console.error(
-        "SilkPay returned a non-JSON response. HTTP status:",
+        "SilkPay non-JSON response:",
         gatewayResponse.status
       );
 
@@ -274,7 +268,6 @@ module.exports = async (req, res) => {
     }
 
     const paymentData = gatewayData?.data || {};
-
     const cashierUrl = paymentData.cashierUrl;
     const gatewayOrderNo = paymentData.gatewayOrderNo;
 
@@ -284,7 +277,7 @@ module.exports = async (req, res) => {
       typeof cashierUrl !== "string" ||
       !/^https:\/\//i.test(cashierUrl)
     ) {
-      console.error("SilkPay HTTP status:", gatewayResponse.status);
+      console.error("SilkPay status:", gatewayResponse.status);
       console.error("SilkPay response:", gatewayData);
 
       await orderRef.update({
@@ -295,17 +288,35 @@ module.exports = async (req, res) => {
       return res.status(502).json({
         success: false,
         message:
-          gatewayData?.message ||
-          "Payment creation failed"
+          gatewayData?.message || "Payment creation failed"
       });
     }
 
-    // Save gateway order details
-    await orderRef.update({
-      gatewayOrderNo: gatewayOrderNo || "",
-      cashierUrl,
-      status: "pending",
-      updatedAt: admin.firestore.FieldValue.serverTimestamp()
+    // Update order without overwriting a paid status
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(orderRef);
+
+      if (!snap.exists) {
+        throw new Error("ORDER_NOT_FOUND");
+      }
+
+      const existing = snap.data();
+
+      if (
+        existing.gatewayOrderNo &&
+        gatewayOrderNo &&
+        String(existing.gatewayOrderNo) !== String(gatewayOrderNo)
+      ) {
+        throw new Error("GATEWAY_ORDER_MISMATCH");
+      }
+
+      tx.update(orderRef, {
+        gatewayOrderNo:
+          existing.gatewayOrderNo || gatewayOrderNo || "",
+        cashierUrl,
+        ...(existing.status === "paid" ? {} : { status: "pending" }),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      });
     });
 
     return res.status(200).json({
