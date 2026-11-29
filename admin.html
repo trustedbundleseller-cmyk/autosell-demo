@@ -32,12 +32,14 @@ small{color:#aab7ce}
 .pending{color:#ffd166;font-weight:bold}
 .completed{color:#48df9b;font-weight:bold}
 .timer{font-size:19px;font-weight:bold;color:#ffd166}
+.expired{color:#ff7777!important}
 .bank-section{margin-top:16px;padding:12px;background:#0b1020;border:1px solid #087b61;border-radius:9px}
 .bank-section h3{color:#48df9b}
 .bank-section p{overflow-wrap:anywhere;line-height:1.5;margin:9px 0}
 .bank-label{color:#aab7ce}
 .bank-value{color:white;font-weight:bold}
 label{display:block;margin-top:10px;color:#aab7ce}
+.order.expired-order{border-color:#a52b3b}
 </style>
 </head>
 
@@ -137,6 +139,7 @@ Product Active
 <h2>Orders Management</h2>
 
 <div class="notice">
+Orders are sorted by least remaining time first.
 Customer bank / UPI details are displayed inside each order when available.
 This section is read-only for bank details. No withdrawal or money transfer is available.
 </div>
@@ -796,6 +799,39 @@ return [h,m,s].map(n=>String(n).padStart(2,"0")).join(":");
 
 }
 
+/* UPDATE ALL ORDER TIMERS EVERY SECOND */
+
+function updateOrderTimers(){
+
+document.querySelectorAll("[data-order-deadline]").forEach(timer=>{
+
+const deadline=Number(timer.dataset.orderDeadline);
+const remaining=deadline-Date.now();
+
+if(remaining<=0){
+
+timer.textContent="TIME COMPLETED — WAITING FOR ADMIN APPROVAL";
+timer.classList.add("expired");
+
+const card=timer.closest(".order");
+if(card)card.classList.add("expired-order");
+
+}else{
+
+timer.textContent="Time remaining: "+formatRemaining(remaining);
+timer.classList.remove("expired");
+
+const card=timer.closest(".order");
+if(card)card.classList.remove("expired-order");
+
+}
+
+});
+
+}
+
+setInterval(updateOrderTimers,1000);
+
 /* COMPLETE ORDER */
 
 async function completeOrder(orderId,button){
@@ -853,7 +889,7 @@ button.textContent="COMPLETE ORDER";
 }
 }
 
-/* DISPLAY CUSTOMER BANK DETAILS INSIDE EACH ORDER */
+/* CUSTOMER BANK DETAILS */
 
 function addBankField(card,label,value){
 
@@ -942,7 +978,37 @@ id:item.id,
 
 });
 
-orders.sort((a,b)=>getMillis(b.createdAt)-getMillis(a.createdAt));
+/* LOWEST REMAINING TIME FIRST */
+
+orders.sort((a,b)=>{
+
+const aPending=String(a.status||"").toLowerCase()==="pending";
+const bPending=String(b.status||"").toLowerCase()==="pending";
+
+if(aPending && !bPending)return -1;
+if(!aPending && bPending)return 1;
+
+if(aPending && bPending){
+
+const aDeadline=getMillis(a.completesAt);
+const bDeadline=getMillis(b.completesAt);
+
+if(!aDeadline && !bDeadline){
+return getMillis(a.createdAt)-getMillis(b.createdAt);
+}
+
+if(!aDeadline)return 1;
+if(!bDeadline)return -1;
+
+/* Earlier deadline = less time remaining */
+return aDeadline-bDeadline;
+
+}
+
+/* Non-pending orders: newest first */
+return getMillis(b.createdAt)-getMillis(a.createdAt);
+
+});
 
 $("ordersList").replaceChildren();
 
@@ -973,20 +1039,21 @@ const amount=document.createElement("p");
 amount.textContent=
 "Amount: ₹"+(order.amount??order.credits??0);
 
-const orderId=document.createElement("p");
-orderId.textContent="Order ID: "+order.id;
+const orderIdElement=document.createElement("p");
+orderIdElement.textContent="Order ID: "+order.id;
 
 const created=document.createElement("p");
 created.textContent="Ordered: "+formatDate(order.createdAt);
 
 const status=document.createElement("p");
 
-const isCompleted=order.status==="Completed";
+const isCompleted=String(order.status||"").toLowerCase()==="completed";
+const isPending=String(order.status||"").toLowerCase()==="pending";
 
 status.className=isCompleted?"completed":"pending";
 status.textContent="Status: "+(order.status||"Unknown");
 
-card.append(title,customer,amount,orderId,created,status);
+card.append(title,customer,amount,orderIdElement,created,status);
 
 /* CUSTOMER BANK DETAILS */
 
@@ -1002,7 +1069,7 @@ done.textContent="Completed: "+formatDate(order.completedAt);
 
 card.appendChild(done);
 
-}else if(order.status==="Pending"){
+}else if(isPending){
 
 const timer=document.createElement("p");
 timer.className="timer";
@@ -1011,11 +1078,21 @@ const deadline=getMillis(order.completesAt);
 
 if(deadline){
 
+timer.dataset.orderDeadline=String(deadline);
+
 const remaining=deadline-Date.now();
 
-timer.textContent=remaining>0
-?"Time remaining: "+formatRemaining(remaining)
-:"1 Hour Completed — Admin action required";
+if(remaining<=0){
+
+timer.textContent="TIME COMPLETED — WAITING FOR ADMIN APPROVAL";
+timer.classList.add("expired");
+card.classList.add("expired-order");
+
+}else{
+
+timer.textContent="Time remaining: "+formatRemaining(remaining);
+
+}
 
 }else{
 
@@ -1043,7 +1120,9 @@ $("ordersList").appendChild(card);
 
 });
 
-$("ordersMessage").textContent=orders.length+" order(s) loaded.";
+updateOrderTimers();
+
+$("ordersMessage").textContent=orders.length+" order(s) loaded. Sorted by remaining time.";
 
 }catch(e){
 
