@@ -2,9 +2,32 @@
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 
+// Allowed website origins
+const ALLOWED_ORIGINS = [
+  "https://trustedbundleseller-cmyk.github.io",
+  "https://autosell-demo.vercel.app"
+];
+
+function setCors(req, res) {
+  const origin = req.headers.origin;
+
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Authorization, Content-Type"
+  );
+  res.setHeader("Access-Control-Max-Age", "86400");
+
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
+}
+
 function getDatabase() {
   if (!admin.apps.length) {
-    const serviceAccountText = process.env.FIREBASE_SERVICE_ACCOUNT;
+    const serviceAccountText =
+      process.env.FIREBASE_SERVICE_ACCOUNT;
 
     if (!serviceAccountText) {
       throw new Error("FIREBASE_SERVICE_ACCOUNT is missing");
@@ -21,7 +44,21 @@ function getDatabase() {
 }
 
 module.exports = async (req, res) => {
+  setCors(req, res);
   res.setHeader("Content-Type", "application/json");
+  res.setHeader("Cache-Control", "no-store");
+
+  // Handle browser CORS preflight
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
+
+  if (!ALLOWED_ORIGINS.includes(req.headers.origin)) {
+    return res.status(403).json({
+      success: false,
+      message: "Origin not allowed"
+    });
+  }
 
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -35,8 +72,9 @@ module.exports = async (req, res) => {
   try {
     const db = getDatabase();
 
-    // Customer login verification
+    // Verify customer login
     const authHeader = req.headers.authorization || "";
+
     const idToken = authHeader.startsWith("Bearer ")
       ? authHeader.substring(7)
       : "";
@@ -64,7 +102,15 @@ module.exports = async (req, res) => {
       });
     }
 
+    const name = String(payinName).trim();
     const phone = String(payinPhone).replace(/\D/g, "");
+
+    if (!name || name.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid name"
+      });
+    }
 
     if (!/^[0-9]{10}$/.test(phone)) {
       return res.status(400).json({
@@ -111,14 +157,16 @@ module.exports = async (req, res) => {
     const amount = numericAmount.toFixed(2);
 
     // Environment variables
-    const baseUrl = (process.env.APP_BASE_URL || "").replace(/\/+$/, "");
+    const baseUrl = (process.env.APP_BASE_URL || "")
+      .replace(/\/+$/, "");
+
     const apiToken = process.env.SILKPAY_API_TOKEN;
 
     if (!baseUrl || !apiToken) {
       throw new Error("PAYMENT_ENV_NOT_CONFIGURED");
     }
 
-    // Unique order number
+    // Unique merchant order number
     const merchantOrderNo =
       "SL" +
       Date.now() +
@@ -154,7 +202,7 @@ module.exports = async (req, res) => {
           merchantOrderNo,
           amount,
           currency: "INR",
-          payinName: String(payinName).trim(),
+          payinName: name,
           payinPhone: phone,
           payinEmail: decoded.email || "",
           notifyUrl: `${baseUrl}/api/payin-webhook`,
@@ -170,10 +218,16 @@ module.exports = async (req, res) => {
     try {
       gatewayData = JSON.parse(responseText);
     } catch {
+      console.error(
+        "SilkPay returned a non-JSON response. HTTP status:",
+        gatewayResponse.status
+      );
+
       throw new Error("Invalid response from SilkPay");
     }
 
     const paymentData = gatewayData?.data || {};
+
     const cashierUrl = paymentData.cashierUrl;
     const gatewayOrderNo = paymentData.gatewayOrderNo;
 
@@ -183,6 +237,7 @@ module.exports = async (req, res) => {
       typeof cashierUrl !== "string" ||
       !/^https:\/\//i.test(cashierUrl)
     ) {
+      console.error("SilkPay HTTP status:", gatewayResponse.status);
       console.error("SilkPay response:", gatewayData);
 
       await orderRef.update({
@@ -192,7 +247,8 @@ module.exports = async (req, res) => {
 
       return res.status(502).json({
         success: false,
-        message: gatewayData?.message || "Payment creation failed"
+        message: gatewayData?.message ||
+          "Payment creation failed"
       });
     }
 
@@ -227,9 +283,10 @@ module.exports = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: error.message === "PAYMENT_ENV_NOT_CONFIGURED"
-        ? "Payment environment not configured"
-        : "Payment creation failed"
+      message:
+        error.message === "PAYMENT_ENV_NOT_CONFIGURED"
+          ? "Payment environment not configured"
+          : "Payment creation failed"
     });
   }
 };
