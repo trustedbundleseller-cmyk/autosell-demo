@@ -2,27 +2,25 @@
 const crypto = require("crypto");
 const admin = require("firebase-admin");
 
-// Firebase Admin initialization
+const MIN_DEPOSIT = 100;
+const MAX_DEPOSIT = 50000;
+
 function getDatabase() {
   if (!admin.apps.length) {
-    const serviceAccountText =
-      process.env.FIREBASE_SERVICE_ACCOUNT;
+    const serviceAccountText = process.env.FIREBASE_SERVICE_ACCOUNT;
 
     if (!serviceAccountText) {
       throw new Error("FIREBASE_SERVICE_ACCOUNT is missing");
     }
 
     admin.initializeApp({
-      credential: admin.credential.cert(
-        JSON.parse(serviceAccountText)
-      )
+      credential: admin.credential.cert(JSON.parse(serviceAccountText))
     });
   }
 
   return admin.firestore();
 }
 
-// SilkPay MD5 signature verification
 function verifySignature(payload) {
   const token = process.env.SILKPAY_API_TOKEN;
 
@@ -41,8 +39,7 @@ function verifySignature(payload) {
     )
     .map(key => `${key}=${data[key]}`);
 
-  const stringToSign =
-    pairs.join("&") + `&key=${token}`;
+  const stringToSign = pairs.join("&") + `&key=${token}`;
 
   const expected = crypto
     .createHash("md5")
@@ -63,7 +60,6 @@ function verifySignature(payload) {
 }
 
 module.exports = async (req, res) => {
-
   if (req.method !== "POST") {
     return res.status(405).json({
       success: false,
@@ -74,7 +70,6 @@ module.exports = async (req, res) => {
   try {
     const db = getDatabase();
 
-    // Read webhook payload
     let payload = req.body;
 
     if (typeof payload === "string") {
@@ -96,7 +91,6 @@ module.exports = async (req, res) => {
       });
     }
 
-    // Verify SilkPay signature
     if (!verifySignature(payload)) {
       return res.status(401).json({
         success: false,
@@ -113,13 +107,16 @@ module.exports = async (req, res) => {
     } = payload;
 
     const state = Number(payinState);
+    const paymentAmount = Number(amount);
 
-    // Validate payment information
     if (
       !merchantOrderNo ||
       !gatewayOrderNo ||
       amount === undefined ||
-      !Number.isFinite(Number(amount)) ||
+      !Number.isFinite(paymentAmount) ||
+      !Number.isInteger(paymentAmount) ||
+      paymentAmount < MIN_DEPOSIT ||
+      paymentAmount > MAX_DEPOSIT ||
       ![1, 2, 3, 4].includes(state)
     ) {
       return res.status(400).json({
@@ -133,7 +130,6 @@ module.exports = async (req, res) => {
       .doc(String(merchantOrderNo));
 
     const result = await db.runTransaction(async tx => {
-
       const orderSnap = await tx.get(orderRef);
 
       if (!orderSnap.exists) {
@@ -142,37 +138,32 @@ module.exports = async (req, res) => {
 
       const order = orderSnap.data();
 
-      // Verify payment amount
       if (
-        Number(order.amount).toFixed(2) !==
-        Number(amount).toFixed(2)
+        Number(order.amount) !== paymentAmount ||
+        Number(order.credits) !== paymentAmount
       ) {
         throw new Error("AMOUNT_MISMATCH");
       }
 
-      // Verify gateway order number
       if (
         order.gatewayOrderNo &&
-        String(order.gatewayOrderNo) !==
-        String(gatewayOrderNo)
+        String(order.gatewayOrderNo) !== String(gatewayOrderNo)
       ) {
         throw new Error("GATEWAY_ORDER_MISMATCH");
       }
 
       if (
         !order.uid ||
-        !Number.isFinite(Number(order.credits)) ||
+        !Number.isSafeInteger(Number(order.credits)) ||
         Number(order.credits) <= 0
       ) {
         throw new Error("INVALID_ORDER");
       }
 
-      // Already paid: do not add credits again
       if (order.status === "paid") {
         return "already_paid";
       }
 
-      // SilkPay official payment states
       const states = {
         1: "pending",
         2: "paid",
@@ -180,27 +171,21 @@ module.exports = async (req, res) => {
         4: "expired"
       };
 
-      // Pending, failed and expired:
-      // Do not add credits
       if (state !== 2) {
-
         tx.update(orderRef, {
           status: states[state],
           gatewayOrderNo: String(gatewayOrderNo),
           utr: utr || null,
-          updatedAt:
-            admin.firestore.FieldValue.serverTimestamp()
+          updatedAt: admin.firestore.FieldValue.serverTimestamp()
         });
 
         return states[state];
       }
 
-      // Customer wallet
       const walletRef = db
         .collection("wallets")
         .doc(String(order.uid));
 
-      // Unique transaction ID prevents duplicate credits
       const transactionRef = db
         .collection("creditTransactions")
         .doc(String(merchantOrderNo));
@@ -209,12 +194,10 @@ module.exports = async (req, res) => {
       const transactionSnap = await tx.get(transactionRef);
 
       if (transactionSnap.exists) {
-
         tx.update(orderRef, {
           status: "paid",
           gatewayOrderNo: String(gatewayOrderNo),
-          updatedAt:
-            admin.firestore.FieldValue.serverTimestamp()
+          updatedAt: admin.firestore.FieldValue.serverTimestamp()
         });
 
         return "already_credited";
@@ -230,45 +213,35 @@ module.exports = async (req, res) => {
         throw new Error("INVALID_WALLET_BALANCE");
       }
 
-      // Add credits to wallet
       tx.set(walletRef, {
         uid: String(order.uid),
         balance: currentBalance + credits,
-        updatedAt:
-          admin.firestore.FieldValue.serverTimestamp()
-      }, {
-        merge: true
-      });
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
 
-      // Save unique credit transaction
       tx.create(transactionRef, {
         uid: String(order.uid),
         merchantOrderNo: String(merchantOrderNo),
         gatewayOrderNo: String(gatewayOrderNo),
         type: "credit_purchase",
-        amount: Number(order.amount),
-        credits: credits,
+        amount: paymentAmount,
+        credits,
         utr: utr || null,
         status: "completed",
-        createdAt:
-          admin.firestore.FieldValue.serverTimestamp()
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
       });
 
-      // Mark order as paid
       tx.update(orderRef, {
         status: "paid",
         gatewayOrderNo: String(gatewayOrderNo),
         utr: utr || null,
-        paidAt:
-          admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt:
-          admin.firestore.FieldValue.serverTimestamp()
+        paidAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
       });
 
       return "paid_and_credited";
     });
 
-    // SilkPay requires HTTP 200 with code 0 acknowledgement
     console.log("WEBHOOK PROCESSED:", result);
 
     return res.status(200).json({
@@ -276,7 +249,6 @@ module.exports = async (req, res) => {
     });
 
   } catch (error) {
-
     console.error("WEBHOOK ERROR:", error.message);
 
     const code = error.message;
