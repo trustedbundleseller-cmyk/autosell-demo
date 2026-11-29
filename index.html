@@ -31,6 +31,7 @@ label{font-size:13px;font-weight:bold}
 .muted{font-size:12px;color:#758399}
 .notice{background:#fff3dc;color:#76530b;padding:12px;border-radius:9px;font-size:12px;margin:12px 0}
 .status{display:inline-block;padding:5px 9px;border-radius:15px;background:#fff0d5;color:#865d0a;font-size:11px}
+.status.completed{background:#dff6e8;color:#16713b}
 nav{position:fixed;bottom:0;left:0;right:0;background:white;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 2px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001;z-index:10}
 nav button{background:white;color:#65748a;font-size:11px;padding:5px 0}
 nav button.active{color:#1768b5}
@@ -52,6 +53,10 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .depositBtn{background:#fff;color:#1768b5;margin-top:12px;width:100%;font-size:14px}
 .diag{background:#f8fafc;border:1px solid #dce4ed;padding:10px;border-radius:9px;margin:8px 0;font-size:12px;overflow-wrap:anywhere}
 .good{color:green;font-weight:bold}.bad{color:#bd3434;font-weight:bold}
+.orderCard{background:white;border:1px solid #e1e6ed;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
+.orderTimer{font-size:21px;font-weight:bold;color:#174b78;margin:10px 0}
+.orderTimer.finished{color:#b7791f}
+.orderMeta{font-size:12px;color:#758399;margin:6px 0}
 </style>
 </head>
 
@@ -98,10 +103,18 @@ MY CREDITS WALLET
 </div>
 
 <h2>Company Products</h2>
-<div id="homeProducts" class="grid"></div>
+<div id="homeProducts" class="grid">
+<p class="muted">Loading products...</p>
+</div>
 
 <div class="notice">
-Select BUY CREDITS or DEPOSIT CREDITS to view available credit packages. Credits are added only after successful payment confirmation.
+Select a product and press BUY PRODUCT to place an order using your available wallet credits. Deposits are added only after successful payment confirmation.
+</div>
+
+<h2>My Orders</h2>
+<p class="muted">Your product orders and one-hour countdown are shown here.</p>
+<div id="myOrders">
+<p class="muted">Loading your orders...</p>
 </div>
 
 <div id="creditsArea" class="item">
@@ -217,25 +230,11 @@ measurementId: "G-WH5K4XLEKN"
 };
 
 const PAYMENT_API = "https://autosell-demo.vercel.app/api/payin";
+const ORDERS_API = "https://autosell-demo.vercel.app/api/orders";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
-const companies = [
-["Hindustan Unilever","🧴",1000],
-["ITC","🍪",1500],
-["Dabur","🌿",2000],
-["Tata Consumer Products","☕",2500],
-["Nestlé India","🥛",3000],
-["Britannia","🍞",3500],
-["Godrej Consumer Products","🏠",4000],
-["Marico","🧴",4500],
-["Amul","🧈",5000],
-["Procter & Gamble","🧼",7000],
-["Samsung","📱",8000],
-["Bajaj Electricals","💡",10000]
-];
 
 let activeChatId = null;
 let stopMessages = null;
@@ -243,7 +242,13 @@ let stopChatList = null;
 let stopWallet = null;
 let stopPackages = null;
 let stopTransactions = null;
+let stopProducts = null;
+let stopOrders = null;
+let orderTimerInterval = null;
+
 let currentPackages = [];
+let currentProducts = [];
+let currentOrders = [];
 
 window.loginUser = async function(){
 const email = document.getElementById("authEmail").value.trim();
@@ -287,10 +292,13 @@ if(user){
 document.getElementById("authScreen").style.display="none";
 document.getElementById("appArea").style.display="block";
 document.getElementById("memberEmail").textContent=user.email||"Customer";
+
 loadProducts();
 loadChatList();
 listenWallet();
 listenPackages();
+listenMyOrders();
+
 }else{
 document.getElementById("authScreen").style.display="block";
 document.getElementById("appArea").style.display="none";
@@ -300,13 +308,21 @@ if(stopMessages)stopMessages();
 if(stopWallet)stopWallet();
 if(stopPackages)stopPackages();
 if(stopTransactions)stopTransactions();
+if(stopProducts)stopProducts();
+if(stopOrders)stopOrders();
+if(orderTimerInterval)clearInterval(orderTimerInterval);
 
 stopChatList=null;
 stopMessages=null;
 stopWallet=null;
 stopPackages=null;
 stopTransactions=null;
+stopProducts=null;
+stopOrders=null;
+
 currentPackages=[];
+currentProducts=[];
+currentOrders=[];
 }
 });
 
@@ -320,20 +336,160 @@ return String(value).replace(/[&<>"']/g,char=>({
 }[char]));
 }
 
-function productCard(c){
-return `
-<div class="card">
-<div class="photo">${c[1]}</div>
-<div class="name">${escapeHTML(c[0])}</div>
-<div class="info">For availability, contact us</div>
-<div class="price">₹${c[2].toLocaleString("en-IN")}</div>
-<button class="contact" onclick="openCredits()">BUY CREDITS</button>
-</div>`;
-}
+/* PRODUCTS FROM FIRESTORE */
 
 function loadProducts(){
-document.getElementById("homeProducts").innerHTML=companies.map(productCard).join("");
+
+if(stopProducts)stopProducts();
+
+const box=document.getElementById("homeProducts");
+box.innerHTML='<p class="muted">Loading active products...</p>';
+
+const q=query(
+collection(db,"products"),
+where("active","==",true)
+);
+
+stopProducts=onSnapshot(q,snapshot=>{
+
+currentProducts=[];
+
+snapshot.forEach(item=>{
+const data=item.data();
+
+if(
+typeof data.name==="string" &&
+Number.isSafeInteger(data.price) &&
+data.price>0 &&
+Number.isSafeInteger(data.stock) &&
+data.stock>=0
+){
+currentProducts.push({
+id:item.id,
+name:data.name,
+price:data.price,
+stock:data.stock,
+active:data.active
+});
 }
+});
+
+renderProducts();
+
+},error=>{
+console.error("Product loading error:",error);
+box.innerHTML='<p class="empty">Unable to load products: '+escapeHTML(error.message)+'</p>';
+});
+}
+
+function renderProducts(){
+
+const box=document.getElementById("homeProducts");
+
+if(currentProducts.length===0){
+box.innerHTML='<div class="empty">No active products available right now.</div>';
+return;
+}
+
+box.innerHTML=currentProducts.map(p=>{
+
+const soldOut=p.stock<=0;
+
+return `
+<div class="card">
+<div class="photo">📦</div>
+<div class="name">${escapeHTML(p.name)}</div>
+<div class="info">${soldOut?"Out of stock":"Available stock: "+p.stock}</div>
+<div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
+<button class="buy" ${soldOut?"disabled":""}
+onclick="buyProduct('${escapeHTML(p.id)}',this)">
+${soldOut?"OUT OF STOCK":"BUY PRODUCT"}
+</button>
+</div>`;
+}).join("");
+}
+
+/* CREATE ORDER THROUGH VERCEL BACKEND */
+
+window.buyProduct=async function(productId,button){
+
+const user=auth.currentUser;
+
+if(!user){
+alert("Please login first.");
+return;
+}
+
+const product=currentProducts.find(p=>p.id===productId);
+
+if(!product){
+alert("Product is no longer available. Refresh and try again.");
+return;
+}
+
+const confirmed=confirm(
+"Buy "+product.name+" for "+product.price.toLocaleString("en-IN")+" Credits?"
+);
+
+if(!confirmed)return;
+
+if(button){
+button.disabled=true;
+button.textContent="PLACING ORDER...";
+}
+
+try{
+
+const idToken=await user.getIdToken(true);
+
+const response=await fetch(ORDERS_API,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+idToken
+},
+body:JSON.stringify({
+action:"create",
+productId:productId
+})
+});
+
+let result;
+
+try{
+result=await response.json();
+}catch(e){
+throw new Error("Server returned an invalid response.");
+}
+
+if(!response.ok||!result.success){
+throw new Error(result.message||"Unable to place order.");
+}
+
+alert(
+"Order placed successfully!\n\n"+
+"Product: "+(result.order.productName||product.name)+
+"\nOrder ID: "+result.order.orderId+
+"\n\nYour one-hour countdown has started."
+);
+
+document.getElementById("myOrders").scrollIntoView({
+behavior:"smooth",
+block:"start"
+});
+
+}catch(error){
+console.error("ORDER ERROR:",error);
+alert(error.message||"Order failed. Please try again.");
+}finally{
+if(button){
+button.disabled=false;
+button.textContent="BUY PRODUCT";
+}
+}
+};
+
+/* WALLET */
 
 function listenWallet(){
 const user=auth.currentUser;
@@ -359,6 +515,163 @@ document.getElementById("walletStatus").textContent=
 });
 }
 
+/* CUSTOMER ORDERS AND TIMER */
+
+function listenMyOrders(){
+
+const user=auth.currentUser;
+if(!user)return;
+
+if(stopOrders)stopOrders();
+
+const q=query(
+collection(db,"orders"),
+where("customerId","==",user.uid),
+orderBy("createdAt","desc")
+);
+
+stopOrders=onSnapshot(q,snapshot=>{
+
+currentOrders=[];
+
+snapshot.forEach(item=>{
+currentOrders.push({
+id:item.id,
+...item.data()
+});
+});
+
+renderMyOrders();
+
+},error=>{
+
+console.error("Orders loading error:",error);
+
+document.getElementById("myOrders").innerHTML=
+'<div class="empty">Unable to load orders: '+
+escapeHTML(error.message)+
+'<br><br>Please check Firestore Orders permissions and index.</div>';
+
+});
+
+if(orderTimerInterval)clearInterval(orderTimerInterval);
+
+orderTimerInterval=setInterval(renderOrderTimers,1000);
+}
+
+function getTimestampMillis(value){
+
+if(!value)return null;
+
+if(typeof value.toMillis==="function"){
+return value.toMillis();
+}
+
+if(value.seconds){
+return value.seconds*1000;
+}
+
+return null;
+}
+
+function formatCountdown(milliseconds){
+
+if(milliseconds<=0)return "00:00:00";
+
+const totalSeconds=Math.floor(milliseconds/1000);
+const hours=Math.floor(totalSeconds/3600);
+const minutes=Math.floor((totalSeconds%3600)/60);
+const seconds=totalSeconds%60;
+
+return [
+String(hours).padStart(2,"0"),
+String(minutes).padStart(2,"0"),
+String(seconds).padStart(2,"0")
+].join(":");
+}
+
+function renderMyOrders(){
+
+const box=document.getElementById("myOrders");
+
+if(currentOrders.length===0){
+box.innerHTML='<div class="empty">You have not placed any product orders yet.</div>';
+return;
+}
+
+box.innerHTML=currentOrders.map(order=>{
+
+const status=String(order.status||"Pending").toLowerCase();
+const completed=status==="completed";
+
+const timerMillis=getTimestampMillis(order.completesAt);
+let timerText="Timer unavailable";
+
+if(timerMillis!==null){
+const remaining=timerMillis-Date.now();
+timerText=remaining>0
+?formatCountdown(remaining)
+:"01 Hour Completed - Waiting for Admin";
+}
+
+const createdMillis=getTimestampMillis(order.createdAt);
+const createdText=createdMillis
+?new Date(createdMillis).toLocaleString("en-IN")
+:"Processing";
+
+return `
+<div class="orderCard">
+<b>${escapeHTML(order.productName||"Product Order")}</b>
+<p class="orderMeta">Order ID: ${escapeHTML(order.id)}</p>
+<p><b>Amount:</b> ${Number(order.amount||0).toLocaleString("en-IN")} Credits</p>
+<p><b>Order Date:</b> ${escapeHTML(createdText)}</p>
+<span class="status ${completed?"completed":""}">
+${completed?"COMPLETED":"PENDING"}
+</span>
+${completed
+?'<p class="good">Your order has been completed by Admin.</p>'
+:`<div class="orderTimer ${timerMillis!==null&&timerMillis<=Date.now()?"finished":""}"
+data-order-timer="${escapeHTML(order.id)}">${escapeHTML(timerText)}</div>
+<p class="muted">The countdown is only a timer. Order completion requires Admin approval.</p>`
+}
+</div>`;
+}).join("");
+}
+
+function renderOrderTimers(){
+
+currentOrders.forEach(order=>{
+
+if(String(order.status||"").toLowerCase()==="completed")return;
+
+const timerElement=document.querySelector(
+'[data-order-timer="'+CSS.escape(order.id)+'"]'
+);
+
+if(!timerElement)return;
+
+const endTime=getTimestampMillis(order.completesAt);
+
+if(endTime===null){
+timerElement.textContent="Timer unavailable";
+return;
+}
+
+const remaining=endTime-Date.now();
+
+if(remaining>0){
+timerElement.textContent=formatCountdown(remaining);
+timerElement.classList.remove("finished");
+}else{
+timerElement.textContent="01 Hour Completed - Waiting for Admin";
+timerElement.classList.add("finished");
+}
+
+});
+}
+
+/* CREDIT PACKAGES */
+
 function parsePackageNumber(value){
 if(typeof value==="number")return value;
 
@@ -376,9 +689,8 @@ const key=Object.keys(data).find(k=>k.toLowerCase()===wanted);
 return key===undefined?undefined:data[key];
 }
 
-/* UPDATED PACKAGE LOADER WITH ₹100 PACKAGE */
-
 function listenPackages(){
+
 if(stopPackages)stopPackages();
 
 const box=document.getElementById("creditPackages");
@@ -451,9 +763,6 @@ ${valid?"VALID PACKAGE":"INVALID: "+reason.join(", ")}
 </div>`;
 
 });
-
-/* Display fallback if package100 is missing from Firestore.
-   Payment API still requires the real Firestore document. */
 
 if(!package100Found){
 currentPackages.push({
@@ -604,6 +913,8 @@ button.textContent="CONTINUE TO PAYMENT";
 }
 };
 
+/* NAVIGATION */
+
 window.tab=function(id,button){
 
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -614,6 +925,8 @@ button.classList.add("active");
 
 if(id==="chat")loadChatList();
 };
+
+/* CHAT */
 
 window.openProductChat=async function(productName){
 
@@ -783,6 +1096,8 @@ input.value="";
 alert("Message not sent: "+e.message);
 }
 };
+
+/* PROFILE AND LOGOUT */
 
 window.logout=async function(){
 
