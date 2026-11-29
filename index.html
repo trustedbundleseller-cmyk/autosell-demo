@@ -23,6 +23,7 @@ h3{font-size:16px}
 .name{font-size:14px;font-weight:bold;min-height:34px}
 .info{font-size:13px;margin:8px 0}
 .price{font-size:20px;font-weight:bold;color:#174b78;margin:8px 0}
+.creditOut{font-size:16px;font-weight:bold;color:#16834a;margin:8px 0}
 button{border:0;border-radius:8px;background:#1768b5;color:white;padding:11px 14px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
 .buy{width:100%;margin-top:10px}
@@ -34,40 +35,10 @@ label{font-size:13px;font-weight:bold}
 .status{display:inline-block;padding:5px 9px;border-radius:15px;background:#fff0d5;color:#865d0a;font-size:11px}
 .status.completed{background:#dff6e8;color:#16713b}
 .status.failed{background:#ffe1e1;color:#a12626}
-
-nav{
-position:fixed;
-bottom:0;
-left:0;
-right:0;
-background:white;
-display:grid;
-grid-template-columns:repeat(4,1fr);
-padding:9px 2px calc(9px + env(safe-area-inset-bottom));
-box-shadow:0 -2px 12px #0001;
-z-index:10
-}
-nav button{
-background:white;
-color:#65748a;
-font-size:12px;
-padding:5px 0;
-border-radius:0;
-display:flex;
-flex-direction:column;
-align-items:center;
-justify-content:center;
-gap:4px
-}
-nav button.active{
-color:#1768b5;
-background:#eef6ff
-}
-nav span{
-display:block;
-font-size:23px;
-line-height:26px
-}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 2px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001;z-index:10}
+nav button{background:white;color:#65748a;font-size:12px;padding:5px 0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav button.active{color:#1768b5;background:#eef6ff}
+nav span{display:block;font-size:23px;line-height:26px}
 .smallbtn{font-size:12px;padding:8px}
 hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 #authScreen{max-width:450px;margin:35px auto;padding:20px}
@@ -242,25 +213,20 @@ Enter your own bank details and UPI ID. These details are saved for company reco
 
 </main>
 
-<!-- UPDATED BOTTOM NAVIGATION -->
 <nav>
 <button class="active" onclick="tab('home',this)">
 <span>🏠</span>Home
 </button>
-
 <button onclick="tab('history',this)">
 <span>🕘</span>History
 </button>
-
 <button onclick="tab('bank',this)">
 <span>🏦</span>Bank/UPI
 </button>
-
 <button onclick="tab('profile',this)">
 <span>👤</span>Profile
 </button>
 </nav>
-
 </div>
 
 <script type="module">
@@ -539,7 +505,7 @@ el("bankMessage").textContent="Unable to load details: "+e.message;
 }
 }
 
-/* PRODUCTS */
+/* PRODUCTS - CREDIT OUT INCLUDED */
 
 function loadProducts(){
 if(stopProducts)stopProducts();
@@ -556,14 +522,15 @@ snap.forEach(item=>{
 const d=item.data();
 
 if(
-typeof d.name==="string"&&
-Number.isSafeInteger(d.price)&&d.price>0&&
-Number.isSafeInteger(d.stock)&&d.stock>=0
+typeof d.name==="string" &&
+Number.isSafeInteger(d.price) && d.price>0 &&
+Number.isSafeInteger(d.stock) && d.stock>=0
 ){
 currentProducts.push({
 id:item.id,
 name:d.name,
 price:d.price,
+creditOut:Number(d.creditOut??0),
 stock:d.stock
 });
 }
@@ -590,9 +557,21 @@ const sold=p.stock<=0;
 return `
 <div class="card">
 <div class="photo">📦</div>
+
 <div class="name">${escapeHTML(p.name)}</div>
-<div class="info">${sold?"Out of stock":"Available stock: "+p.stock}</div>
-<div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
+
+<div class="info">
+${sold?"Out of stock":"Available stock: "+p.stock.toLocaleString("en-IN")}
+</div>
+
+<div class="price">
+${p.price.toLocaleString("en-IN")} Credits
+</div>
+
+<div class="creditOut">
+${p.creditOut.toLocaleString("en-IN")} Credits Out
+</div>
+
 <button class="buy" ${sold?"disabled":""}
 onclick="buyProduct('${escapeHTML(p.id)}',this)">
 ${sold?"OUT OF STOCK":"BUY PRODUCT"}
@@ -1120,7 +1099,6 @@ await signOut(auth);
 alert(e.message);
 }
 };
-
 </script>
 </body>
 </html>
