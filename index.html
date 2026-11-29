@@ -53,6 +53,9 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 #creditsArea{display:none;margin-top:14px}
 .empty{padding:15px;background:white;border-radius:10px;color:#758399;font-size:13px;overflow-wrap:anywhere}
 .depositBtn{background:#fff;color:#1768b5;margin-top:12px;width:100%;font-size:14px}
+.diag{background:#f8fafc;border:1px solid #dce4ed;padding:10px;border-radius:9px;margin:8px 0;font-size:12px;overflow-wrap:anywhere}
+.good{color:green;font-weight:bold}
+.bad{color:#bd3434;font-weight:bold}
 </style>
 </head>
 
@@ -102,7 +105,7 @@ MY CREDITS WALLET
 <div id="homeProducts" class="grid"></div>
 
 <div class="notice">
-Select BUY CREDITS or DEPOSIT CREDITS to view available credit packages and make a payment. Credits are added to your wallet only after successful payment confirmation.
+Select BUY CREDITS or DEPOSIT CREDITS to view available credit packages. Credits are added only after successful payment confirmation.
 </div>
 
 <div id="creditsArea" class="item">
@@ -195,7 +198,8 @@ Payment and withdrawal services are currently unavailable on this page. Do not e
 
 <script type="module">
 
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
 getAuth,
@@ -321,6 +325,7 @@ stopMessages = null;
 stopWallet = null;
 stopPackages = null;
 stopTransactions = null;
+currentPackages = [];
 }
 });
 
@@ -375,11 +380,11 @@ document.getElementById("walletStatus").textContent =
 },error=>{
 console.error("Wallet error:",error);
 document.getElementById("walletStatus").textContent =
-"Wallet could not be loaded. Check permissions.";
+"Wallet could not be loaded: " + error.message;
 });
 }
 
-/* PACKAGE NUMBER PARSER */
+/* PACKAGE VALUE PARSER */
 
 function parsePackageNumber(value){
 if(typeof value === "number") return value;
@@ -392,32 +397,40 @@ return cleaned === "" ? NaN : Number(cleaned);
 return NaN;
 }
 
-/* UPDATED PACKAGE LOADER - NO DIAGNOSTIC */
+/* COMPLETE PACKAGE DIAGNOSTIC */
 
 function listenPackages(){
 if(stopPackages) stopPackages();
 
 const box = document.getElementById("creditPackages");
-box.innerHTML = '<p class="muted">Loading packages...</p>';
+box.innerHTML = '<p class="muted">Connecting to Firestore...</p>';
 
 stopPackages = onSnapshot(
 collection(db,"creditPackages"),
 
 snapshot=>{
+
 currentPackages = [];
 
+let diagnostics = "";
+let validCount = 0;
+
 snapshot.forEach(item=>{
+
 const data = item.data();
 
 const amount = parsePackageNumber(data.amount);
 const credits = parsePackageNumber(data.credits);
 
-const valid =
-Number.isFinite(amount) && amount > 0 &&
-Number.isFinite(credits) && credits > 0 &&
-data.active === true;
+const amountOK = Number.isFinite(amount) && amount > 0;
+const creditsOK = Number.isFinite(credits) && credits > 0;
+const activeOK = data.active === true;
+
+const valid = amountOK && creditsOK && activeOK;
 
 if(valid){
+validCount++;
+
 currentPackages.push({
 id:item.id,
 name:typeof data.name === "string" && data.name.trim()
@@ -427,21 +440,37 @@ amount:amount,
 credits:credits
 });
 }
+
+let reason = [];
+
+if(!amountOK) reason.push("Amount missing or invalid");
+if(!creditsOK) reason.push("Credits missing or invalid");
+if(!activeOK) reason.push("Active must be boolean true");
+
+diagnostics += `
+<div class="diag">
+<b>Document ID: ${escapeHTML(item.id)}</b>
+<p>Name: ${escapeHTML(String(data.name ?? "MISSING"))}</p>
+<p>Amount: ${escapeHTML(String(data.amount ?? "MISSING"))}</p>
+<p>Amount Type: ${typeof data.amount}</p>
+<p>Credits: ${escapeHTML(String(data.credits ?? "MISSING"))}</p>
+<p>Credits Type: ${typeof data.credits}</p>
+<p>Active: ${escapeHTML(String(data.active ?? "MISSING"))}</p>
+<p>Active Type: ${typeof data.active}</p>
+<p class="${valid ? "good" : "bad"}">
+${valid ? "VALID PACKAGE" : "INVALID: " + reason.join(", ")}
+</p>
+</div>
+`;
 });
 
 currentPackages.sort((a,b)=>a.amount-b.amount);
 
-if(currentPackages.length === 0){
-box.innerHTML = `
-<div class="empty">
-No active credit packages found.
-Please check Firestore package fields.
-</div>
-`;
-return;
-}
+let packageHTML = "";
 
-box.innerHTML = currentPackages.map(p=>`
+if(validCount > 0){
+
+packageHTML = currentPackages.map(p=>`
 <div class="packageCard">
 <b>${escapeHTML(p.name)}</b>
 <div class="packagePrice">₹${p.amount.toLocaleString("en-IN")}</div>
@@ -453,6 +482,31 @@ CONTINUE TO PAYMENT
 </div>
 `).join("");
 
+}else{
+
+packageHTML = `
+<div class="empty">
+No valid active packages found.
+Please check the diagnostic details below.
+</div>
+`;
+}
+
+box.innerHTML = `
+<div class="item">
+<b>Firestore Connection Successful</b>
+<p>Total Documents Received: ${snapshot.size}</p>
+<p>Valid Active Packages: ${validCount}</p>
+</div>
+
+<h3>Available Credit Packages</h3>
+${packageHTML}
+
+<hr>
+<h3>Package Diagnostic Details</h3>
+${diagnostics || '<p class="empty">No documents found in creditPackages collection.</p>'}
+`;
+
 },
 
 error=>{
@@ -460,7 +514,9 @@ console.error("PACKAGE FIRESTORE ERROR:",error);
 
 box.innerHTML = `
 <div class="empty">
-Firestore Error: ${escapeHTML(error.message)}
+<b>Firestore Error</b>
+<p>${escapeHTML(error.message)}</p>
+<p>Error Code: ${escapeHTML(error.code || "Unknown")}</p>
 </div>
 `;
 }
@@ -482,6 +538,7 @@ document.getElementById("creditsArea").style.display = "none";
 /* PAYMENT REQUEST */
 
 window.buyCreditPackage = async function(packageId,button){
+
 const user = auth.currentUser;
 
 if(!user){
@@ -492,7 +549,7 @@ return;
 const selected = currentPackages.find(p=>p.id === packageId);
 
 if(!selected){
-alert("This package is not available. Please refresh and try again.");
+alert("Package is not available. Refresh and try again.");
 return;
 }
 
@@ -516,6 +573,7 @@ button.textContent = "PLEASE WAIT...";
 }
 
 try{
+
 const idToken = await user.getIdToken(true);
 
 const response = await fetch(PAYMENT_API,{
@@ -535,8 +593,8 @@ let result;
 
 try{
 result = await response.json();
-}catch(parseError){
-throw new Error("Server returned an invalid response. Please check Vercel logs.");
+}catch(e){
+throw new Error("Server returned an invalid response. Check Vercel API.");
 }
 
 if(!response.ok || !result.success || !result.cashierUrl){
@@ -550,6 +608,7 @@ throw new Error("Payment gateway returned an invalid URL.");
 window.location.assign(result.cashierUrl);
 
 }catch(error){
+
 console.error("BUY CREDIT ERROR:",error);
 alert(error.message || "Payment error. Please try again.");
 
@@ -637,7 +696,7 @@ box.appendChild(row);
 },error=>{
 console.error("Chat list error:",error);
 document.getElementById("chatList").innerHTML =
-'<p class="muted">Unable to load chats. Please check permissions.</p>';
+'<p class="muted">Unable to load chats: ' + escapeHTML(error.message) + '</p>';
 });
 }
 
@@ -683,7 +742,7 @@ box.scrollTop = box.scrollHeight;
 },error=>{
 console.error("Messages error:",error);
 document.getElementById("messages").textContent =
-"Unable to load messages. Please check permissions.";
+"Unable to load messages: " + error.message;
 });
 }
 
@@ -733,6 +792,7 @@ alert(e.message);
 };
 
 window.openDetail = function(type){
+
 const d = document.getElementById("detail");
 
 document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
@@ -837,7 +897,8 @@ box.appendChild(row);
 console.error("Transaction history error:",error);
 const box = document.getElementById("transactionList");
 if(box){
-box.innerHTML = '<p class="muted">Unable to load transaction history. Check permissions.</p>';
+box.innerHTML = '<p class="muted">Unable to load transaction history: ' +
+escapeHTML(error.message) + '</p>';
 }
 });
 }
