@@ -5,16 +5,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SHURAKSHA LIFE</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif;padding-bottom:76px}
 header{background:#102b49;color:white;padding:18px;font-size:21px;font-weight:bold;display:flex;justify-content:space-between}
 main{max-width:700px;margin:auto;padding:14px}
-.page{display:none}
-.page.active{display:block}
-h2{font-size:19px;margin:18px 0 12px}
-h3{font-size:16px}
+.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:18px 0 12px}h3{font-size:16px}
 .wallet{background:linear-gradient(120deg,#102b49,#2875a7);color:white;padding:20px;border-radius:14px}
 .wallet strong{font-size:28px;display:block;margin:8px 0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
@@ -44,8 +41,7 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .authbox button{width:100%;margin:5px 0}
 #appArea{display:none}
 .chatMessage{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:85%;font-size:14px;overflow-wrap:anywhere}
-.mine{background:#dceeff;margin-left:auto}
-.theirs{background:white;margin-right:auto}
+.mine{background:#dceeff;margin-left:auto}.theirs{background:white;margin-right:auto}
 #messages{height:330px;overflow-y:auto;background:#f2f4f8;padding:10px;border-radius:10px;margin:10px 0}
 .chatRow{padding:13px;background:white;border-radius:9px;margin:7px 0;border:1px solid #e1e6ed;cursor:pointer}
 .packageCard{background:white;padding:14px;border-radius:12px;border:1px solid #dce4ed;margin:9px 0;overflow-wrap:anywhere}
@@ -54,11 +50,9 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .empty{padding:15px;background:white;border-radius:10px;color:#758399;font-size:13px;overflow-wrap:anywhere}
 .depositBtn{background:#fff;color:#1768b5;margin-top:12px;width:100%;font-size:14px}
 .diag{background:#f8fafc;border:1px solid #dce4ed;padding:10px;border-radius:9px;margin:8px 0;font-size:12px;overflow-wrap:anywhere}
-.good{color:green;font-weight:bold}
-.bad{color:#bd3434;font-weight:bold}
+.good{color:green;font-weight:bold}.bad{color:#bd3434;font-weight:bold}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -70,18 +64,14 @@ SHURAKSHA LIFE
 <div class="authbox">
 <h2>Welcome to SHURAKSHA LIFE</h2>
 <p class="muted">Create an account or login to continue.</p>
-
 <div id="signupFields">
 <label>Your Name</label>
 <input id="signupName" placeholder="Enter your name">
 </div>
-
 <label>Email Address</label>
 <input id="authEmail" type="email" placeholder="Enter email" autocomplete="email">
-
 <label>Password</label>
 <input id="authPassword" type="password" placeholder="Enter password" autocomplete="current-password">
-
 <button onclick="loginUser()">LOGIN</button>
 <button onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
 <p id="authMessage" class="muted"></p>
@@ -93,7 +83,6 @@ SHURAKSHA LIFE
 <main>
 
 <section id="home" class="page active">
-
 <div class="wallet">
 MY CREDITS WALLET
 <strong id="walletBalance">0 Credits</strong>
@@ -112,19 +101,13 @@ Select BUY CREDITS or DEPOSIT CREDITS to view available credit packages. Credits
 <button class="smallbtn" onclick="closeCredits()">← Back</button>
 <h2>BUY CREDITS / DEPOSIT</h2>
 <p class="muted">Choose your preferred credit package.</p>
-<div id="creditPackages">
-<p class="muted">Loading packages...</p>
+<div id="creditPackages"><p class="muted">Loading packages...</p></div>
 </div>
-</div>
-
 </section>
 
 <section id="chat" class="page">
 <h2>Customer Chat</h2>
-<div id="chatList">
-<p class="muted">Your product enquiry conversations will appear here.</p>
-</div>
-
+<div id="chatList"><p class="muted">Your product enquiry conversations will appear here.</p></div>
 <div id="chatWindow" class="item" style="display:none">
 <button class="smallbtn" onclick="closeChat()">← Back to Chats</button>
 <h3 id="chatProductName">Product Chat</h3>
@@ -169,7 +152,6 @@ Payment and withdrawal services are currently unavailable on this page. Do not e
 <b id="memberEmail">Customer Account</b>
 <p class="muted">Signed in to SHURAKSHA LIFE</p>
 </div>
-
 <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
 <button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
 <button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
@@ -179,7 +161,6 @@ Payment and withdrawal services are currently unavailable on this page. Do not e
 <button class="menu" onclick="openDetail('settings')">Settings　›</button>
 <button class="menu" onclick="openDetail('support')">Contact Support　›</button>
 <button class="menu" onclick="logout()">Logout　›</button>
-
 <div id="detail" class="item" style="display:none">
 <button class="smallbtn" onclick="backProfile()">← Back</button>
 <div id="detailContent"></div>
@@ -202,24 +183,13 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-getAuth,
-onAuthStateChanged,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-signOut,
-updateProfile
+getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
+signInWithEmailAndPassword,signOut,updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
-getFirestore,
-collection,
-addDoc,
-query,
-where,
-orderBy,
-onSnapshot,
-doc,
-serverTimestamp
+getFirestore,collection,addDoc,query,where,orderBy,
+onSnapshot,doc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -265,13 +235,10 @@ window.loginUser = async function(){
 const email = document.getElementById("authEmail").value.trim();
 const password = document.getElementById("authPassword").value;
 const msg = document.getElementById("authMessage");
-
 try{
 await signInWithEmailAndPassword(auth,email,password);
 msg.textContent = "Login successful.";
-}catch(e){
-msg.textContent = e.message;
-}
+}catch(e){msg.textContent = e.message;}
 };
 
 window.signupUser = async function(){
@@ -280,62 +247,41 @@ const email = document.getElementById("authEmail").value.trim();
 const password = document.getElementById("authPassword").value;
 const msg = document.getElementById("authMessage");
 
-if(!name){
-msg.textContent = "Please enter your name.";
-return;
-}
-
-if(password.length < 6){
-msg.textContent = "Password must be at least 6 characters.";
-return;
-}
+if(!name){msg.textContent="Please enter your name.";return;}
+if(password.length<6){msg.textContent="Password must be at least 6 characters.";return;}
 
 try{
 const result = await createUserWithEmailAndPassword(auth,email,password);
 await updateProfile(result.user,{displayName:name});
-msg.textContent = "Account created successfully.";
-}catch(e){
-msg.textContent = e.message;
-}
+msg.textContent="Account created successfully.";
+}catch(e){msg.textContent=e.message;}
 };
 
 onAuthStateChanged(auth,user=>{
 if(user){
-document.getElementById("authScreen").style.display = "none";
-document.getElementById("appArea").style.display = "block";
-document.getElementById("memberEmail").textContent = user.email || "Customer";
-
+document.getElementById("authScreen").style.display="none";
+document.getElementById("appArea").style.display="block";
+document.getElementById("memberEmail").textContent=user.email||"Customer";
 loadProducts();
 loadChatList();
 listenWallet();
 listenPackages();
-
 }else{
-document.getElementById("authScreen").style.display = "block";
-document.getElementById("appArea").style.display = "none";
-
-if(stopChatList) stopChatList();
-if(stopMessages) stopMessages();
-if(stopWallet) stopWallet();
-if(stopPackages) stopPackages();
-if(stopTransactions) stopTransactions();
-
-stopChatList = null;
-stopMessages = null;
-stopWallet = null;
-stopPackages = null;
-stopTransactions = null;
-currentPackages = [];
+document.getElementById("authScreen").style.display="block";
+document.getElementById("appArea").style.display="none";
+if(stopChatList)stopChatList();
+if(stopMessages)stopMessages();
+if(stopWallet)stopWallet();
+if(stopPackages)stopPackages();
+if(stopTransactions)stopTransactions();
+stopChatList=null;stopMessages=null;stopWallet=null;
+stopPackages=null;stopTransactions=null;currentPackages=[];
 }
 });
 
 function escapeHTML(value){
 return String(value).replace(/[&<>"']/g,char=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[char]));
 }
 
@@ -347,240 +293,184 @@ return `
 <div class="info">For availability, contact us</div>
 <div class="price">₹${c[2].toLocaleString("en-IN")}</div>
 <button class="contact" onclick="openCredits()">BUY CREDITS</button>
-</div>
-`;
+</div>`;
 }
 
 function loadProducts(){
-document.getElementById("homeProducts").innerHTML =
-companies.map(productCard).join("");
+document.getElementById("homeProducts").innerHTML=companies.map(productCard).join("");
 }
 
 function listenWallet(){
-const user = auth.currentUser;
-if(!user) return;
-
-if(stopWallet) stopWallet();
-
-const walletRef = doc(db,"wallets",user.uid);
-
-stopWallet = onSnapshot(walletRef,snapshot=>{
-let balance = 0;
-
-if(snapshot.exists()){
-balance = Number(snapshot.data().balance || 0);
-}
-
-document.getElementById("walletBalance").textContent =
-balance.toLocaleString("en-IN") + " Credits";
-
-document.getElementById("walletStatus").textContent =
-"Your available credits balance";
-
+const user=auth.currentUser;
+if(!user)return;
+if(stopWallet)stopWallet();
+const walletRef=doc(db,"wallets",user.uid);
+stopWallet=onSnapshot(walletRef,snapshot=>{
+let balance=0;
+if(snapshot.exists())balance=Number(snapshot.data().balance||0);
+document.getElementById("walletBalance").textContent=balance.toLocaleString("en-IN")+" Credits";
+document.getElementById("walletStatus").textContent="Your available credits balance";
 },error=>{
 console.error("Wallet error:",error);
-document.getElementById("walletStatus").textContent =
-"Wallet could not be loaded: " + error.message;
+document.getElementById("walletStatus").textContent="Wallet could not be loaded: "+error.message;
 });
 }
 
-/* PACKAGE VALUE PARSER */
-
 function parsePackageNumber(value){
-if(typeof value === "number") return value;
-
-if(typeof value === "string"){
-const cleaned = value.replace(/[₹,\s]/g,"");
-return cleaned === "" ? NaN : Number(cleaned);
+if(typeof value==="number")return value;
+if(typeof value==="string"){
+const cleaned=value.replace(/[₹,\s]/g,"");
+return cleaned===""?NaN:Number(cleaned);
 }
-
 return NaN;
 }
 
-/* COMPLETE PACKAGE DIAGNOSTIC */
+/* Find fields without case sensitivity */
+function getPackageField(data,fieldName){
+const wanted=fieldName.toLowerCase();
+const key=Object.keys(data).find(k=>k.toLowerCase()===wanted);
+return key===undefined?undefined:data[key];
+}
 
+/* UPDATED PACKAGE LOADER */
 function listenPackages(){
-if(stopPackages) stopPackages();
+if(stopPackages)stopPackages();
 
-const box = document.getElementById("creditPackages");
-box.innerHTML = '<p class="muted">Connecting to Firestore...</p>';
+const box=document.getElementById("creditPackages");
+box.innerHTML='<p class="muted">Connecting to Firestore...</p>';
 
-stopPackages = onSnapshot(
+stopPackages=onSnapshot(
 collection(db,"creditPackages"),
-
 snapshot=>{
 
-currentPackages = [];
-
-let diagnostics = "";
-let validCount = 0;
+currentPackages=[];
+let diagnostics="";
+let validCount=0;
 
 snapshot.forEach(item=>{
+const data=item.data();
 
-const data = item.data();
+const amountRaw=getPackageField(data,"amount");
+const creditsRaw=getPackageField(data,"credits");
+const activeRaw=getPackageField(data,"active");
+const nameRaw=getPackageField(data,"name");
 
-const amount = parsePackageNumber(data.amount);
-const credits = parsePackageNumber(data.credits);
+const amount=parsePackageNumber(amountRaw);
+const credits=parsePackageNumber(creditsRaw);
 
-const amountOK = Number.isFinite(amount) && amount > 0;
-const creditsOK = Number.isFinite(credits) && credits > 0;
-const activeOK = data.active === true;
-
-const valid = amountOK && creditsOK && activeOK;
+const amountOK=Number.isFinite(amount)&&amount>0;
+const creditsOK=Number.isFinite(credits)&&credits>0;
+const activeOK=activeRaw===true;
+const valid=amountOK&&creditsOK&&activeOK;
 
 if(valid){
 validCount++;
-
 currentPackages.push({
 id:item.id,
-name:typeof data.name === "string" && data.name.trim()
-? data.name.trim()
-: credits + " Credits",
+name:typeof nameRaw==="string"&&nameRaw.trim()
+?nameRaw.trim():credits+" Credits",
 amount:amount,
 credits:credits
 });
 }
 
-let reason = [];
+let reason=[];
+if(!amountOK)reason.push("Amount missing or invalid");
+if(!creditsOK)reason.push("Credits missing or invalid");
+if(!activeOK)reason.push("Active must be boolean true");
 
-if(!amountOK) reason.push("Amount missing or invalid");
-if(!creditsOK) reason.push("Credits missing or invalid");
-if(!activeOK) reason.push("Active must be boolean true");
-
-diagnostics += `
+diagnostics+=`
 <div class="diag">
 <b>Document ID: ${escapeHTML(item.id)}</b>
-<p>Name: ${escapeHTML(String(data.name ?? "MISSING"))}</p>
-<p>Amount: ${escapeHTML(String(data.amount ?? "MISSING"))}</p>
-<p>Amount Type: ${typeof data.amount}</p>
-<p>Credits: ${escapeHTML(String(data.credits ?? "MISSING"))}</p>
-<p>Credits Type: ${typeof data.credits}</p>
-<p>Active: ${escapeHTML(String(data.active ?? "MISSING"))}</p>
-<p>Active Type: ${typeof data.active}</p>
-<p class="${valid ? "good" : "bad"}">
-${valid ? "VALID PACKAGE" : "INVALID: " + reason.join(", ")}
+<p>Name: ${escapeHTML(String(nameRaw??"MISSING"))}</p>
+<p>Amount: ${escapeHTML(String(amountRaw??"MISSING"))}</p>
+<p>Amount Type: ${typeof amountRaw}</p>
+<p>Credits: ${escapeHTML(String(creditsRaw??"MISSING"))}</p>
+<p>Credits Type: ${typeof creditsRaw}</p>
+<p>Active: ${escapeHTML(String(activeRaw??"MISSING"))}</p>
+<p>Active Type: ${typeof activeRaw}</p>
+<p class="${valid?"good":"bad"}">
+${valid?"VALID PACKAGE":"INVALID: "+reason.join(", ")}
 </p>
-</div>
-`;
+</div>`;
 });
 
 currentPackages.sort((a,b)=>a.amount-b.amount);
 
-let packageHTML = "";
-
-if(validCount > 0){
-
-packageHTML = currentPackages.map(p=>`
+let packageHTML="";
+if(validCount>0){
+packageHTML=currentPackages.map(p=>`
 <div class="packageCard">
 <b>${escapeHTML(p.name)}</b>
 <div class="packagePrice">₹${p.amount.toLocaleString("en-IN")}</div>
 <p>${p.credits.toLocaleString("en-IN")} Credits</p>
-<button class="buy"
-onclick="buyCreditPackage('${escapeHTML(p.id)}',this)">
+<button class="buy" onclick="buyCreditPackage('${escapeHTML(p.id)}',this)">
 CONTINUE TO PAYMENT
 </button>
-</div>
-`).join("");
-
+</div>`).join("");
 }else{
-
-packageHTML = `
-<div class="empty">
-No valid active packages found.
-Please check the diagnostic details below.
-</div>
-`;
+packageHTML='<div class="empty">No valid active packages found. Please check diagnostic details.</div>';
 }
 
-box.innerHTML = `
+box.innerHTML=`
 <div class="item">
 <b>Firestore Connection Successful</b>
 <p>Total Documents Received: ${snapshot.size}</p>
 <p>Valid Active Packages: ${validCount}</p>
 </div>
-
 <h3>Available Credit Packages</h3>
 ${packageHTML}
-
 <hr>
 <h3>Package Diagnostic Details</h3>
-${diagnostics || '<p class="empty">No documents found in creditPackages collection.</p>'}
+${diagnostics||'<p class="empty">No documents found in creditPackages collection.</p>'}
 `;
-
 },
-
 error=>{
 console.error("PACKAGE FIRESTORE ERROR:",error);
-
-box.innerHTML = `
+box.innerHTML=`
 <div class="empty">
 <b>Firestore Error</b>
 <p>${escapeHTML(error.message)}</p>
-<p>Error Code: ${escapeHTML(error.code || "Unknown")}</p>
-</div>
-`;
+<p>Error Code: ${escapeHTML(error.code||"Unknown")}</p>
+</div>`;
 }
 );
 }
 
-window.openCredits = function(){
-document.getElementById("creditsArea").style.display = "block";
-document.getElementById("creditsArea").scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
+window.openCredits=function(){
+document.getElementById("creditsArea").style.display="block";
+document.getElementById("creditsArea").scrollIntoView({behavior:"smooth",block:"start"});
 };
 
-window.closeCredits = function(){
-document.getElementById("creditsArea").style.display = "none";
+window.closeCredits=function(){
+document.getElementById("creditsArea").style.display="none";
 };
 
 /* PAYMENT REQUEST */
+window.buyCreditPackage=async function(packageId,button){
+const user=auth.currentUser;
+if(!user){alert("Please login first.");return;}
 
-window.buyCreditPackage = async function(packageId,button){
+const selected=currentPackages.find(p=>p.id===packageId);
+if(!selected){alert("Package is not available. Refresh and try again.");return;}
 
-const user = auth.currentUser;
+const name=user.displayName||prompt("Enter your full name:");
+if(!name||!name.trim()){alert("Please enter your name.");return;}
 
-if(!user){
-alert("Please login first.");
-return;
+const phone=prompt("Enter your 10 digit mobile number:");
+if(!phone||!/^[0-9]{10}$/.test(phone.trim())){
+alert("Please enter a valid 10 digit mobile number.");return;
 }
 
-const selected = currentPackages.find(p=>p.id === packageId);
-
-if(!selected){
-alert("Package is not available. Refresh and try again.");
-return;
-}
-
-const name = user.displayName || prompt("Enter your full name:");
-
-if(!name || !name.trim()){
-alert("Please enter your name.");
-return;
-}
-
-const phone = prompt("Enter your 10 digit mobile number:");
-
-if(!phone || !/^[0-9]{10}$/.test(phone.trim())){
-alert("Please enter a valid 10 digit mobile number.");
-return;
-}
-
-if(button){
-button.disabled = true;
-button.textContent = "PLEASE WAIT...";
-}
+if(button){button.disabled=true;button.textContent="PLEASE WAIT...";}
 
 try{
-
-const idToken = await user.getIdToken(true);
-
-const response = await fetch(PAYMENT_API,{
+const idToken=await user.getIdToken(true);
+const response=await fetch(PAYMENT_API,{
 method:"POST",
 headers:{
 "Content-Type":"application/json",
-"Authorization":"Bearer " + idToken
+"Authorization":"Bearer "+idToken
 },
 body:JSON.stringify({
 packageId:packageId,
@@ -590,326 +480,223 @@ payinPhone:phone.trim()
 });
 
 let result;
+try{result=await response.json();}
+catch(e){throw new Error("Server returned an invalid response. Check Vercel API.");}
 
-try{
-result = await response.json();
-}catch(e){
-throw new Error("Server returned an invalid response. Check Vercel API.");
+if(!response.ok||!result.success||!result.cashierUrl){
+throw new Error(result.message||"Payment could not be started.");
 }
-
-if(!response.ok || !result.success || !result.cashierUrl){
-throw new Error(result.message || "Payment could not be started.");
-}
-
 if(!/^https:\/\//i.test(result.cashierUrl)){
 throw new Error("Payment gateway returned an invalid URL.");
 }
-
 window.location.assign(result.cashierUrl);
 
 }catch(error){
-
 console.error("BUY CREDIT ERROR:",error);
-alert(error.message || "Payment error. Please try again.");
-
-if(button){
-button.disabled = false;
-button.textContent = "CONTINUE TO PAYMENT";
-}
+alert(error.message||"Payment error. Please try again.");
+if(button){button.disabled=false;button.textContent="CONTINUE TO PAYMENT";}
 }
 };
 
-window.tab = function(id,button){
+window.tab=function(id,button){
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 document.getElementById(id).classList.add("active");
-
 document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
 button.classList.add("active");
-
-if(id === "chat") loadChatList();
+if(id==="chat")loadChatList();
 };
 
-window.openProductChat = async function(productName){
-const user = auth.currentUser;
-if(!user) return;
-
+window.openProductChat=async function(productName){
+const user=auth.currentUser;
+if(!user)return;
 try{
-const chatRef = await addDoc(collection(db,"chats"),{
-customerId:user.uid,
-customerEmail:user.email,
-productName:productName,
-createdAt:serverTimestamp()
+const chatRef=await addDoc(collection(db,"chats"),{
+customerId:user.uid,customerEmail:user.email,
+productName:productName,createdAt:serverTimestamp()
 });
-
 openChatWindow(chatRef.id,productName);
 tab("chat",document.querySelectorAll("nav button")[1]);
-
-}catch(e){
-alert("Unable to start chat: " + e.message);
-}
+}catch(e){alert("Unable to start chat: "+e.message);}
 };
 
 function loadChatList(){
-const user = auth.currentUser;
-if(!user) return;
+const user=auth.currentUser;
+if(!user)return;
+if(stopChatList)stopChatList();
 
-if(stopChatList) stopChatList();
-
-const q = query(
-collection(db,"chats"),
+const q=query(collection(db,"chats"),
 where("customerId","==",user.uid),
-orderBy("createdAt","desc")
-);
+orderBy("createdAt","desc"));
 
-stopChatList = onSnapshot(q,snapshot=>{
-const box = document.getElementById("chatList");
-box.innerHTML = "";
-
+stopChatList=onSnapshot(q,snapshot=>{
+const box=document.getElementById("chatList");
+box.innerHTML="";
 if(snapshot.empty){
-box.innerHTML = '<p class="muted">No chats yet.</p>';
+box.innerHTML='<p class="muted">No chats yet.</p>';
 return;
 }
-
 snapshot.forEach(item=>{
-const data = item.data();
-const row = document.createElement("div");
-row.className = "chatRow";
-
-const title = document.createElement("b");
-title.textContent = data.productName || "Product enquiry";
-
-const subtitle = document.createElement("p");
-subtitle.className = "muted";
-subtitle.textContent = "Open conversation";
-
+const data=item.data();
+const row=document.createElement("div");
+row.className="chatRow";
+const title=document.createElement("b");
+title.textContent=data.productName||"Product enquiry";
+const subtitle=document.createElement("p");
+subtitle.className="muted";
+subtitle.textContent="Open conversation";
 row.appendChild(title);
 row.appendChild(subtitle);
-
-row.onclick = ()=>openChatWindow(
-item.id,
-data.productName || "Product enquiry"
-);
-
+row.onclick=()=>openChatWindow(item.id,data.productName||"Product enquiry");
 box.appendChild(row);
 });
-
 },error=>{
 console.error("Chat list error:",error);
-document.getElementById("chatList").innerHTML =
-'<p class="muted">Unable to load chats: ' + escapeHTML(error.message) + '</p>';
+document.getElementById("chatList").innerHTML=
+'<p class="muted">Unable to load chats: '+escapeHTML(error.message)+'</p>';
 });
 }
 
 function openChatWindow(chatId,productName){
-activeChatId = chatId;
+activeChatId=chatId;
+document.getElementById("chatWindow").style.display="block";
+document.getElementById("chatProductName").textContent=productName;
+document.getElementById("chatList").style.display="none";
+document.getElementById("messages").innerHTML="Loading messages...";
+if(stopMessages)stopMessages();
 
-document.getElementById("chatWindow").style.display = "block";
-document.getElementById("chatProductName").textContent = productName;
-document.getElementById("chatList").style.display = "none";
-document.getElementById("messages").innerHTML = "Loading messages...";
-
-if(stopMessages) stopMessages();
-
-const q = query(
-collection(db,"chats",chatId,"messages"),
-orderBy("createdAt","asc")
-);
-
-stopMessages = onSnapshot(q,snapshot=>{
-const box = document.getElementById("messages");
-box.innerHTML = "";
-
+const q=query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"));
+stopMessages=onSnapshot(q,snapshot=>{
+const box=document.getElementById("messages");
+box.innerHTML="";
 snapshot.forEach(item=>{
-const data = item.data();
-
-const bubble = document.createElement("div");
-bubble.className = "chatMessage " +
-(data.senderId === auth.currentUser.uid ? "mine" : "theirs");
-
-const sender = document.createElement("b");
-sender.textContent = data.senderRole === "customer" ? "You" : "Support";
-
-const content = document.createElement("div");
-content.textContent = data.text || "";
-
+const data=item.data();
+const bubble=document.createElement("div");
+bubble.className="chatMessage "+(data.senderId===auth.currentUser.uid?"mine":"theirs");
+const sender=document.createElement("b");
+sender.textContent=data.senderRole==="customer"?"You":"Support";
+const content=document.createElement("div");
+content.textContent=data.text||"";
 bubble.appendChild(sender);
 bubble.appendChild(content);
 box.appendChild(bubble);
 });
-
-box.scrollTop = box.scrollHeight;
-
+box.scrollTop=box.scrollHeight;
 },error=>{
 console.error("Messages error:",error);
-document.getElementById("messages").textContent =
-"Unable to load messages: " + error.message;
+document.getElementById("messages").textContent="Unable to load messages: "+error.message;
 });
 }
 
-window.closeChat = function(){
-if(stopMessages) stopMessages();
-
-activeChatId = null;
-document.getElementById("chatWindow").style.display = "none";
-document.getElementById("chatList").style.display = "block";
-
+window.closeChat=function(){
+if(stopMessages)stopMessages();
+activeChatId=null;
+document.getElementById("chatWindow").style.display="none";
+document.getElementById("chatList").style.display="block";
 loadChatList();
 };
 
-window.sendMessage = async function(){
-const user = auth.currentUser;
-const input = document.getElementById("messageText");
-const message = input.value.trim();
-
-if(!user || !activeChatId || !message) return;
-
-if(message.length > 5000){
-alert("Message is too long.");
-return;
-}
-
+window.sendMessage=async function(){
+const user=auth.currentUser;
+const input=document.getElementById("messageText");
+const message=input.value.trim();
+if(!user||!activeChatId||!message)return;
+if(message.length>5000){alert("Message is too long.");return;}
 try{
 await addDoc(collection(db,"chats",activeChatId,"messages"),{
-senderId:user.uid,
-senderRole:"customer",
-text:message,
-createdAt:serverTimestamp()
+senderId:user.uid,senderRole:"customer",
+text:message,createdAt:serverTimestamp()
 });
-
-input.value = "";
-
-}catch(e){
-alert("Message not sent: " + e.message);
-}
+input.value="";
+}catch(e){alert("Message not sent: "+e.message);}
 };
 
-window.logout = async function(){
-try{
-await signOut(auth);
-}catch(e){
-alert(e.message);
-}
+window.logout=async function(){
+try{await signOut(auth);}catch(e){alert(e.message);}
 };
 
-window.openDetail = function(type){
-
-const d = document.getElementById("detail");
-
+window.openDetail=function(type){
+const d=document.getElementById("detail");
 document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
+d.style.display="block";
+let html="";
 
-d.style.display = "block";
-
-let html = "";
-
-if(type === "personal"){
-html = "<h3>Personal Details</h3><p>" +
-escapeHTML(auth.currentUser?.displayName || "Name not provided") +
-"</p><p>" + escapeHTML(auth.currentUser?.email || "") + "</p>";
+if(type==="personal"){
+html="<h3>Personal Details</h3><p>"+
+escapeHTML(auth.currentUser?.displayName||"Name not provided")+
+"</p><p>"+escapeHTML(auth.currentUser?.email||"")+"</p>";
 }
-
-if(type === "kyc"){
-html = "<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
+if(type==="kyc"){
+html="<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
 }
-
-if(type === "government"){
-html = "<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
+if(type==="government"){
+html="<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
 }
-
-if(type === "referral"){
-html = "<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
+if(type==="referral"){
+html="<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
 }
-
-if(type === "team"){
-html = "<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
+if(type==="team"){
+html="<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
 }
-
-if(type === "history"){
-html = "<h3>Transaction History</h3><div id='transactionList'><p class='muted'>Loading transactions...</p></div>";
-document.getElementById("detailContent").innerHTML = html;
+if(type==="history"){
+html="<h3>Transaction History</h3><div id='transactionList'><p class='muted'>Loading transactions...</p></div>";
+document.getElementById("detailContent").innerHTML=html;
 loadTransactionHistory();
 return;
 }
-
-if(type === "settings"){
-html = "<h3>Settings</h3><p>Account email: " +
-escapeHTML(auth.currentUser?.email || "") + "</p>";
+if(type==="settings"){
+html="<h3>Settings</h3><p>Account email: "+escapeHTML(auth.currentUser?.email||"")+"</p>";
 }
-
-if(type === "support"){
-html = "<h3>Contact Support</h3><p>Use the Chat tab to contact customer support.</p>";
+if(type==="support"){
+html="<h3>Contact Support</h3><p>Use the Chat tab to contact customer support.</p>";
 }
-
-document.getElementById("detailContent").innerHTML = html;
+document.getElementById("detailContent").innerHTML=html;
 };
 
 function loadTransactionHistory(){
-const user = auth.currentUser;
-if(!user) return;
+const user=auth.currentUser;
+if(!user)return;
+if(stopTransactions)stopTransactions();
 
-if(stopTransactions) stopTransactions();
+const q=query(collection(db,"creditTransactions"),
+where("uid","==",user.uid),orderBy("createdAt","desc"));
 
-const q = query(
-collection(db,"creditTransactions"),
-where("uid","==",user.uid),
-orderBy("createdAt","desc")
-);
-
-stopTransactions = onSnapshot(q,snapshot=>{
-const box = document.getElementById("transactionList");
-if(!box) return;
-
+stopTransactions=onSnapshot(q,snapshot=>{
+const box=document.getElementById("transactionList");
+if(!box)return;
 if(snapshot.empty){
-box.innerHTML = '<p class="muted">No credit transactions yet.</p>';
+box.innerHTML='<p class="muted">No credit transactions yet.</p>';
 return;
 }
-
-box.innerHTML = "";
-
+box.innerHTML="";
 snapshot.forEach(item=>{
-const data = item.data();
-const row = document.createElement("div");
-row.className = "item";
-
-const title = document.createElement("b");
-title.textContent = "Credit Purchase";
-
-const amount = document.createElement("p");
-amount.textContent = "Amount: ₹" +
-Number(data.amount || 0).toLocaleString("en-IN");
-
-const credits = document.createElement("p");
-credits.textContent = "Credits: " +
-Number(data.credits || 0).toLocaleString("en-IN");
-
-const status = document.createElement("span");
-status.className = "status";
-status.textContent = data.status || "Completed";
-
+const data=item.data();
+const row=document.createElement("div");
+row.className="item";
+const title=document.createElement("b");
+title.textContent="Credit Purchase";
+const amount=document.createElement("p");
+amount.textContent="Amount: ₹"+Number(data.amount||0).toLocaleString("en-IN");
+const credits=document.createElement("p");
+credits.textContent="Credits: "+Number(data.credits||0).toLocaleString("en-IN");
+const status=document.createElement("span");
+status.className="status";
+status.textContent=data.status||"Completed";
 row.appendChild(title);
 row.appendChild(amount);
 row.appendChild(credits);
 row.appendChild(status);
-
 box.appendChild(row);
 });
-
 },error=>{
 console.error("Transaction history error:",error);
-const box = document.getElementById("transactionList");
-if(box){
-box.innerHTML = '<p class="muted">Unable to load transaction history: ' +
-escapeHTML(error.message) + '</p>';
-}
+const box=document.getElementById("transactionList");
+if(box)box.innerHTML='<p class="muted">Unable to load transaction history: '+escapeHTML(error.message)+'</p>';
 });
 }
 
-window.backProfile = function(){
-if(stopTransactions){
-stopTransactions();
-stopTransactions = null;
-}
-
-document.getElementById("detail").style.display = "none";
+window.backProfile=function(){
+if(stopTransactions){stopTransactions();stopTransactions=null;}
+document.getElementById("detail").style.display="none";
 document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
 };
 
