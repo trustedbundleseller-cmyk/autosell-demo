@@ -505,7 +505,7 @@ el("bankMessage").textContent="Unable to load details: "+e.message;
 }
 }
 
-/* PRODUCTS - CREDIT OUT INCLUDED */
+/* PRODUCTS - CREDIT OUT DISPLAY */
 
 function loadProducts(){
 if(stopProducts)stopProducts();
@@ -526,11 +526,18 @@ typeof d.name==="string" &&
 Number.isSafeInteger(d.price) && d.price>0 &&
 Number.isSafeInteger(d.stock) && d.stock>=0
 ){
+const creditOut=
+d.creditOut ??
+d.creditout ??
+d.credit_out ??
+d.creditsOut ??
+0;
+
 currentProducts.push({
 id:item.id,
 name:d.name,
 price:d.price,
-creditOut:Number(d.creditOut??0),
+creditOut:Number(creditOut),
 stock:d.stock
 });
 }
@@ -569,7 +576,7 @@ ${p.price.toLocaleString("en-IN")} Credits
 </div>
 
 <div class="creditOut">
-${p.creditOut.toLocaleString("en-IN")} Credits Out
+Credit Out: ${p.creditOut.toLocaleString("en-IN")} Credits
 </div>
 
 <button class="buy" ${sold?"disabled":""}
