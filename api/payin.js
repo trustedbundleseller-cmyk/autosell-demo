@@ -8,6 +8,10 @@ const ALLOWED_ORIGINS = [
   "https://autosell-demo.vercel.app"
 ];
 
+// Custom deposit limits
+const MIN_DEPOSIT = 100;
+const MAX_DEPOSIT = 50000;
+
 function setCors(req, res) {
   const origin = req.headers.origin;
 
@@ -45,10 +49,10 @@ function getDatabase() {
 
 module.exports = async (req, res) => {
   setCors(req, res);
+
   res.setHeader("Content-Type", "application/json");
   res.setHeader("Cache-Control", "no-store");
 
-  // Handle browser CORS preflight
   if (req.method === "OPTIONS") {
     return res.status(204).end();
   }
@@ -91,14 +95,15 @@ module.exports = async (req, res) => {
 
     const {
       packageId,
+      amount: requestedAmount,
       payinName,
       payinPhone
     } = req.body || {};
 
-    if (!packageId || !payinName || !payinPhone) {
+    if (!payinName || !payinPhone) {
       return res.status(400).json({
         success: false,
-        message: "Package, name and phone required"
+        message: "Name and phone required"
       });
     }
 
@@ -119,44 +124,83 @@ module.exports = async (req, res) => {
       });
     }
 
-    // Read package from Firestore
-    const packageRef = db
-      .collection("creditPackages")
-      .doc(String(packageId));
+    let numericAmount;
+    let credits;
+    let packageName = "Custom Deposit";
+    let selectedPackageId = null;
 
-    const packageSnap = await packageRef.get();
+    // CUSTOM AMOUNT PAYMENT
+    if (
+      requestedAmount !== undefined &&
+      requestedAmount !== null &&
+      requestedAmount !== ""
+    ) {
+      numericAmount = Number(requestedAmount);
 
-    if (!packageSnap.exists) {
-      return res.status(404).json({
-        success: false,
-        message: "Credit package not found"
-      });
+      if (
+        !Number.isSafeInteger(numericAmount) ||
+        numericAmount < MIN_DEPOSIT ||
+        numericAmount > MAX_DEPOSIT
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            `Deposit must be between ₹${MIN_DEPOSIT} and ₹${MAX_DEPOSIT}`
+        });
+      }
+
+      // ₹1 = 1 Credit
+      credits = numericAmount;
     }
 
-    const creditPackage = packageSnap.data();
+    // OLD PACKAGE PAYMENT SUPPORT
+    else if (packageId) {
+      const packageRef = db
+        .collection("creditPackages")
+        .doc(String(packageId));
 
-    const numericAmount = Number(creditPackage.amount);
-    const credits = Number(creditPackage.credits);
+      const packageSnap = await packageRef.get();
 
-    if (
-      creditPackage.active !== true ||
-      !Number.isFinite(numericAmount) ||
-      !Number.isFinite(credits) ||
-      numericAmount <= 0 ||
-      credits <= 0 ||
-      !Number.isInteger(numericAmount) ||
-      !Number.isInteger(credits) ||
-      numericAmount !== credits
-    ) {
+      if (!packageSnap.exists) {
+        return res.status(404).json({
+          success: false,
+          message: "Credit package not found"
+        });
+      }
+
+      const creditPackage = packageSnap.data();
+
+      numericAmount = Number(creditPackage.amount);
+      credits = Number(creditPackage.credits);
+
+      if (
+        creditPackage.active !== true ||
+        !Number.isSafeInteger(numericAmount) ||
+        !Number.isSafeInteger(credits) ||
+        numericAmount <= 0 ||
+        credits <= 0 ||
+        numericAmount !== credits
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid or inactive credit package"
+        });
+      }
+
+      packageName = creditPackage.name || "Credits";
+      selectedPackageId = String(packageId);
+    }
+
+    else {
       return res.status(400).json({
         success: false,
-        message: "Invalid or inactive credit package"
+        message: "Enter deposit amount"
       });
     }
 
     const amount = numericAmount.toFixed(2);
 
-    // Environment variables
+    // Payment environment variables
     const baseUrl = (process.env.APP_BASE_URL || "")
       .replace(/\/+$/, "");
 
@@ -179,8 +223,11 @@ module.exports = async (req, res) => {
 
     await orderRef.set({
       uid,
-      packageId: String(packageId),
-      packageName: creditPackage.name || "Credits",
+      packageId: selectedPackageId,
+      packageName,
+      depositType: selectedPackageId
+        ? "package"
+        : "custom",
       amount,
       credits,
       currency: "INR",
@@ -247,7 +294,8 @@ module.exports = async (req, res) => {
 
       return res.status(502).json({
         success: false,
-        message: gatewayData?.message ||
+        message:
+          gatewayData?.message ||
           "Payment creation failed"
       });
     }
@@ -264,7 +312,9 @@ module.exports = async (req, res) => {
       success: true,
       cashierUrl,
       merchantOrderNo,
-      gatewayOrderNo: gatewayOrderNo || ""
+      gatewayOrderNo: gatewayOrderNo || "",
+      amount: numericAmount,
+      credits
     });
 
   } catch (error) {
