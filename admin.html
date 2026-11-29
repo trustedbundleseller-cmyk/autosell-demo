@@ -37,12 +37,7 @@ small{color:#aab7ce}
 .bank-section p{overflow-wrap:anywhere;line-height:1.5;margin:9px 0}
 .bank-label{color:#aab7ce}
 .bank-value{color:white;font-weight:bold}
-.credit-box{background:#0b1020;border:1px solid #40516e;padding:15px;border-radius:10px;margin:12px 0}
-.credit-box h3{color:#48df9b;margin-top:0}
-.credit-preview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.credit-value{background:#263854;padding:14px;border-radius:9px;text-align:center}
-.credit-value strong{display:block;font-size:25px;margin-top:7px;color:#48df9b}
-#creditSettingsMessage{color:#aab7ce;white-space:pre-wrap}
+label{display:block;margin-top:10px;color:#aab7ce}
 </style>
 </head>
 
@@ -86,6 +81,7 @@ small{color:#aab7ce}
 <section id="staff" class="panel card">
 <h2>Staff Management</h2>
 <small>Create staff account in Firebase Authentication first.</small>
+
 <input id="staffUid" placeholder="Staff Firebase UID">
 <input id="staffEmail" type="email" placeholder="Staff Email">
 
@@ -109,8 +105,16 @@ small{color:#aab7ce}
 
 <h2>Products Management</h2>
 
+<label>Product Name</label>
 <input id="productName" placeholder="Product Name">
+
+<label>Price (INR)</label>
 <input id="productPrice" type="number" min="1" placeholder="Price INR">
+
+<label>Credit Out</label>
+<input id="productCreditOut" type="number" min="1" step="1" placeholder="Enter Credit Out">
+
+<label>Stock</label>
 <input id="productStock" type="number" min="0" placeholder="Stock">
 
 <label>
@@ -126,54 +130,6 @@ Product Active
 <hr>
 <button id="refreshProductsBtn">Refresh Products</button>
 <div id="productList"></div>
-
-<!-- CREDIT SETTINGS -->
-<hr>
-
-<h2>Credit In / Credit Out Settings</h2>
-
-<div class="notice">
-Only Super Admin can edit these values.
-Changes are saved in Firebase Firestore.
-</div>
-
-<div class="credit-preview">
-<div class="credit-value">
-Credit In
-<strong id="creditInPreview">100</strong>
-</div>
-
-<div class="credit-value">
-Credit Out
-<strong id="creditOutPreview">110</strong>
-</div>
-</div>
-
-<div class="credit-box">
-<h3>Edit Credit Values</h3>
-
-<label>Credit In</label>
-<input
-id="creditIn"
-type="number"
-min="1"
-step="1"
-placeholder="Enter Credit In"
->
-
-<label>Credit Out</label>
-<input
-id="creditOut"
-type="number"
-min="1"
-step="1"
-placeholder="Enter Credit Out"
->
-
-<button id="saveCreditSettingsBtn">SAVE CREDIT SETTINGS</button>
-
-<p id="creditSettingsMessage">Loading credit settings...</p>
-</div>
 
 </section>
 
@@ -282,8 +238,6 @@ currentAdmin=user;
 $("adminEmail").textContent="Logged in: "+(user.email||"");
 $("app").style.display="block";
 
-loadCreditSettings();
-
 }catch(e){
 
 $("message").textContent=e.message;
@@ -349,119 +303,12 @@ $(btn.dataset.page).classList.add("active");
 btn.classList.add("active");
 
 if(btn.dataset.page==="staff")loadStaff();
-
-if(btn.dataset.page==="products"){
-loadProducts();
-loadCreditSettings();
-}
-
+if(btn.dataset.page==="products")loadProducts();
 if(btn.dataset.page==="orders")loadOrders();
 
 };
 
 });
-
-/* CREDIT IN / CREDIT OUT SETTINGS */
-
-async function loadCreditSettings(){
-
-if(!currentAdmin)return;
-
-$("creditSettingsMessage").textContent="Loading settings...";
-
-try{
-
-const ref=doc(db,"appSettings","creditSettings");
-const snap=await getDoc(ref);
-
-let creditIn=100;
-let creditOut=110;
-
-if(snap.exists()){
-
-const data=snap.data();
-
-if(Number.isSafeInteger(data.creditIn)&&data.creditIn>0){
-creditIn=data.creditIn;
-}
-
-if(Number.isSafeInteger(data.creditOut)&&data.creditOut>0){
-creditOut=data.creditOut;
-}
-
-}
-
-$("creditIn").value=creditIn;
-$("creditOut").value=creditOut;
-
-$("creditInPreview").textContent=creditIn;
-$("creditOutPreview").textContent=creditOut;
-
-$("creditSettingsMessage").textContent="Credit settings loaded successfully.";
-
-}catch(e){
-
-$("creditSettingsMessage").textContent=
-"Unable to load settings: "+e.message;
-
-}
-}
-
-$("saveCreditSettingsBtn").onclick=async()=>{
-
-if(!currentAdmin)return;
-
-const creditIn=Number($("creditIn").value);
-const creditOut=Number($("creditOut").value);
-
-const button=$("saveCreditSettingsBtn");
-
-if(
-!Number.isSafeInteger(creditIn)||creditIn<=0||
-!Number.isSafeInteger(creditOut)||creditOut<=0
-){
-
-$("creditSettingsMessage").textContent=
-"Enter valid positive whole numbers for both fields.";
-
-return;
-
-}
-
-button.disabled=true;
-button.textContent="SAVING...";
-
-try{
-
-await setDoc(
-doc(db,"appSettings","creditSettings"),
-{
-creditIn:creditIn,
-creditOut:creditOut,
-updatedAt:new Date(),
-updatedBy:currentAdmin.uid
-},
-{merge:true}
-);
-
-$("creditInPreview").textContent=creditIn;
-$("creditOutPreview").textContent=creditOut;
-
-$("creditSettingsMessage").textContent=
-"Credit settings saved successfully.";
-
-}catch(e){
-
-$("creditSettingsMessage").textContent=
-"Save failed: "+e.message;
-
-}finally{
-
-button.disabled=false;
-button.textContent="SAVE CREDIT SETTINGS";
-
-}
-};
 
 /* DEMO QR SETTINGS */
 
@@ -716,6 +563,7 @@ editingProductId=null;
 
 $("productName").value="";
 $("productPrice").value="";
+$("productCreditOut").value="";
 $("productStock").value="";
 $("productActive").checked=true;
 
@@ -732,15 +580,19 @@ if(!currentAdmin)return;
 
 const name=$("productName").value.trim();
 const price=Number($("productPrice").value);
+const creditOut=Number($("productCreditOut").value);
 const stock=Number($("productStock").value);
 
 if(
 !name||
 !Number.isSafeInteger(price)||price<=0||
+!Number.isSafeInteger(creditOut)||creditOut<=0||
 !Number.isSafeInteger(stock)||stock<0
 ){
 
-$("productMessage").textContent="Enter valid product details.";
+$("productMessage").textContent=
+"Enter valid Product Name, Price, Credit Out and Stock.";
+
 return;
 
 }
@@ -748,10 +600,15 @@ return;
 const data={
 name,
 price,
+creditOut,
 stock,
 active:$("productActive").checked,
 updatedAt:new Date()
 };
+
+const button=$("saveProductBtn");
+button.disabled=true;
+button.textContent="Saving...";
 
 try{
 
@@ -767,14 +624,24 @@ await addDoc(collection(db,"products"),data);
 
 }
 
-$("productMessage").textContent="Product saved.";
+$("productMessage").textContent="Product saved successfully.";
 
 resetProductForm();
-loadProducts();
+await loadProducts();
 
 }catch(e){
 
-$("productMessage").textContent=e.message;
+$("productMessage").textContent="Save failed: "+e.message;
+
+}finally{
+
+button.disabled=false;
+
+if(editingProductId){
+button.textContent="Update Product";
+}else{
+button.textContent="Add Product";
+}
 
 }
 };
@@ -811,7 +678,7 @@ title.textContent=data.name||"Unnamed";
 const details=document.createElement("p");
 
 details.textContent=
-`Price: ₹${data.price||0} | Stock: ${data.stock||0} | ${data.active?"Active":"Inactive"}`;
+`Price: ₹${data.price||0} | Credit Out: ${data.creditOut??0} | Stock: ${data.stock||0} | ${data.active?"Active":"Inactive"}`;
 
 const edit=document.createElement("button");
 edit.textContent="Edit";
@@ -822,6 +689,7 @@ editingProductId=item.id;
 
 $("productName").value=data.name||"";
 $("productPrice").value=data.price??"";
+$("productCreditOut").value=data.creditOut??"";
 $("productStock").value=data.stock??"";
 $("productActive").checked=data.active===true;
 
