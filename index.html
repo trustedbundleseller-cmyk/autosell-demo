@@ -5,12 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SHURAKSHA LIFE</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif;padding-bottom:78px}
+body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif;padding-bottom:85px}
 header{background:#102b49;color:white;padding:18px;font-size:21px;font-weight:bold;display:flex;justify-content:space-between}
 main{max-width:700px;margin:auto;padding:14px}
-.page{display:none}.page.active{display:block}
+.page{display:none}
+.page.active{display:block}
 h2{font-size:19px;margin:18px 0 12px}
 h3{font-size:16px}
 .wallet{background:linear-gradient(120deg,#102b49,#2875a7);color:white;padding:20px;border-radius:14px}
@@ -32,10 +34,40 @@ label{font-size:13px;font-weight:bold}
 .status{display:inline-block;padding:5px 9px;border-radius:15px;background:#fff0d5;color:#865d0a;font-size:11px}
 .status.completed{background:#dff6e8;color:#16713b}
 .status.failed{background:#ffe1e1;color:#a12626}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 2px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001;z-index:10}
-nav button{background:white;color:#65748a;font-size:11px;padding:5px 0}
-nav button.active{color:#1768b5}
-nav span{display:block;font-size:21px;margin-bottom:4px}
+
+nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:white;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+padding:9px 2px calc(9px + env(safe-area-inset-bottom));
+box-shadow:0 -2px 12px #0001;
+z-index:10
+}
+nav button{
+background:white;
+color:#65748a;
+font-size:12px;
+padding:5px 0;
+border-radius:0;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:4px
+}
+nav button.active{
+color:#1768b5;
+background:#eef6ff
+}
+nav span{
+display:block;
+font-size:23px;
+line-height:26px
+}
 .smallbtn{font-size:12px;padding:8px}
 hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 #authScreen{max-width:450px;margin:35px auto;padding:20px}
@@ -47,7 +79,6 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 #creditsArea{display:none;margin-top:14px}
 .empty{padding:15px;background:white;border-radius:10px;color:#758399;font-size:13px;overflow-wrap:anywhere}
 .depositBtn{background:#fff;color:#1768b5;margin-top:12px;width:100%;font-size:14px}
-.orderCard,.historyItem{background:white;border:1px solid #e1e6ed;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
 .orderTimer{font-size:20px;font-weight:bold;color:#174b78;margin:10px 0}
 .orderTimer.finished{color:#b7791f}
 .orderMeta{font-size:12px;color:#758399;margin:6px 0}
@@ -56,8 +87,10 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .historyTabs{display:flex;gap:8px;margin:12px 0}
 .historyTabs button{flex:1;background:#e5edf5;color:#174b78}
 .historyTabs button.active{background:#1768b5;color:white}
+.historyItem{background:white;border:1px solid #e1e6ed;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -69,12 +102,16 @@ SHURAKSHA LIFE
 <div class="authbox">
 <h2>Welcome to SHURAKSHA LIFE</h2>
 <p class="muted">Create an account or login to continue.</p>
+
 <label>Your Name</label>
 <input id="signupName" placeholder="Enter your name">
+
 <label>Email Address</label>
 <input id="authEmail" type="email" placeholder="Enter email">
+
 <label>Password</label>
 <input id="authPassword" type="password" placeholder="Enter password">
+
 <button onclick="loginUser()">LOGIN</button>
 <button onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
 <p id="authMessage" class="muted"></p>
@@ -93,56 +130,88 @@ MY CREDITS WALLET
 </div>
 
 <h2>Company Products</h2>
-<div id="homeProducts" class="grid"><p class="muted">Loading products...</p></div>
+<div id="homeProducts" class="grid">
+<p class="muted">Loading products...</p>
+</div>
 
 <div class="notice">
 Select a product and press BUY PRODUCT to place an order using your available wallet credits. Deposits are added only after successful payment confirmation.
 </div>
 
 <h2>My Recent Orders</h2>
-<div id="myOrders"><p class="muted">Loading orders...</p></div>
+<div id="myOrders">
+<p class="muted">Loading orders...</p>
+</div>
 
 <div id="creditsArea" class="item">
 <button class="smallbtn" onclick="closeCredits()">← Back</button>
 <h2>BUY CREDITS / DEPOSIT</h2>
 <p class="muted">Choose your preferred credit package.</p>
-<div id="creditPackages"><p class="muted">Loading packages...</p></div>
+<div id="creditPackages">
+<p class="muted">Loading packages...</p>
+</div>
 </div>
 </section>
 
 <section id="history" class="page">
 <h2>My History</h2>
 <p class="muted">Your product orders and credit purchase records.</p>
+
 <div class="historyTabs">
 <button id="productHistoryBtn" class="active" onclick="showHistory('products')">Product Orders</button>
 <button id="creditHistoryBtn" onclick="showHistory('credits')">Credit Purchases</button>
 </div>
-<div id="historyList"><p class="muted">Loading history...</p></div>
+
+<div id="historyList">
+<p class="muted">Loading history...</p>
+</div>
 </section>
 
 <section id="bank" class="page">
 <h2>My Bank / UPI Details</h2>
+
 <div class="notice">
 Enter your own bank details and UPI ID. These details are saved for company records and can be viewed by Super Admin. This form does not transfer money. Never enter your UPI PIN, OTP or password.
 </div>
+
 <div class="item">
 <h3>Bank Account Details</h3>
+
 <label>Account Holder Name</label>
 <input id="bankHolder" maxlength="100" placeholder="Enter account holder name">
+
 <label>Bank Name</label>
 <input id="bankName" maxlength="100" placeholder="Enter bank name">
+
 <label>Account Number</label>
 <input id="bankAccount" inputmode="numeric" maxlength="34" placeholder="Enter account number">
+
 <label>IFSC Code</label>
 <input id="bankIFSC" maxlength="11" placeholder="Example: SBIN0001234" style="text-transform:uppercase">
+
 <hr>
+
 <h3>Select Your UPI App</h3>
-<label class="radioOption"><input type="radio" name="upiProvider" value="Paytm Business UPI">Paytm Business UPI</label>
-<label class="radioOption"><input type="radio" name="upiProvider" value="PhonePe Business UPI">PhonePe Business UPI</label>
-<label class="radioOption"><input type="radio" name="upiProvider" value="Google Pay Business UPI">Google Pay Business UPI</label>
-<label class="radioOption"><input type="radio" name="upiProvider" value="BharatPe Business UPI">BharatPe Business UPI</label>
+
+<label class="radioOption">
+<input type="radio" name="upiProvider" value="Paytm Business UPI">Paytm Business UPI
+</label>
+
+<label class="radioOption">
+<input type="radio" name="upiProvider" value="PhonePe Business UPI">PhonePe Business UPI
+</label>
+
+<label class="radioOption">
+<input type="radio" name="upiProvider" value="Google Pay Business UPI">Google Pay Business UPI
+</label>
+
+<label class="radioOption">
+<input type="radio" name="upiProvider" value="BharatPe Business UPI">BharatPe Business UPI
+</label>
+
 <label>Your UPI ID</label>
 <input id="bankUPI" maxlength="100" placeholder="example@upi">
+
 <button id="saveBankButton" class="buy" onclick="saveBankDetails()">SAVE BANK / UPI DETAILS</button>
 <p id="bankMessage" class="muted">Your details are not loaded yet.</p>
 </div>
@@ -150,10 +219,12 @@ Enter your own bank details and UPI ID. These details are saved for company reco
 
 <section id="profile" class="page">
 <h2>My Profile</h2>
+
 <div class="item">
 <b id="memberEmail">Customer Account</b>
 <p class="muted">Signed in to SHURAKSHA LIFE</p>
 </div>
+
 <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
 <button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
 <button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
@@ -162,27 +233,44 @@ Enter your own bank details and UPI ID. These details are saved for company reco
 <button class="menu" onclick="openDetail('settings')">Settings　›</button>
 <button class="menu" onclick="openDetail('support')">Contact Support　›</button>
 <button class="menu" onclick="logout()">Logout　›</button>
+
 <div id="detail" class="item" style="display:none">
 <button class="smallbtn" onclick="backProfile()">← Back</button>
 <div id="detailContent"></div>
 </div>
 </section>
+
 </main>
 
+<!-- UPDATED BOTTOM NAVIGATION -->
 <nav>
-<button class="active" onclick="tab('home',this)"><span>⌂</span>Home</button>
-<button onclick="tab('history',this)"><span>📜</span>History</button>
-<button onclick="tab('bank',this)"><span>▣</span>Bank/UPI</button>
-<button onclick="tab('profile',this)"><span>👤</span>Profile</button>
+<button class="active" onclick="tab('home',this)">
+<span>🏠</span>Home
+</button>
+
+<button onclick="tab('history',this)">
+<span>🕘</span>History
+</button>
+
+<button onclick="tab('bank',this)">
+<span>🏦</span>Bank/UPI
+</button>
+
+<button onclick="tab('profile',this)">
+<span>👤</span>Profile
+</button>
 </nav>
+
 </div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
 import {
 getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
 signInWithEmailAndPassword,signOut,updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
 import {
 getFirestore,collection,query,where,orderBy,
 onSnapshot,doc,getDoc,setDoc,serverTimestamp
@@ -197,340 +285,842 @@ messagingSenderId:"162801541016",
 appId:"1:162801541016:web:d0f632dd87fca85ec795ed",
 measurementId:"G-WH5K4XLEKN"
 };
+
 const PAYMENT_API="https://autosell-demo.vercel.app/api/payin";
 const ORDERS_API="https://autosell-demo.vercel.app/api/orders";
+
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 
-let stopWallet=null,stopPackages=null,stopProducts=null,stopOrders=null,stopTransactions=null;
+let stopWallet=null;
+let stopPackages=null;
+let stopProducts=null;
+let stopOrders=null;
+let stopTransactions=null;
 let orderTimerInterval=null;
-let currentPackages=[],currentProducts=[],currentOrders=[],currentTransactions=[];
+
+let currentPackages=[];
+let currentProducts=[];
+let currentOrders=[];
+let currentTransactions=[];
 let historyMode="products";
 
 const el=id=>document.getElementById(id);
+
 function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
+
 function millis(v){
 if(!v)return null;
 if(typeof v.toMillis==="function")return v.toMillis();
 if(typeof v.seconds==="number")return v.seconds*1000;
 return null;
 }
+
 function dateText(v){
 const n=millis(v);
 return n?new Date(n).toLocaleString("en-IN"):"Processing";
 }
+
 function statusHTML(status){
 const s=String(status||"Pending").toLowerCase();
-if(["completed","success","successful","paid"].includes(s))return '<span class="status completed">COMPLETED</span>';
-if(["failed","cancelled","rejected"].includes(s))return '<span class="status failed">'+escapeHTML(s.toUpperCase())+'</span>';
+
+if(["completed","success","successful","paid"].includes(s)){
+return '<span class="status completed">COMPLETED</span>';
+}
+
+if(["failed","cancelled","rejected"].includes(s)){
+return '<span class="status failed">'+escapeHTML(s.toUpperCase())+'</span>';
+}
+
 return '<span class="status">PENDING</span>';
 }
 
+/* AUTH */
+
 window.loginUser=async function(){
 try{
-await signInWithEmailAndPassword(auth,el("authEmail").value.trim(),el("authPassword").value);
+await signInWithEmailAndPassword(
+auth,
+el("authEmail").value.trim(),
+el("authPassword").value
+);
 el("authMessage").textContent="Login successful.";
-}catch(e){el("authMessage").textContent=e.message;}
+}catch(e){
+el("authMessage").textContent=e.message;
+}
 };
+
 window.signupUser=async function(){
-const name=el("signupName").value.trim(),email=el("authEmail").value.trim(),password=el("authPassword").value;
-if(!name){el("authMessage").textContent="Please enter your name.";return;}
-if(password.length<6){el("authMessage").textContent="Password must be at least 6 characters.";return;}
+const name=el("signupName").value.trim();
+const email=el("authEmail").value.trim();
+const password=el("authPassword").value;
+
+if(!name){
+el("authMessage").textContent="Please enter your name.";
+return;
+}
+
+if(password.length<6){
+el("authMessage").textContent="Password must be at least 6 characters.";
+return;
+}
+
 try{
 const result=await createUserWithEmailAndPassword(auth,email,password);
 await updateProfile(result.user,{displayName:name});
 el("authMessage").textContent="Account created successfully.";
-}catch(e){el("authMessage").textContent=e.message;}
+}catch(e){
+el("authMessage").textContent=e.message;
+}
 };
+
+/* LOGIN STATE */
 
 onAuthStateChanged(auth,user=>{
 if(user){
-el("authScreen").style.display="none";el("appArea").style.display="block";
+el("authScreen").style.display="none";
+el("appArea").style.display="block";
 el("memberEmail").textContent=user.email||"Customer";
-loadProducts();listenWallet();listenPackages();listenMyOrders();listenTransactions();loadBankDetails();
+
+loadProducts();
+listenWallet();
+listenPackages();
+listenMyOrders();
+listenTransactions();
+loadBankDetails();
+
 }else{
-el("authScreen").style.display="block";el("appArea").style.display="none";
-[stopWallet,stopPackages,stopProducts,stopOrders,stopTransactions].forEach(fn=>{if(fn)fn();});
+el("authScreen").style.display="block";
+el("appArea").style.display="none";
+
+[stopWallet,stopPackages,stopProducts,stopOrders,stopTransactions].forEach(fn=>{
+if(fn)fn();
+});
+
 stopWallet=stopPackages=stopProducts=stopOrders=stopTransactions=null;
+
 if(orderTimerInterval)clearInterval(orderTimerInterval);
-currentPackages=[];currentProducts=[];currentOrders=[];currentTransactions=[];
+
+currentPackages=[];
+currentProducts=[];
+currentOrders=[];
+currentTransactions=[];
 }
 });
 
-/* BANK / UPI: сохраняем в существующем upiId field, Rules не нужно менять */
+/* BANK / UPI */
+
 window.saveBankDetails=async function(){
-const user=auth.currentUser,message=el("bankMessage"),button=el("saveBankButton");
-if(!user){message.textContent="Please login first.";return;}
+const user=auth.currentUser;
+const message=el("bankMessage");
+const button=el("saveBankButton");
+
+if(!user){
+message.textContent="Please login first.";
+return;
+}
+
 const accountHolderName=el("bankHolder").value.trim();
 const bankName=el("bankName").value.trim();
 const accountNumber=el("bankAccount").value.trim();
 const ifsc=el("bankIFSC").value.trim().toUpperCase();
 const rawUPI=el("bankUPI").value.trim();
+
 const selected=document.querySelector('input[name="upiProvider"]:checked');
 const provider=selected?selected.value:"";
 
-if(!accountHolderName||accountHolderName.length>100){message.textContent="Enter a valid account holder name.";return;}
-if(!bankName||bankName.length>100){message.textContent="Enter a valid bank name.";return;}
-if(!/^[0-9]{6,34}$/.test(accountNumber)){message.textContent="Account number must contain 6 to 34 digits.";return;}
-if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){message.textContent="Enter a valid 11-character IFSC code.";return;}
-if(rawUPI&&!provider){message.textContent="Please select your UPI app.";return;}
-if(provider&&!rawUPI){message.textContent="Please enter your UPI ID.";return;}
-if(rawUPI&&!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){message.textContent="Enter a valid UPI ID.";return;}
+if(!accountHolderName||accountHolderName.length>100){
+message.textContent="Enter a valid account holder name.";
+return;
+}
+
+if(!bankName||bankName.length>100){
+message.textContent="Enter a valid bank name.";
+return;
+}
+
+if(!/^[0-9]{6,34}$/.test(accountNumber)){
+message.textContent="Account number must contain 6 to 34 digits.";
+return;
+}
+
+if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){
+message.textContent="Enter a valid 11-character IFSC code.";
+return;
+}
+
+if(rawUPI&&!provider){
+message.textContent="Please select your UPI app.";
+return;
+}
+
+if(provider&&!rawUPI){
+message.textContent="Please enter your UPI ID.";
+return;
+}
+
+if(rawUPI&&!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
+message.textContent="Enter a valid UPI ID.";
+return;
+}
 
 const storedUPI=rawUPI?(provider+" | "+rawUPI):"";
-button.disabled=true;button.textContent="SAVING...";
+
+button.disabled=true;
+button.textContent="SAVING...";
+
 try{
 await setDoc(doc(db,"payoutProfiles",user.uid),{
-accountHolderName,bankName,accountNumber,ifsc,upiId:storedUPI,
+accountHolderName,
+bankName,
+accountNumber,
+ifsc,
+upiId:storedUPI,
 updatedAt:serverTimestamp()
 });
+
 message.textContent="Bank and UPI details saved successfully.";
-}catch(e){console.error(e);message.textContent="Unable to save: "+e.message;}
-finally{button.disabled=false;button.textContent="SAVE BANK / UPI DETAILS";}
+
+}catch(e){
+console.error(e);
+message.textContent="Unable to save: "+e.message;
+
+}finally{
+button.disabled=false;
+button.textContent="SAVE BANK / UPI DETAILS";
+}
 };
 
 async function loadBankDetails(){
-const user=auth.currentUser;if(!user)return;
+const user=auth.currentUser;
+if(!user)return;
+
 try{
 const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
-if(!snap.exists()){el("bankMessage").textContent="No saved bank details. Please enter your details.";return;}
+
+if(!snap.exists()){
+el("bankMessage").textContent="No saved bank details. Please enter your details.";
+return;
+}
+
 const d=snap.data();
+
 el("bankHolder").value=d.accountHolderName||"";
 el("bankName").value=d.bankName||"";
 el("bankAccount").value=d.accountNumber||"";
 el("bankIFSC").value=d.ifsc||"";
+
 const stored=d.upiId||"";
 const split=stored.indexOf(" | ");
+
 if(split>=0){
 const provider=stored.slice(0,split);
 el("bankUPI").value=stored.slice(split+3);
-const radio=document.querySelector('input[name="upiProvider"][value="'+CSS.escape(provider)+'"]');
+
+const radio=document.querySelector(
+'input[name="upiProvider"][value="'+CSS.escape(provider)+'"]'
+);
+
 if(radio)radio.checked=true;
+
 }else{
 el("bankUPI").value=stored;
 }
+
 el("bankMessage").textContent="Saved details loaded. You can update them.";
-}catch(e){el("bankMessage").textContent="Unable to load details: "+e.message;}
+
+}catch(e){
+el("bankMessage").textContent="Unable to load details: "+e.message;
+}
 }
 
 /* PRODUCTS */
+
 function loadProducts(){
 if(stopProducts)stopProducts();
-const q=query(collection(db,"products"),where("active","==",true));
+
+const q=query(
+collection(db,"products"),
+where("active","==",true)
+);
+
 stopProducts=onSnapshot(q,snap=>{
 currentProducts=[];
+
 snap.forEach(item=>{
 const d=item.data();
-if(typeof d.name==="string"&&Number.isSafeInteger(d.price)&&d.price>0&&Number.isSafeInteger(d.stock)&&d.stock>=0){
-currentProducts.push({id:item.id,name:d.name,price:d.price,stock:d.stock});
+
+if(
+typeof d.name==="string"&&
+Number.isSafeInteger(d.price)&&d.price>0&&
+Number.isSafeInteger(d.stock)&&d.stock>=0
+){
+currentProducts.push({
+id:item.id,
+name:d.name,
+price:d.price,
+stock:d.stock
+});
 }
 });
+
 renderProducts();
-},e=>{el("homeProducts").innerHTML='<div class="empty">Unable to load products: '+escapeHTML(e.message)+'</div>';});
+
+},e=>{
+el("homeProducts").innerHTML=
+'<div class="empty">Unable to load products: '+escapeHTML(e.message)+'</div>';
+});
 }
+
 function renderProducts(){
-if(!currentProducts.length){el("homeProducts").innerHTML='<div class="empty">No active products available.</div>';return;}
+if(!currentProducts.length){
+el("homeProducts").innerHTML=
+'<div class="empty">No active products available.</div>';
+return;
+}
+
 el("homeProducts").innerHTML=currentProducts.map(p=>{
 const sold=p.stock<=0;
-return `<div class="card"><div class="photo">📦</div><div class="name">${escapeHTML(p.name)}</div><div class="info">${sold?"Out of stock":"Available stock: "+p.stock}</div><div class="price">${p.price.toLocaleString("en-IN")} Credits</div><button class="buy" ${sold?"disabled":""} onclick="buyProduct('${escapeHTML(p.id)}',this)">${sold?"OUT OF STOCK":"BUY PRODUCT"}</button></div>`;
+
+return `
+<div class="card">
+<div class="photo">📦</div>
+<div class="name">${escapeHTML(p.name)}</div>
+<div class="info">${sold?"Out of stock":"Available stock: "+p.stock}</div>
+<div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
+<button class="buy" ${sold?"disabled":""}
+onclick="buyProduct('${escapeHTML(p.id)}',this)">
+${sold?"OUT OF STOCK":"BUY PRODUCT"}
+</button>
+</div>
+`;
 }).join("");
 }
+
 window.buyProduct=async function(productId,button){
-const user=auth.currentUser;if(!user){alert("Please login first.");return;}
+const user=auth.currentUser;
+
+if(!user){
+alert("Please login first.");
+return;
+}
+
 const p=currentProducts.find(x=>x.id===productId);
-if(!p){alert("Product unavailable. Refresh and try again.");return;}
-if(!confirm("Buy "+p.name+" for "+p.price.toLocaleString("en-IN")+" Credits?"))return;
-button.disabled=true;button.textContent="PLACING ORDER...";
+
+if(!p){
+alert("Product unavailable. Refresh and try again.");
+return;
+}
+
+if(!confirm("Buy "+p.name+" for "+p.price.toLocaleString("en-IN")+" Credits?")){
+return;
+}
+
+button.disabled=true;
+button.textContent="PLACING ORDER...";
+
 try{
 const token=await user.getIdToken(true);
-const response=await fetch(ORDERS_API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"create",productId})});
+
+const response=await fetch(ORDERS_API,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token
+},
+body:JSON.stringify({action:"create",productId})
+});
+
 const result=await response.json();
-if(!response.ok||!result.success)throw new Error(result.message||"Unable to place order.");
-alert("Order placed successfully!\nProduct: "+(result.order.productName||p.name)+"\nOrder ID: "+result.order.orderId+"\nYour countdown has started.");
-tab("history",document.querySelectorAll("nav button")[1]);showHistory("products");
-}catch(e){alert(e.message||"Order failed.");}
-finally{button.disabled=false;button.textContent="BUY PRODUCT";}
+
+if(!response.ok||!result.success){
+throw new Error(result.message||"Unable to place order.");
+}
+
+alert(
+"Order placed successfully!\nProduct: "+
+(result.order.productName||p.name)+
+"\nOrder ID: "+result.order.orderId+
+"\nYour countdown has started."
+);
+
+tab("history",document.querySelectorAll("nav button")[1]);
+showHistory("products");
+
+}catch(e){
+alert(e.message||"Order failed.");
+
+}finally{
+button.disabled=false;
+button.textContent="BUY PRODUCT";
+}
 };
 
 /* WALLET */
+
 function listenWallet(){
-const user=auth.currentUser;if(!user)return;
+const user=auth.currentUser;
+if(!user)return;
+
 if(stopWallet)stopWallet();
+
 stopWallet=onSnapshot(doc(db,"wallets",user.uid),snap=>{
 const balance=snap.exists()?Number(snap.data().balance||0):0;
-el("walletBalance").textContent=balance.toLocaleString("en-IN")+" Credits";
+
+el("walletBalance").textContent=
+balance.toLocaleString("en-IN")+" Credits";
+
 el("walletStatus").textContent="Your available credits balance";
-},e=>{el("walletStatus").textContent="Wallet error: "+e.message;});
+
+},e=>{
+el("walletStatus").textContent="Wallet error: "+e.message;
+});
 }
 
 /* ORDERS */
+
 function listenMyOrders(){
-const user=auth.currentUser;if(!user)return;
+const user=auth.currentUser;
+if(!user)return;
+
 if(stopOrders)stopOrders();
-const q=query(collection(db,"orders"),where("customerId","==",user.uid),orderBy("createdAt","desc"));
+
+const q=query(
+collection(db,"orders"),
+where("customerId","==",user.uid),
+orderBy("createdAt","desc")
+);
+
 stopOrders=onSnapshot(q,snap=>{
-currentOrders=[];snap.forEach(item=>currentOrders.push({id:item.id,...item.data()}));
-renderMyOrders();renderHistory();
+currentOrders=[];
+
+snap.forEach(item=>{
+currentOrders.push({id:item.id,...item.data()});
+});
+
+renderMyOrders();
+renderHistory();
+
 },e=>{
 console.error(e);
-el("myOrders").innerHTML='<div class="empty">Unable to load orders: '+escapeHTML(e.message)+'</div>';
-el("historyList").innerHTML='<div class="empty">Unable to load product history: '+escapeHTML(e.message)+'</div>';
+
+el("myOrders").innerHTML=
+'<div class="empty">Unable to load orders: '+escapeHTML(e.message)+'</div>';
+
+el("historyList").innerHTML=
+'<div class="empty">Unable to load product history: '+escapeHTML(e.message)+'</div>';
 });
+
 if(orderTimerInterval)clearInterval(orderTimerInterval);
 orderTimerInterval=setInterval(renderOrderTimers,1000);
 }
+
 function countdown(ms){
 if(ms<=0)return "00:00:00";
+
 const t=Math.floor(ms/1000);
-return [Math.floor(t/3600),Math.floor((t%3600)/60),t%60].map(x=>String(x).padStart(2,"0")).join(":");
+
+return [
+Math.floor(t/3600),
+Math.floor((t%3600)/60),
+t%60
+].map(x=>String(x).padStart(2,"0")).join(":");
 }
+
 function orderCard(o){
 const completed=String(o.status||"").toLowerCase()==="completed";
-const end=millis(o.completesAt),remaining=end===null?null:end-Date.now();
-const timer=end===null?"Timer unavailable":remaining>0?countdown(remaining):"01 Hour Completed - Waiting for Admin";
-return `<div class="historyItem">
+
+const end=millis(o.completesAt);
+const remaining=end===null?null:end-Date.now();
+
+const timer=end===null
+?"Timer unavailable"
+:remaining>0
+?countdown(remaining)
+:"01 Hour Completed - Waiting for Admin";
+
+return `
+<div class="historyItem">
 <b>${escapeHTML(o.productName||"Product Order")}</b>
+
 <p class="orderMeta">Order ID: ${escapeHTML(o.orderId||o.id)}</p>
+
 <p><b>Amount:</b> ${Number(o.amount||0).toLocaleString("en-IN")} Credits</p>
+
 <p><b>Date:</b> ${escapeHTML(dateText(o.createdAt))}</p>
+
 ${statusHTML(o.status)}
-${completed?'<p class="muted">Your order has been completed by Admin.</p>':`<div class="orderTimer ${remaining!==null&&remaining<=0?"finished":""}" data-order-timer="${escapeHTML(o.id)}">${escapeHTML(timer)}</div><p class="muted">Order completion requires Admin approval.</p>`}
-</div>`;
+
+${completed
+?'<p class="muted">Your order has been completed by Admin.</p>'
+:`
+<div class="orderTimer ${remaining!==null&&remaining<=0?"finished":""}"
+data-order-timer="${escapeHTML(o.id)}">${escapeHTML(timer)}</div>
+<p class="muted">Order completion requires Admin approval.</p>
+`
 }
+</div>
+`;
+}
+
 function renderMyOrders(){
-if(!currentOrders.length){el("myOrders").innerHTML='<div class="empty">No product orders yet.</div>';return;}
-el("myOrders").innerHTML=currentOrders.slice(0,3).map(orderCard).join("");
+if(!currentOrders.length){
+el("myOrders").innerHTML=
+'<div class="empty">No product orders yet.</div>';
+return;
 }
+
+el("myOrders").innerHTML=
+currentOrders.slice(0,3).map(orderCard).join("");
+}
+
 function renderOrderTimers(){
 currentOrders.forEach(o=>{
 if(String(o.status||"").toLowerCase()==="completed")return;
-const node=document.querySelector('[data-order-timer="'+CSS.escape(o.id)+'"]');
+
+const node=document.querySelector(
+'[data-order-timer="'+CSS.escape(o.id)+'"]'
+);
+
 if(!node)return;
+
 const end=millis(o.completesAt);
-if(end===null){node.textContent="Timer unavailable";return;}
+
+if(end===null){
+node.textContent="Timer unavailable";
+return;
+}
+
 const remain=end-Date.now();
-node.textContent=remain>0?countdown(remain):"01 Hour Completed - Waiting for Admin";
+
+node.textContent=remain>0
+?countdown(remain)
+:"01 Hour Completed - Waiting for Admin";
+
 node.classList.toggle("finished",remain<=0);
 });
 }
 
 /* CREDIT PACKAGES */
+
 function parseNum(v){
 if(typeof v==="number")return v;
-if(typeof v==="string")return Number(v.replace(/[₹,\s]/g,""));
+
+if(typeof v==="string"){
+return Number(v.replace(/[₹,\s]/g,""));
+}
+
 return NaN;
 }
+
 function field(d,name){
-const k=Object.keys(d).find(x=>x.toLowerCase()===name.toLowerCase());
+const k=Object.keys(d).find(
+x=>x.toLowerCase()===name.toLowerCase()
+);
+
 return k===undefined?undefined:d[k];
 }
+
 function listenPackages(){
 if(stopPackages)stopPackages();
+
 stopPackages=onSnapshot(collection(db,"creditPackages"),snap=>{
 currentPackages=[];
+
 snap.forEach(item=>{
-const d=item.data(),amount=parseNum(field(d,"amount")),credits=parseNum(field(d,"credits")),active=field(d,"active")===true;
-if(Number.isFinite(amount)&&amount>0&&Number.isFinite(credits)&&credits>0&&active){
-currentPackages.push({id:item.id,name:field(d,"name")||credits+" Credits",amount,credits});
+const d=item.data();
+
+const amount=parseNum(field(d,"amount"));
+const credits=parseNum(field(d,"credits"));
+const active=field(d,"active")===true;
+
+if(
+Number.isFinite(amount)&&amount>0&&
+Number.isFinite(credits)&&credits>0&&active
+){
+currentPackages.push({
+id:item.id,
+name:field(d,"name")||credits+" Credits",
+amount,
+credits
+});
 }
 });
-if(!currentPackages.some(p=>p.id==="package100"))currentPackages.push({id:"package100",name:"100 Credits",amount:100,credits:100});
-currentPackages.sort((a,b)=>a.amount-b.amount);renderPackages();
-},e=>{el("creditPackages").innerHTML='<div class="empty">Package error: '+escapeHTML(e.message)+'</div>';});
+
+if(!currentPackages.some(p=>p.id==="package100")){
+currentPackages.push({
+id:"package100",
+name:"100 Credits",
+amount:100,
+credits:100
+});
 }
+
+currentPackages.sort((a,b)=>a.amount-b.amount);
+renderPackages();
+
+},e=>{
+el("creditPackages").innerHTML=
+'<div class="empty">Package error: '+escapeHTML(e.message)+'</div>';
+});
+}
+
 function renderPackages(){
-el("creditPackages").innerHTML=currentPackages.map(p=>`<div class="packageCard"><b>${escapeHTML(p.name)}</b><div class="packagePrice">₹${p.amount.toLocaleString("en-IN")}</div><p>${p.credits.toLocaleString("en-IN")} Credits</p><button class="buy" onclick="buyCreditPackage('${escapeHTML(p.id)}',this)">CONTINUE TO PAYMENT</button></div>`).join("");
+el("creditPackages").innerHTML=currentPackages.map(p=>`
+<div class="packageCard">
+<b>${escapeHTML(p.name)}</b>
+<div class="packagePrice">₹${p.amount.toLocaleString("en-IN")}</div>
+<p>${p.credits.toLocaleString("en-IN")} Credits</p>
+<button class="buy" onclick="buyCreditPackage('${escapeHTML(p.id)}',this)">
+CONTINUE TO PAYMENT
+</button>
+</div>
+`).join("");
 }
-window.openCredits=function(){el("creditsArea").style.display="block";el("creditsArea").scrollIntoView({behavior:"smooth"});};
-window.closeCredits=function(){el("creditsArea").style.display="none";};
+
+window.openCredits=function(){
+el("creditsArea").style.display="block";
+el("creditsArea").scrollIntoView({behavior:"smooth"});
+};
+
+window.closeCredits=function(){
+el("creditsArea").style.display="none";
+};
+
 window.buyCreditPackage=async function(packageId,button){
-const user=auth.currentUser;if(!user){alert("Please login first.");return;}
-const p=currentPackages.find(x=>x.id===packageId);if(!p){alert("Package not available.");return;}
+const user=auth.currentUser;
+
+if(!user){
+alert("Please login first.");
+return;
+}
+
+const p=currentPackages.find(x=>x.id===packageId);
+
+if(!p){
+alert("Package not available.");
+return;
+}
+
 const name=user.displayName||prompt("Enter your full name:");
-if(!name||!name.trim()){alert("Enter your name.");return;}
+
+if(!name||!name.trim()){
+alert("Enter your name.");
+return;
+}
+
 const phone=prompt("Enter your 10 digit mobile number:");
-if(!phone||!/^[0-9]{10}$/.test(phone.trim())){alert("Enter valid 10 digit mobile number.");return;}
-button.disabled=true;button.textContent="PLEASE WAIT...";
+
+if(!phone||!/^[0-9]{10}$/.test(phone.trim())){
+alert("Enter valid 10 digit mobile number.");
+return;
+}
+
+button.disabled=true;
+button.textContent="PLEASE WAIT...";
+
 try{
 const token=await user.getIdToken(true);
-const response=await fetch(PAYMENT_API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({packageId,payinName:name.trim(),payinPhone:phone.trim()})});
+
+const response=await fetch(PAYMENT_API,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token
+},
+body:JSON.stringify({
+packageId,
+payinName:name.trim(),
+payinPhone:phone.trim()
+})
+});
+
 const result=await response.json();
-if(!response.ok||!result.success||!result.cashierUrl)throw new Error(result.message||"Payment could not be started.");
-if(!/^https:\/\//i.test(result.cashierUrl))throw new Error("Invalid payment URL.");
+
+if(!response.ok||!result.success||!result.cashierUrl){
+throw new Error(result.message||"Payment could not be started.");
+}
+
+if(!/^https:\/\//i.test(result.cashierUrl)){
+throw new Error("Invalid payment URL.");
+}
+
 location.assign(result.cashierUrl);
-}catch(e){alert(e.message);button.disabled=false;button.textContent="CONTINUE TO PAYMENT";}
+
+}catch(e){
+alert(e.message);
+button.disabled=false;
+button.textContent="CONTINUE TO PAYMENT";
+}
 };
 
 /* CREDIT TRANSACTION HISTORY */
+
 function listenTransactions(){
-const user=auth.currentUser;if(!user)return;
+const user=auth.currentUser;
+if(!user)return;
+
 if(stopTransactions)stopTransactions();
-const q=query(collection(db,"creditTransactions"),where("uid","==",user.uid),orderBy("createdAt","desc"));
+
+const q=query(
+collection(db,"creditTransactions"),
+where("uid","==",user.uid),
+orderBy("createdAt","desc")
+);
+
 stopTransactions=onSnapshot(q,snap=>{
-currentTransactions=[];snap.forEach(item=>currentTransactions.push({id:item.id,...item.data()}));
+currentTransactions=[];
+
+snap.forEach(item=>{
+currentTransactions.push({id:item.id,...item.data()});
+});
+
 renderHistory();
+
 },e=>{
 console.error("Credit history error:",e);
-if(historyMode==="credits")el("historyList").innerHTML='<div class="empty">Unable to load credit history: '+escapeHTML(e.message)+'</div>';
+
+if(historyMode==="credits"){
+el("historyList").innerHTML=
+'<div class="empty">Unable to load credit history: '+escapeHTML(e.message)+'</div>';
+}
 });
 }
+
 window.showHistory=function(mode){
 historyMode=mode;
+
 el("productHistoryBtn").classList.toggle("active",mode==="products");
 el("creditHistoryBtn").classList.toggle("active",mode==="credits");
+
 renderHistory();
 };
+
 function renderHistory(){
 if(!el("historyList"))return;
+
 if(historyMode==="products"){
-if(!currentOrders.length){el("historyList").innerHTML='<div class="empty">No product purchase history yet.</div>';return;}
-el("historyList").innerHTML=currentOrders.map(orderCard).join("");
+
+if(!currentOrders.length){
+el("historyList").innerHTML=
+'<div class="empty">No product purchase history yet.</div>';
+return;
+}
+
+el("historyList").innerHTML=
+currentOrders.map(orderCard).join("");
+
 }else{
-if(!currentTransactions.length){el("historyList").innerHTML='<div class="empty">No credit purchase history yet.</div>';return;}
+
+if(!currentTransactions.length){
+el("historyList").innerHTML=
+'<div class="empty">No credit purchase history yet.</div>';
+return;
+}
+
 el("historyList").innerHTML=currentTransactions.map(t=>`
 <div class="historyItem">
 <b>Credit Purchase</b>
+
 <p><b>Transaction ID:</b> ${escapeHTML(t.id)}</p>
+
 <p><b>Amount:</b> ₹${Number(t.amount||0).toLocaleString("en-IN")}</p>
+
 <p><b>Credits:</b> ${Number(t.credits||0).toLocaleString("en-IN")}</p>
+
 <p><b>Date:</b> ${escapeHTML(dateText(t.createdAt))}</p>
+
 ${statusHTML(t.status)}
-</div>`).join("");
+</div>
+`).join("");
 }
 }
 
 /* NAVIGATION */
+
 window.tab=function(id,button){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.remove("active");
+});
+
 el(id).classList.add("active");
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+
+document.querySelectorAll("nav button").forEach(b=>{
+b.classList.remove("active");
+});
+
 button.classList.add("active");
+
 if(id==="bank")loadBankDetails();
 if(id==="history")renderHistory();
 };
 
 /* PROFILE */
+
 window.openDetail=function(type){
-document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
+document.querySelectorAll("#profile > .menu").forEach(x=>{
+x.style.display="none";
+});
+
 el("detail").style.display="block";
+
 let html="";
-if(type==="personal")html="<h3>Personal Details</h3><p>"+escapeHTML(auth.currentUser?.displayName||"Name not provided")+"</p><p>"+escapeHTML(auth.currentUser?.email||"")+"</p>";
-if(type==="kyc")html="<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
-if(type==="government")html="<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
-if(type==="referral")html="<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
-if(type==="team")html="<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
-if(type==="settings")html="<h3>Settings</h3><p>Account email: "+escapeHTML(auth.currentUser?.email||"")+"</p>";
-if(type==="support")html="<h3>Contact Support</h3><p>Customer chat is currently unavailable.</p>";
+
+if(type==="personal"){
+html="<h3>Personal Details</h3><p>"+
+escapeHTML(auth.currentUser?.displayName||"Name not provided")+
+"</p><p>"+escapeHTML(auth.currentUser?.email||"")+"</p>";
+}
+
+if(type==="kyc"){
+html="<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
+}
+
+if(type==="government"){
+html="<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
+}
+
+if(type==="referral"){
+html="<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
+}
+
+if(type==="team"){
+html="<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
+}
+
+if(type==="settings"){
+html="<h3>Settings</h3><p>Account email: "+
+escapeHTML(auth.currentUser?.email||"")+"</p>";
+}
+
+if(type==="support"){
+html="<h3>Contact Support</h3><p>Customer support details are not currently connected.</p>";
+}
+
 el("detailContent").innerHTML=html;
 };
+
 window.backProfile=function(){
 el("detail").style.display="none";
-document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
+
+document.querySelectorAll("#profile > .menu").forEach(x=>{
+x.style.display="block";
+});
 };
-window.logout=async function(){try{await signOut(auth);}catch(e){alert(e.message);}};
+
+window.logout=async function(){
+try{
+await signOut(auth);
+}catch(e){
+alert(e.message);
+}
+};
+
 </script>
 </body>
 </html>
