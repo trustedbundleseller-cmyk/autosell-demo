@@ -45,8 +45,6 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .authbox{background:white;padding:22px;border-radius:14px;box-shadow:0 2px 10px #0001}
 .authbox button{width:100%;margin:5px 0}
 #appArea{display:none}
-.packageCard{background:white;padding:14px;border-radius:12px;border:1px solid #dce4ed;margin:9px 0;overflow-wrap:anywhere}
-.packagePrice{font-size:23px;font-weight:bold;color:#174b78;margin:8px 0}
 #creditsArea{display:none;margin-top:14px}
 .empty{padding:15px;background:white;border-radius:10px;color:#758399;font-size:13px;overflow-wrap:anywhere}
 .depositBtn{background:#fff;color:#1768b5;margin-top:12px;width:100%;font-size:14px}
@@ -59,6 +57,10 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .historyTabs button{flex:1;background:#e5edf5;color:#174b78}
 .historyTabs button.active{background:#1768b5;color:white}
 .historyItem{background:white;border:1px solid #e1e6ed;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
+.packageCard{background:white;padding:14px;border-radius:12px;border:1px solid #dce4ed;margin:9px 0;overflow-wrap:anywhere}
+.packagePrice{font-size:23px;font-weight:bold;color:#174b78;margin:8px 0}
+.depositPreview{background:#eef6ff;border:1px solid #dce8f5;border-radius:12px;padding:14px;margin:12px 0}
+.depositPreview strong{font-size:25px;color:#16834a;display:block;margin-top:8px}
 </style>
 </head>
 
@@ -116,10 +118,48 @@ Select a product and press BUY PRODUCT to place an order using your available wa
 
 <div id="creditsArea" class="item">
 <button class="smallbtn" onclick="closeCredits()">← Back</button>
-<h2>BUY CREDITS / DEPOSIT</h2>
-<p class="muted">Choose your preferred credit package.</p>
-<div id="creditPackages">
-<p class="muted">Loading packages...</p>
+
+<h2>DEPOSIT CREDITS</h2>
+<p class="muted">Enter the amount you want to deposit.</p>
+
+<label>Deposit Amount (₹)</label>
+<input
+id="customDepositAmount"
+type="number"
+inputmode="numeric"
+min="100"
+max="50000"
+step="1"
+placeholder="Minimum ₹100"
+oninput="calculateDepositCredits()"
+>
+
+<div class="depositPreview">
+<span class="muted">YOU WILL RECEIVE</span>
+<strong id="customCreditPreview">0 Credits</strong>
+<p class="muted">Conversion: ₹1 = 1 Credit</p>
+</div>
+
+<label>Your Full Name</label>
+<input id="depositName" maxlength="100" placeholder="Enter your full name">
+
+<label>10 Digit Mobile Number</label>
+<input
+id="depositPhone"
+type="tel"
+inputmode="numeric"
+maxlength="10"
+placeholder="Enter mobile number"
+>
+
+<button id="customDepositButton" class="buy" onclick="startCustomDeposit()">
+CONTINUE TO PAYMENT
+</button>
+
+<p id="depositMessage" class="muted"></p>
+
+<div class="notice">
+Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after successful payment confirmation.
 </div>
 </div>
 </section>
@@ -260,13 +300,11 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 
 let stopWallet=null;
-let stopPackages=null;
 let stopProducts=null;
 let stopOrders=null;
 let stopTransactions=null;
 let orderTimerInterval=null;
 
-let currentPackages=[];
 let currentProducts=[];
 let currentOrders=[];
 let currentTransactions=[];
@@ -276,7 +314,11 @@ const el=id=>document.getElementById(id);
 
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
 }[c]));
 }
 
@@ -355,7 +397,6 @@ el("memberEmail").textContent=user.email||"Customer";
 
 loadProducts();
 listenWallet();
-listenPackages();
 listenMyOrders();
 listenTransactions();
 loadBankDetails();
@@ -364,15 +405,14 @@ loadBankDetails();
 el("authScreen").style.display="block";
 el("appArea").style.display="none";
 
-[stopWallet,stopPackages,stopProducts,stopOrders,stopTransactions].forEach(fn=>{
+[stopWallet,stopProducts,stopOrders,stopTransactions].forEach(fn=>{
 if(fn)fn();
 });
 
-stopWallet=stopPackages=stopProducts=stopOrders=stopTransactions=null;
+stopWallet=stopProducts=stopOrders=stopTransactions=null;
 
 if(orderTimerInterval)clearInterval(orderTimerInterval);
 
-currentPackages=[];
 currentProducts=[];
 currentOrders=[];
 currentTransactions=[];
@@ -564,21 +604,14 @@ const sold=p.stock<=0;
 return `
 <div class="card">
 <div class="photo">📦</div>
-
 <div class="name">${escapeHTML(p.name)}</div>
-
 <div class="info">
 ${sold?"Out of stock":"Available stock: "+p.stock.toLocaleString("en-IN")}
 </div>
-
-<div class="price">
-${p.price.toLocaleString("en-IN")} Credits
-</div>
-
+<div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
 <div class="creditOut">
 Credit Out: ${p.creditOut.toLocaleString("en-IN")} Credits
 </div>
-
 <button class="buy" ${sold?"disabled":""}
 onclick="buyProduct('${escapeHTML(p.id)}',this)">
 ${sold?"OUT OF STOCK":"BUY PRODUCT"}
@@ -733,15 +766,10 @@ const timer=end===null
 return `
 <div class="historyItem">
 <b>${escapeHTML(o.productName||"Product Order")}</b>
-
 <p class="orderMeta">Order ID: ${escapeHTML(o.orderId||o.id)}</p>
-
 <p><b>Amount:</b> ${Number(o.amount||0).toLocaleString("en-IN")} Credits</p>
-
 <p><b>Date:</b> ${escapeHTML(dateText(o.createdAt))}</p>
-
 ${statusHTML(o.status)}
-
 ${completed
 ?'<p class="muted">Your order has been completed by Admin.</p>'
 :`
@@ -792,85 +820,34 @@ node.classList.toggle("finished",remain<=0);
 });
 }
 
-/* CREDIT PACKAGES */
+/* CUSTOM DEPOSIT - ₹1 = 1 CREDIT */
 
-function parseNum(v){
-if(typeof v==="number")return v;
-
-if(typeof v==="string"){
-return Number(v.replace(/[₹,\s]/g,""));
-}
-
-return NaN;
-}
-
-function field(d,name){
-const k=Object.keys(d).find(
-x=>x.toLowerCase()===name.toLowerCase()
-);
-
-return k===undefined?undefined:d[k];
-}
-
-function listenPackages(){
-if(stopPackages)stopPackages();
-
-stopPackages=onSnapshot(collection(db,"creditPackages"),snap=>{
-currentPackages=[];
-
-snap.forEach(item=>{
-const d=item.data();
-
-const amount=parseNum(field(d,"amount"));
-const credits=parseNum(field(d,"credits"));
-const active=field(d,"active")===true;
+window.calculateDepositCredits=function(){
+const input=el("customDepositAmount");
+const amount=Number(input.value);
 
 if(
-Number.isFinite(amount)&&amount>0&&
-Number.isFinite(credits)&&credits>0&&active
+input.value.trim()==="" ||
+!Number.isSafeInteger(amount) ||
+amount<100 ||
+amount>50000
 ){
-currentPackages.push({
-id:item.id,
-name:field(d,"name")||credits+" Credits",
-amount,
-credits
-});
-}
-});
-
-if(!currentPackages.some(p=>p.id==="package100")){
-currentPackages.push({
-id:"package100",
-name:"100 Credits",
-amount:100,
-credits:100
-});
+el("customCreditPreview").textContent="0 Credits";
+return;
 }
 
-currentPackages.sort((a,b)=>a.amount-b.amount);
-renderPackages();
-
-},e=>{
-el("creditPackages").innerHTML=
-'<div class="empty">Package error: '+escapeHTML(e.message)+'</div>';
-});
-}
-
-function renderPackages(){
-el("creditPackages").innerHTML=currentPackages.map(p=>`
-<div class="packageCard">
-<b>${escapeHTML(p.name)}</b>
-<div class="packagePrice">₹${p.amount.toLocaleString("en-IN")}</div>
-<p>${p.credits.toLocaleString("en-IN")} Credits</p>
-<button class="buy" onclick="buyCreditPackage('${escapeHTML(p.id)}',this)">
-CONTINUE TO PAYMENT
-</button>
-</div>
-`).join("");
-}
+el("customCreditPreview").textContent=
+amount.toLocaleString("en-IN")+" Credits";
+};
 
 window.openCredits=function(){
 el("creditsArea").style.display="block";
+
+const user=auth.currentUser;
+if(user){
+el("depositName").value=user.displayName||"";
+}
+
 el("creditsArea").scrollIntoView({behavior:"smooth"});
 };
 
@@ -878,37 +855,44 @@ window.closeCredits=function(){
 el("creditsArea").style.display="none";
 };
 
-window.buyCreditPackage=async function(packageId,button){
+window.startCustomDeposit=async function(){
 const user=auth.currentUser;
+const button=el("customDepositButton");
+const message=el("depositMessage");
 
 if(!user){
-alert("Please login first.");
+message.textContent="Please login first.";
 return;
 }
 
-const p=currentPackages.find(x=>x.id===packageId);
+const rawAmount=el("customDepositAmount").value.trim();
+const amount=Number(rawAmount);
+const name=el("depositName").value.trim();
+const phone=el("depositPhone").value.replace(/\D/g,"");
 
-if(!p){
-alert("Package not available.");
+if(
+rawAmount==="" ||
+!Number.isSafeInteger(amount) ||
+amount<100 ||
+amount>50000
+){
+message.textContent="Enter an amount between ₹100 and ₹50,000.";
 return;
 }
 
-const name=user.displayName||prompt("Enter your full name:");
-
-if(!name||!name.trim()){
-alert("Enter your name.");
+if(!name||name.length>100){
+message.textContent="Enter your full name.";
 return;
 }
 
-const phone=prompt("Enter your 10 digit mobile number:");
-
-if(!phone||!/^[0-9]{10}$/.test(phone.trim())){
-alert("Enter valid 10 digit mobile number.");
+if(!/^[0-9]{10}$/.test(phone)){
+message.textContent="Enter a valid 10 digit mobile number.";
 return;
 }
 
 button.disabled=true;
 button.textContent="PLEASE WAIT...";
+message.textContent="Creating your payment...";
 
 try{
 const token=await user.getIdToken(true);
@@ -920,26 +904,28 @@ headers:{
 "Authorization":"Bearer "+token
 },
 body:JSON.stringify({
-packageId,
-payinName:name.trim(),
-payinPhone:phone.trim()
+amount:amount,
+payinName:name,
+payinPhone:phone
 })
 });
 
 const result=await response.json();
 
 if(!response.ok||!result.success||!result.cashierUrl){
-throw new Error(result.message||"Payment could not be started.");
+throw new Error(result.message||"Unable to create payment.");
 }
 
 if(!/^https:\/\//i.test(result.cashierUrl)){
 throw new Error("Invalid payment URL.");
 }
 
+message.textContent="Opening secure payment page...";
 location.assign(result.cashierUrl);
 
-}catch(e){
-alert(e.message);
+}catch(error){
+console.error("CUSTOM DEPOSIT ERROR:",error);
+message.textContent=error.message||"Payment creation failed.";
 button.disabled=false;
 button.textContent="CONTINUE TO PAYMENT";
 }
@@ -1012,15 +998,10 @@ return;
 el("historyList").innerHTML=currentTransactions.map(t=>`
 <div class="historyItem">
 <b>Credit Purchase</b>
-
 <p><b>Transaction ID:</b> ${escapeHTML(t.id)}</p>
-
 <p><b>Amount:</b> ₹${Number(t.amount||0).toLocaleString("en-IN")}</p>
-
 <p><b>Credits:</b> ${Number(t.credits||0).toLocaleString("en-IN")}</p>
-
 <p><b>Date:</b> ${escapeHTML(dateText(t.createdAt))}</p>
-
 ${statusHTML(t.status)}
 </div>
 `).join("");
@@ -1107,5 +1088,6 @@ alert(e.message);
 }
 };
 </script>
+
 </body>
 </html>
