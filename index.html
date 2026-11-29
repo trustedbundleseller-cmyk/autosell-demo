@@ -24,6 +24,13 @@ h3{font-size:16px}
 .info{font-size:13px;margin:8px 0}
 .price{font-size:20px;font-weight:bold;color:#174b78;margin:8px 0}
 .creditOut{font-size:16px;font-weight:bold;color:#16834a;margin:8px 0}
+.creditOutTime{
+  font-size:11px;
+  color:#758399;
+  margin-top:-5px;
+  margin-bottom:8px;
+  font-weight:normal;
+}
 button{border:0;border-radius:8px;background:#1768b5;color:white;padding:11px 14px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
 .buy{width:100%;margin-top:10px}
@@ -611,6 +618,9 @@ ${sold?"Out of stock":"Available stock: "+p.stock.toLocaleString("en-IN")}
 <div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
 <div class="creditOut">
 Credit Out: ${p.creditOut.toLocaleString("en-IN")} Credits
+</div>
+<div class="creditOutTime">
+Within 1 hour
 </div>
 <button class="buy" ${sold?"disabled":""}
 onclick="buyProduct('${escapeHTML(p.id)}',this)">
