@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,61 +8,85 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#fff;font-family:Arial}
-header{padding:18px;background:#141c30;font-size:21px;font-weight:bold}
+:root{
+--yellow:#F7D64A;
+--gold:#D6A900;
+--navy:#24354B;
+--navy-dark:#192A40;
+--white:#FFFFFF;
+--bg:#F5F7FA;
+--text:#24354B;
+--muted:#718096;
+--border:#E2E8F0;
+--green:#15966C;
+--red:#D64545;
+}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:20px;background:var(--navy);color:white;font-size:21px;font-weight:bold;border-bottom:5px solid var(--yellow)}
 main{max-width:1200px;margin:auto;padding:16px}
-.card{background:#141c30;padding:18px;margin:14px 0;border:1px solid #293650;border-radius:12px}
-input,select,textarea{width:100%;padding:13px;margin:8px 0;background:#0b1020;color:white;border:1px solid #40516e;border-radius:8px}
-button{padding:11px 14px;background:#087b61;color:white;border:0;border-radius:8px;margin:4px;cursor:pointer}
+.card{background:white;padding:18px;margin:14px 0;border:1px solid var(--border);border-radius:14px;box-shadow:0 3px 12px rgba(36,53,75,.06)}
+h2,h3{color:var(--navy)}
+p{line-height:1.5}
+input,select,textarea{width:100%;padding:13px;margin:8px 0;background:white;color:var(--navy);border:1px solid #CBD5E1;border-radius:9px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(247,214,74,.25)}
+input[type=checkbox]{accent-color:var(--gold)}
+button{padding:11px 15px;background:var(--yellow);color:var(--navy);border:1px solid var(--gold);border-radius:9px;margin:4px;font-weight:bold;cursor:pointer;transition:.2s}
+button:hover{background:#F1C928;transform:translateY(-1px)}
 button:disabled{opacity:.45;cursor:not-allowed}
-.secondary{background:#40516e}
-.danger{background:#a52b3b}
-nav{display:flex;flex-wrap:wrap;gap:5px;margin:15px 0}
-nav button{background:#263854}
-nav button.active{background:#087b61}
+.secondary{background:var(--navy);color:white;border-color:var(--navy)}
+.secondary:hover{background:var(--navy-dark)}
+.danger{background:#D64545;color:white;border-color:#C53030}
+.danger:hover{background:#B83232}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0;padding:10px;background:white;border:1px solid var(--border);border-radius:12px}
+nav button{background:#E9EEF5;color:var(--navy);border:1px solid #D5DDE8}
+nav button.active{background:var(--yellow);color:var(--navy);border-color:var(--gold)}
 .panel{display:none}
 .panel.active{display:block}
-small{color:#aab7ce}
+small{color:var(--muted)}
 #app{display:none}
-#message{color:#ffb6b6;white-space:pre-wrap}
-.staff,.product,.order,.customer-card{border:1px solid #40516e;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+#message{color:var(--red);white-space:pre-wrap}
+.staff,.product,.order,.customer-card{border:1px solid var(--border);padding:13px;border-radius:11px;margin:10px 0;overflow-wrap:anywhere;background:white}
 .preview{max-width:240px;max-height:240px;display:block;margin:12px auto;border-radius:10px}
-.notice{padding:12px;background:#352b16;border:1px solid #79612b;border-radius:8px;color:#ffe3a1}
+.notice{padding:13px;background:#FFF8D8;border:1px solid #E8CC55;border-radius:9px;color:#69520A}
 .order h3{margin-top:0}
-.pending{color:#ffd166;font-weight:bold}
-.completed{color:#48df9b;font-weight:bold}
-.timer{font-size:17px;font-weight:bold;color:#ffd166}
-.expired{color:#ff7777!important}
-.bank-section{margin-top:16px;padding:12px;background:#0b1020;border:1px solid #087b61;border-radius:9px}
-.bank-section h3{color:#48df9b}
-.bank-section p{overflow-wrap:anywhere;line-height:1.5;margin:9px 0}
-.bank-label{color:#aab7ce}
-.bank-value{color:white;font-weight:bold}
-label{display:block;margin-top:10px;color:#aab7ce}
-.order.expired-order{border-color:#a52b3b}
 .order-columns{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:12px}
-.time-column{background:#0b1020;border:1px solid #40516e;border-radius:10px;padding:10px;min-width:220px;min-height:120px}
-.time-column h3{margin:5px 0 12px;font-size:17px}
-.column-count{color:#aab7ce;font-size:12px}
-.time-column .order{background:#141c30;margin:10px 0}
-.time-column.expired-column{border-color:#a52b3b}
-.time-column.completed-column{border-color:#087b61}
-.column-empty{color:#71819d;font-size:13px;padding:8px}
-.live-status{color:#48df9b;font-size:13px}
-.customer-card{background:#0b1020}
-.customer-card h3{margin:5px 0}
-.customer-meta{color:#aab7ce;font-size:13px;overflow-wrap:anywhere}
-.customer-balance{font-size:20px;color:#48df9b;font-weight:bold}
+.time-column{background:#F8FAFC;border:1px solid var(--border);border-radius:11px;padding:11px;min-width:220px;min-height:120px}
+.time-column h3{margin:5px 0 12px;font-size:17px;color:var(--navy)}
+.column-count{color:var(--muted);font-size:12px}
+.time-column .order{background:white;margin:10px 0}
+.time-column.expired-column{border-color:#D64545}
+.time-column.completed-column{border-color:var(--green)}
+.column-empty{color:#94A3B8;font-size:13px;padding:8px}
+.live-status{color:var(--green);font-size:13px;font-weight:bold}
+.pending{color:#B77900;font-weight:bold}
+.completed{color:var(--green);font-weight:bold}
+.timer{font-size:17px;font-weight:bold;color:#B77900}
+.expired{color:var(--red)!important}
+.bank-section{margin-top:16px;padding:12px;background:#F8FAFC;border:1px solid var(--gold);border-radius:9px}
+.bank-section h3{color:var(--green)}
+.bank-section p{overflow-wrap:anywhere;line-height:1.5;margin:9px 0}
+.bank-label{color:var(--muted)}
+.bank-value{color:var(--navy);font-weight:bold}
+label{display:block;margin-top:10px;color:var(--navy);font-weight:bold}
+.order.expired-order{border-color:var(--red)}
+.customer-card{background:white}
+.customer-card h3{margin:5px 0;color:var(--navy)}
+.customer-meta{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.customer-balance{font-size:20px;color:var(--green);font-weight:bold}
 .customer-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .customer-actions button{margin:2px}
-.detail-box{background:#0b1020;border:1px solid #40516e;border-radius:9px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
-.detail-row{padding:7px 0;border-bottom:1px solid #293650}
+.detail-box{background:#F8FAFC;border:1px solid var(--border);border-radius:9px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+.detail-row{padding:8px 0;border-bottom:1px solid var(--border)}
 .detail-row:last-child{border:0}
-.history-item{background:#0b1020;border:1px solid #40516e;border-radius:8px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
-.blocked-text{color:#ff7777;font-weight:bold}
-.active-text{color:#48df9b;font-weight:bold}
+.history-item{background:white;border:1px solid var(--border);border-radius:9px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+.blocked-text{color:var(--red);font-weight:bold}
+.active-text{color:var(--green);font-weight:bold}
+hr{border:0;border-top:1px solid var(--border);margin:18px 0}
 @media(max-width:700px){
+main{padding:10px}
+.card{padding:14px}
 .order-columns{grid-template-columns:repeat(4,240px)}
+nav button{flex:1 1 auto}
 }
 </style>
 </head>
@@ -414,7 +439,10 @@ const role=document.createElement("select");
 ["finance_manager","Finance Manager"]
 ].forEach(([v,l])=>{
 const o=document.createElement("option");
-o.value=v;o.textContent=l;o.selected=data.role===v;role.appendChild(o);
+o.value=v;
+o.textContent=l;
+o.selected=data.role===v;
+role.appendChild(o);
 });
 const save=document.createElement("button");
 save.textContent="Save Role";
@@ -664,7 +692,7 @@ result.orders.forEach(order=>{
 const item=document.createElement("div");
 item.className="history-item";
 const title=document.createElement("strong");
-title.textContent=order.productName;
+title.textContent=order.productName||"Product";
 item.appendChild(title);
 addDetailRow(item,"Order ID",order.id);
 addDetailRow(item,"Amount","₹"+order.amount);
@@ -712,7 +740,6 @@ deductButton.textContent="Deduct Credits";
 deductButton.className="danger";
 deductButton.onclick=()=>adjustCustomerCredits(uid,"deduct");
 
-/* BLOCK / UNBLOCK BUTTON */
 const blockButton=document.createElement("button");
 blockButton.textContent=customer.disabled?"Unblock Customer":"Block Customer";
 blockButton.className=customer.disabled?"secondary":"danger";
@@ -758,7 +785,7 @@ await viewCustomerDetails(uid);
 }catch(e){alert("Credit adjustment failed: "+e.message);}
 }
 
-/* UPDATED BLOCK / UNBLOCK FUNCTION */
+/* BLOCK / UNBLOCK */
 async function changeCustomerBlock(uid,blocked,button){
 const action=blocked?"BLOCK":"UNBLOCK";
 if(!confirm("Are you sure you want to "+action+" this customer?"))return;
@@ -779,7 +806,6 @@ if(!result.success){
 throw new Error(result.message||"Customer status update failed");
 }
 
-/* Update local customer status immediately */
 customerCache=customerCache.map(customer=>{
 if(customer.uid===uid){
 return {...customer,disabled:blocked};
@@ -787,14 +813,12 @@ return {...customer,disabled:blocked};
 return customer;
 });
 
-/* Update button label immediately */
 if(button){
 button.disabled=false;
 button.textContent=blocked?"Unblock Customer":"Block Customer";
 button.className=blocked?"secondary":"danger";
 }
 
-/* Refresh list and details from server */
 await loadCustomers(true);
 
 if($("customerDetails").style.display!=="none"){
@@ -1016,6 +1040,7 @@ snapshot.forEach(item=>liveOrders.push({id:item.id,...item.data()}));
 renderOrders();
 $("ordersLiveStatus").textContent="● LIVE — Orders automatically updating";
 },error=>{
+ordersUnsubscribe=null;
 $("ordersLiveStatus").textContent="Live order error: "+error.message;
 $("ordersMessage").textContent="Could not load orders: "+error.message;
 });
