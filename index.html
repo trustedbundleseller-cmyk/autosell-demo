@@ -9,52 +9,12 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif;padding-bottom:85px}
-
-header{
-background:#102b49;
-color:white;
-padding:18px;
-font-size:21px;
-font-weight:bold;
-display:flex;
-justify-content:space-between;
-align-items:center;
-}
-
-/* TELEGRAM BUTTONS - EQUAL WIDTH */
-.top-support-links{
-display:flex;
-width:100%;
-gap:6px;
-padding:7px 10px;
-background:#102b49;
-justify-content:space-between;
-}
-
-.top-support-links a{
-flex:1;
-min-width:0;
-display:flex;
-align-items:center;
-justify-content:center;
-gap:5px;
-padding:8px 3px;
-border-radius:7px;
-color:white;
-text-decoration:none;
-font-size:11px;
-font-weight:bold;
-white-space:nowrap;
-}
-
-.top-support-links .link-icon{
-font-size:15px;
-flex-shrink:0;
-}
-
+header{background:#102b49;color:white;padding:18px;font-size:21px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+.top-support-links{display:flex;width:100%;gap:6px;padding:7px 10px;background:#102b49;justify-content:space-between}
+.top-support-links a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 3px;border-radius:7px;color:white;text-decoration:none;font-size:11px;font-weight:bold;white-space:nowrap}
+.top-support-links .link-icon{font-size:15px;flex-shrink:0}
 .top-support-links a:first-child{background:#229ED9}
 .top-support-links a:last-child{background:#16834a}
-
 main{max-width:700px;margin:auto;padding:14px}
 .page{display:none}
 .page.active{display:block}
@@ -105,7 +65,7 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .historyItem{background:white;border:1px solid #e1e6ed;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
 .depositPreview{background:#eef6ff;border:1px solid #dce8f5;border-radius:12px;padding:14px;margin:12px 0}
 .depositPreview strong{font-size:25px;color:#16834a;display:block;margin-top:8px}
-
+.bankRequired{background:#fff3dc;border:1px solid #f0d49c;color:#76530b;padding:12px;border-radius:9px;font-size:13px;margin:12px 0}
 @media(max-width:360px){
 .top-support-links{gap:4px;padding:7px 5px}
 .top-support-links a{font-size:10px;gap:3px;padding:8px 2px}
@@ -126,7 +86,6 @@ SHURAKSHA LIFE
 <span class="link-icon">✈️</span>
 <span>Suraksha Life Group</span>
 </a>
-
 <a href="https://t.me/withdrawsuport" target="_blank" rel="noopener noreferrer">
 <span class="link-icon">💬</span>
 <span>Withdraw Support</span>
@@ -137,16 +96,12 @@ SHURAKSHA LIFE
 <div class="authbox">
 <h2>Welcome to SHURAKSHA LIFE</h2>
 <p class="muted">Create an account or login to continue.</p>
-
 <label>Your Name</label>
 <input id="signupName" placeholder="Enter your name">
-
 <label>Email Address</label>
 <input id="authEmail" type="email" placeholder="Enter email">
-
 <label>Password</label>
 <input id="authPassword" type="password" placeholder="Enter password">
-
 <button onclick="loginUser()">LOGIN</button>
 <button onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
 <p id="authMessage" class="muted"></p>
@@ -182,25 +137,19 @@ Select a product and press BUY PRODUCT to place an order using your available wa
 <button class="smallbtn" onclick="closeCredits()">← Back</button>
 <h2>DEPOSIT CREDITS</h2>
 <p class="muted">Enter the amount you want to deposit.</p>
-
 <label>Deposit Amount (₹)</label>
 <input id="customDepositAmount" type="number" inputmode="numeric" min="100" max="50000" step="1" placeholder="Minimum ₹100" oninput="calculateDepositCredits()">
-
 <div class="depositPreview">
 <span class="muted">YOU WILL RECEIVE</span>
 <strong id="customCreditPreview">0 Credits</strong>
 <p class="muted">Conversion: ₹1 = 1 Credit</p>
 </div>
-
 <label>Your Full Name</label>
 <input id="depositName" maxlength="80" placeholder="Enter your full name">
-
 <label>10 Digit Mobile Number</label>
 <input id="depositPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter mobile number">
-
 <button id="customDepositButton" class="buy" onclick="startCustomDeposit()">CONTINUE TO PAYMENT</button>
 <p id="depositMessage" class="muted"></p>
-
 <div class="notice">
 Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after successful payment confirmation.
 </div>
@@ -223,6 +172,10 @@ Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after 
 Enter your own bank details and UPI ID. These details are saved for company records and can be viewed by Super Admin. This form does not transfer money. Never enter your UPI PIN, OTP or password.
 </div>
 
+<div class="bankRequired" id="bankRequiredNotice" style="display:none">
+Bank details are required before you can purchase a product. Please complete and save the form below.
+</div>
+
 <div class="item">
 <h3>Bank Account Details</h3>
 <label>Account Holder Name</label>
@@ -233,15 +186,12 @@ Enter your own bank details and UPI ID. These details are saved for company reco
 <input id="bankAccount" inputmode="numeric" maxlength="34" placeholder="Enter account number">
 <label>IFSC Code</label>
 <input id="bankIFSC" maxlength="11" placeholder="Example: SBIN0001234" style="text-transform:uppercase">
-
 <hr>
 <h3>Select Your UPI App</h3>
-
 <label class="radioOption"><input type="radio" name="upiProvider" value="Paytm Business UPI">Paytm Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="PhonePe Business UPI">PhonePe Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="Google Pay Business UPI">Google Pay Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="BharatPe Business UPI">BharatPe Business UPI</label>
-
 <label>Your UPI ID</label>
 <input id="bankUPI" maxlength="100" placeholder="example@upi">
 <button id="saveBankButton" class="buy" onclick="saveBankDetails()">SAVE BANK / UPI DETAILS</button>
@@ -255,7 +205,6 @@ Enter your own bank details and UPI ID. These details are saved for company reco
 <b id="memberEmail">Customer Account</b>
 <p class="muted">Signed in to SHURAKSHA LIFE</p>
 </div>
-
 <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
 <button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
 <button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
@@ -263,8 +212,7 @@ Enter your own bank details and UPI ID. These details are saved for company reco
 <button class="menu" onclick="openDetail('team')">My Team　›</button>
 <button class="menu" onclick="openDetail('settings')">Settings　›</button>
 <button class="menu" onclick="openDetail('support')">Contact Support　›</button>
-<button class="menu" onclick="logout()">Logout　›</button>
-
+<button class="menu" onclick="openDetail('logout')">Logout　›</button>
 <div id="detail" class="item" style="display:none">
 <button class="smallbtn" onclick="backProfile()">← Back</button>
 <div id="detailContent"></div>
@@ -409,7 +357,9 @@ loadBankDetails();
 }else{
 el("authScreen").style.display="block";
 el("appArea").style.display="none";
-[stopWallet,stopProducts,stopOrders,stopTransactions].forEach(fn=>{if(fn)fn();});
+[stopWallet,stopProducts,stopOrders,stopTransactions].forEach(fn=>{
+if(fn)fn();
+});
 stopWallet=stopProducts=stopOrders=stopTransactions=null;
 if(orderTimerInterval)clearInterval(orderTimerInterval);
 currentProducts=[];
@@ -418,14 +368,34 @@ currentTransactions=[];
 }
 });
 
-/* BANK / UPI */
+/* BANK DETAILS CHECK */
+
+async function checkBankDetails(user){
+const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
+
+if(!snap.exists())return false;
+
+const d=snap.data();
+
+return !!(
+d.accountHolderName &&
+d.bankName &&
+/^[0-9]{6,34}$/.test(String(d.accountNumber||"")) &&
+/^[A-Z]{4}0[A-Z0-9]{6}$/.test(String(d.ifsc||"").toUpperCase())
+);
+}
+
+/* BANK / UPI SAVE */
 
 window.saveBankDetails=async function(){
 const user=auth.currentUser;
 const message=el("bankMessage");
 const button=el("saveBankButton");
 
-if(!user){message.textContent="Please login first.";return;}
+if(!user){
+message.textContent="Please login first.";
+return;
+}
 
 const accountHolderName=el("bankHolder").value.trim();
 const bankName=el("bankName").value.trim();
@@ -436,25 +406,53 @@ const rawUPI=el("bankUPI").value.trim();
 const selected=document.querySelector('input[name="upiProvider"]:checked');
 const provider=selected?selected.value:"";
 
-if(!accountHolderName||accountHolderName.length>100){message.textContent="Enter a valid account holder name.";return;}
-if(!bankName||bankName.length>100){message.textContent="Enter a valid bank name.";return;}
-if(!/^[0-9]{6,34}$/.test(accountNumber)){message.textContent="Account number must contain 6 to 34 digits.";return;}
-if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){message.textContent="Enter a valid 11-character IFSC code.";return;}
-if(rawUPI&&!provider){message.textContent="Please select your UPI app.";return;}
-if(provider&&!rawUPI){message.textContent="Please enter your UPI ID.";return;}
+if(!accountHolderName||accountHolderName.length>100){
+message.textContent="Enter a valid account holder name.";
+return;
+}
+if(!bankName||bankName.length>100){
+message.textContent="Enter a valid bank name.";
+return;
+}
+if(!/^[0-9]{6,34}$/.test(accountNumber)){
+message.textContent="Account number must contain 6 to 34 digits.";
+return;
+}
+if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){
+message.textContent="Enter a valid 11-character IFSC code.";
+return;
+}
+if(rawUPI&&!provider){
+message.textContent="Please select your UPI app.";
+return;
+}
+if(provider&&!rawUPI){
+message.textContent="Please enter your UPI ID.";
+return;
+}
 if(rawUPI&&!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
-message.textContent="Enter a valid UPI ID.";return;
+message.textContent="Enter a valid UPI ID.";
+return;
 }
 
 const storedUPI=rawUPI?(provider+" | "+rawUPI):"";
+
 button.disabled=true;
 button.textContent="SAVING...";
 
 try{
 await setDoc(doc(db,"payoutProfiles",user.uid),{
-accountHolderName,bankName,accountNumber,ifsc,upiId:storedUPI,updatedAt:serverTimestamp()
+accountHolderName,
+bankName,
+accountNumber,
+ifsc,
+upiId:storedUPI,
+updatedAt:serverTimestamp()
 });
+
 message.textContent="Bank and UPI details saved successfully.";
+el("bankRequiredNotice").style.display="none";
+
 }catch(e){
 console.error(e);
 message.textContent="Unable to save: "+e.message;
@@ -470,11 +468,14 @@ if(!user)return;
 
 try{
 const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
+
 if(!snap.exists()){
 el("bankMessage").textContent="No saved bank details. Please enter your details.";
 return;
 }
+
 const d=snap.data();
+
 el("bankHolder").value=d.accountHolderName||"";
 el("bankName").value=d.bankName||"";
 el("bankAccount").value=d.accountNumber||"";
@@ -482,6 +483,7 @@ el("bankIFSC").value=d.ifsc||"";
 
 const stored=d.upiId||"";
 const split=stored.indexOf(" | ");
+
 if(split>=0){
 const provider=stored.slice(0,split);
 el("bankUPI").value=stored.slice(split+3);
@@ -490,7 +492,9 @@ if(radio)radio.checked=true;
 }else{
 el("bankUPI").value=stored;
 }
+
 el("bankMessage").textContent="Saved details loaded. You can update them.";
+
 }catch(e){
 console.error(e);
 el("bankMessage").textContent="Unable to load details: "+e.message;
@@ -503,16 +507,27 @@ function loadProducts(){
 if(stopProducts)stopProducts();
 
 const q=query(collection(db,"products"),where("active","==",true));
+
 stopProducts=onSnapshot(q,snap=>{
 currentProducts=[];
+
 snap.forEach(item=>{
 const d=item.data();
+
 if(typeof d.name==="string"&&Number.isSafeInteger(d.price)&&d.price>0&&Number.isSafeInteger(d.stock)&&d.stock>=0){
 const creditOut=d.creditOut??d.creditout??d.credit_out??d.creditsOut??0;
-currentProducts.push({id:item.id,name:d.name,price:d.price,creditOut:Number(creditOut),stock:d.stock});
+currentProducts.push({
+id:item.id,
+name:d.name,
+price:d.price,
+creditOut:Number(creditOut),
+stock:d.stock
+});
 }
 });
+
 renderProducts();
+
 },e=>{
 console.error(e);
 el("homeProducts").innerHTML='<div class="empty">Unable to load products: '+escapeHTML(e.message)+'</div>';
@@ -527,6 +542,7 @@ return;
 
 el("homeProducts").innerHTML=currentProducts.map(p=>{
 const sold=p.stock<=0;
+
 return `
 <div class="card">
 <div class="photo">📦</div>
@@ -542,46 +558,107 @@ ${sold?"OUT OF STOCK":"BUY PRODUCT"}
 }).join("");
 }
 
-/* PRODUCT ORDER */
+/* PRODUCT ORDER - BANK DETAILS REQUIRED */
 
 window.buyProduct=async function(productId,button){
+
 const user=auth.currentUser;
-if(!user){alert("Please login first.");return;}
+
+if(!user){
+alert("Please login first.");
+return;
+}
 
 const p=currentProducts.find(x=>x.id===productId);
-if(!p){alert("Product unavailable. Refresh and try again.");return;}
 
-if(!confirm("Buy "+p.name+" for "+p.price.toLocaleString("en-IN")+" Credits?"))return;
+if(!p){
+alert("Product unavailable. Refresh and try again.");
+return;
+}
 
 button.disabled=true;
-button.textContent="PLACING ORDER...";
+button.textContent="CHECKING BANK DETAILS...";
 
 try{
+
+// Verify saved bank account details first
+let bankReady=false;
+
+try{
+bankReady=await checkBankDetails(user);
+}catch(error){
+throw new Error("Unable to verify bank details. Please try again.");
+}
+
+if(!bankReady){
+
+el("bankRequiredNotice").style.display="block";
+
+alert("Before buying your first product, please complete and save your Bank Account Details.");
+
+tab("bank",document.querySelectorAll("nav button")[2]);
+
+el("bankMessage").textContent="Bank details are required before purchasing a product.";
+
+el("bank").scrollIntoView({behavior:"smooth"});
+
+return;
+}
+
+if(!confirm("Buy "+p.name+" for "+p.price.toLocaleString("en-IN")+" Credits?")){
+return;
+}
+
+button.textContent="PLACING ORDER...";
+
 const token=await user.getIdToken(true);
+
 const response=await fetch(ORDERS_API,{
 method:"POST",
-headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-body:JSON.stringify({action:"create",productId})
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token
+},
+body:JSON.stringify({
+action:"create",
+productId
+})
 });
 
 const responseText=await response.text();
+
 let result;
-try{result=JSON.parse(responseText);}
-catch{throw new Error("Invalid server response. Check Vercel API logs.");}
 
-if(!response.ok||!result.success)throw new Error(result.message||"Unable to place order.");
+try{
+result=JSON.parse(responseText);
+}catch{
+throw new Error("Invalid server response. Check Vercel API logs.");
+}
 
-alert("Order placed successfully!\nProduct: "+(result.order?.productName||p.name)+"\nOrder ID: "+(result.order?.orderId||"Created")+"\nYour countdown has started.");
+if(!response.ok||!result.success){
+throw new Error(result.message||"Unable to place order.");
+}
+
+alert(
+"Order placed successfully!\n"+
+"Product: "+(result.order?.productName||p.name)+"\n"+
+"Order ID: "+(result.order?.orderId||"Created")+
+"\nYour countdown has started."
+);
 
 tab("history",document.querySelectorAll("nav button")[1]);
 showHistory("products");
 
 }catch(e){
+
 console.error("ORDER ERROR:",e);
 alert(e.message||"Order failed.");
+
 }finally{
+
 button.disabled=false;
 button.textContent="BUY PRODUCT";
+
 }
 };
 
@@ -613,6 +690,7 @@ const q=query(collection(db,"orders"),where("customerId","==",user.uid));
 
 stopOrders=onSnapshot(q,snap=>{
 currentOrders=[];
+
 snap.forEach(item=>currentOrders.push({id:item.id,...item.data()}));
 
 currentOrders.sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
@@ -620,6 +698,7 @@ currentOrders.sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
 renderMyOrders();
 renderHistory();
 renderOrderTimers();
+
 },e=>{
 console.error("ORDER HISTORY ERROR:",e);
 el("myOrders").innerHTML='<div class="empty">Unable to load orders: '+escapeHTML(e.message)+'</div>';
@@ -666,11 +745,19 @@ el("myOrders").innerHTML=currentOrders.slice(0,3).map(orderCard).join("");
 function renderOrderTimers(){
 currentOrders.forEach(o=>{
 if(String(o.status||"").toLowerCase()==="completed")return;
+
 const node=document.querySelector('[data-order-timer="'+CSS.escape(o.id)+'"]');
 if(!node)return;
+
 const end=millis(o.completesAt);
-if(end===null){node.textContent="Timer unavailable";return;}
+
+if(end===null){
+node.textContent="Timer unavailable";
+return;
+}
+
 const remain=end-Date.now();
+
 node.textContent=remain>0?countdown(remain):"01 Hour Completed - Waiting for Admin";
 node.classList.toggle("finished",remain<=0);
 });
@@ -681,10 +768,12 @@ node.classList.toggle("finished",remain<=0);
 window.calculateDepositCredits=function(){
 const input=el("customDepositAmount");
 const amount=Number(input.value);
+
 if(input.value.trim()===""||!Number.isSafeInteger(amount)||amount<100||amount>50000){
 el("customCreditPreview").textContent="0 Credits";
 return;
 }
+
 el("customCreditPreview").textContent=amount.toLocaleString("en-IN")+" Credits";
 };
 
@@ -704,7 +793,10 @@ const user=auth.currentUser;
 const button=el("customDepositButton");
 const message=el("depositMessage");
 
-if(!user){message.textContent="Please login first.";return;}
+if(!user){
+message.textContent="Please login first.";
+return;
+}
 
 const rawAmount=el("customDepositAmount").value.trim();
 const amount=Number(rawAmount);
@@ -712,13 +804,18 @@ const name=el("depositName").value.trim();
 const phone=el("depositPhone").value.replace(/\D/g,"");
 
 if(rawAmount===""||!Number.isSafeInteger(amount)||amount<100||amount>50000){
-message.textContent="Enter an amount between ₹100 and ₹50,000.";return;
+message.textContent="Enter an amount between ₹100 and ₹50,000.";
+return;
 }
+
 if(!name||name.length<2||name.length>80){
-message.textContent="Enter a valid full name.";return;
+message.textContent="Enter a valid full name.";
+return;
 }
+
 if(!/^[6-9][0-9]{9}$/.test(phone)){
-message.textContent="Enter a valid 10 digit Indian mobile number.";return;
+message.textContent="Enter a valid 10 digit Indian mobile number.";
+return;
 }
 
 button.disabled=true;
@@ -726,23 +823,37 @@ button.textContent="PLEASE WAIT...";
 message.textContent="Connecting to payment server...";
 
 try{
+
 const token=await user.getIdToken(true);
+
 const response=await fetch(PAYMENT_API,{
 method:"POST",
 mode:"cors",
-headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-body:JSON.stringify({amount:amount,payinName:name,payinPhone:phone})
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token
+},
+body:JSON.stringify({
+amount:amount,
+payinName:name,
+payinPhone:phone
+})
 });
 
 const responseText=await response.text();
+
 let result;
-try{result=JSON.parse(responseText);}
-catch{
+
+try{
+result=JSON.parse(responseText);
+}catch{
 console.error("PAYMENT SERVER RESPONSE:",responseText);
 throw new Error("Server returned an invalid response. Check Vercel Logs.");
 }
 
-if(!response.ok||!result.success)throw new Error(result.message||"Payment creation failed.");
+if(!response.ok||!result.success){
+throw new Error(result.message||"Payment creation failed.");
+}
 
 if(typeof result.cashierUrl!=="string"||!/^https:\/\//i.test(result.cashierUrl)){
 throw new Error("Invalid payment gateway URL received.");
@@ -752,13 +863,16 @@ message.textContent="Opening secure payment gateway...";
 window.location.assign(result.cashierUrl);
 
 }catch(error){
+
 console.error("CUSTOM DEPOSIT ERROR:",error);
+
 message.textContent=error.message==="Failed to fetch"
 ?"Cannot connect to payment server. Check API URL, Vercel deployment and CORS settings."
 :error.message||"Payment creation failed.";
 
 button.disabled=false;
 button.textContent="CONTINUE TO PAYMENT";
+
 }
 };
 
@@ -773,11 +887,16 @@ const q=query(collection(db,"creditTransactions"),where("uid","==",user.uid));
 
 stopTransactions=onSnapshot(q,snap=>{
 currentTransactions=[];
+
 snap.forEach(item=>currentTransactions.push({id:item.id,...item.data()}));
+
 currentTransactions.sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
+
 renderHistory();
+
 },e=>{
 console.error("Credit history error:",e);
+
 if(historyMode==="credits"){
 el("historyList").innerHTML='<div class="empty">Unable to load credit history: '+escapeHTML(e.message)+'</div>';
 }
@@ -795,16 +914,21 @@ function renderHistory(){
 if(!el("historyList"))return;
 
 if(historyMode==="products"){
+
 if(!currentOrders.length){
 el("historyList").innerHTML='<div class="empty">No product purchase history yet.</div>';
 return;
 }
+
 el("historyList").innerHTML=currentOrders.map(orderCard).join("");
+
 }else{
+
 if(!currentTransactions.length){
 el("historyList").innerHTML='<div class="empty">No credit purchase history yet.</div>';
 return;
 }
+
 el("historyList").innerHTML=currentTransactions.map(t=>`
 <div class="historyItem">
 <b>Credit Purchase</b>
@@ -814,6 +938,7 @@ el("historyList").innerHTML=currentTransactions.map(t=>`
 <p><b>Date & Time:</b> ${escapeHTML(dateText(t.createdAt))}</p>
 ${statusHTML(t.status)}
 </div>`).join("");
+
 }
 }
 
@@ -822,8 +947,10 @@ ${statusHTML(t.status)}
 window.tab=function(id,button){
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 el(id).classList.add("active");
+
 document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
 button.classList.add("active");
+
 if(id==="bank")loadBankDetails();
 if(id==="history")renderHistory();
 };
@@ -831,31 +958,46 @@ if(id==="history")renderHistory();
 /* PROFILE */
 
 window.openDetail=function(type){
+
+if(type==="logout"){
+logout();
+return;
+}
+
 document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
+
 el("detail").style.display="block";
+
 let html="";
 
 if(type==="personal"){
 html="<h3>Personal Details</h3><p>"+escapeHTML(auth.currentUser?.displayName||"Name not provided")+"</p><p>"+escapeHTML(auth.currentUser?.email||"")+"</p>";
 }
+
 if(type==="kyc"){
 html="<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
 }
+
 if(type==="government"){
 html="<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
 }
+
 if(type==="referral"){
 html="<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
 }
+
 if(type==="team"){
 html="<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
 }
+
 if(type==="settings"){
 html="<h3>Settings</h3><p>Account email: "+escapeHTML(auth.currentUser?.email||"")+"</p>";
 }
+
 if(type==="support"){
 html="<h3>Contact Support</h3><p>Customer support details are not currently connected.</p>";
 }
+
 el("detailContent").innerHTML=html;
 };
 
