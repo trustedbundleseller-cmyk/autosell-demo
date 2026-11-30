@@ -18,22 +18,31 @@ function send(res, status, data) {
 }
 
 module.exports = async (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin",
-    "https://trustedbundleseller-cmyk.github.io");
+  const allowedOrigin =
+    "https://trustedbundleseller-cmyk.github.io";
+
+  res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers",
-    "Content-Type, Authorization");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization"
+  );
+  res.setHeader("Vary", "Origin");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
 
   if (req.method !== "POST") {
-    return send(res, 405, { success: false, message: "POST only" });
+    return send(res, 405, {
+      success: false,
+      message: "POST only"
+    });
   }
 
   try {
     const authorization = req.headers.authorization || "";
+
     const token = authorization.startsWith("Bearer ")
       ? authorization.substring(7)
       : "";
@@ -47,11 +56,66 @@ module.exports = async (req, res) => {
 
     const decoded = await admin.auth().verifyIdToken(token);
     const uid = decoded.uid;
-    const { action } = req.body || {};
 
-    // CREATE CUSTOMER ORDER
+    let body = req.body || {};
+
+    if (typeof body === "string") {
+      body = JSON.parse(body);
+    }
+
+    const { action } = body;
+
+    // =====================================
+    // 1. CUSTOMER PURCHASE HISTORY
+    // =====================================
+    if (action === "list") {
+      const snapshot = await db
+        .collection("orders")
+        .where("customerId", "==", uid)
+        .limit(100)
+        .get();
+
+      const orders = snapshot.docs.map((doc) => {
+        const data = doc.data();
+
+        return {
+          orderId: doc.id,
+          productId: data.productId || "",
+          productName: data.productName || "Product",
+          amount: data.amount || 0,
+          credits: data.credits || 0,
+          status: data.status || "Pending",
+
+          createdAt: data.createdAt
+            ? data.createdAt.toDate().toISOString()
+            : null,
+
+          completesAt: data.completesAt
+            ? data.completesAt.toDate().toISOString()
+            : null,
+
+          completedAt: data.completedAt
+            ? data.completedAt.toDate().toISOString()
+            : null
+        };
+      });
+
+      orders.sort((a, b) => {
+        return new Date(b.createdAt || 0) -
+               new Date(a.createdAt || 0);
+      });
+
+      return send(res, 200, {
+        success: true,
+        orders
+      });
+    }
+
+    // =====================================
+    // 2. CREATE CUSTOMER ORDER
+    // =====================================
     if (action === "create") {
-      const { productId } = req.body;
+      const { productId } = body;
 
       if (!productId || typeof productId !== "string") {
         return send(res, 400, {
@@ -65,9 +129,11 @@ module.exports = async (req, res) => {
       const orderRef = db.collection("orders").doc();
 
       const now = Date.now();
-      const completesAt = admin.firestore.Timestamp.fromMillis(
-        now + 60 * 60 * 1000
-      );
+
+      const completesAt =
+        admin.firestore.Timestamp.fromMillis(
+          now + 60 * 60 * 1000
+        );
 
       const result = await db.runTransaction(async (tx) => {
         const productSnap = await tx.get(productRef);
@@ -88,14 +154,20 @@ module.exports = async (req, res) => {
         const stock = product.stock;
         const balance = wallet.balance;
 
-        if (product.active !== true ||
-            !Number.isSafeInteger(price) || price <= 0 ||
-            !Number.isSafeInteger(stock) || stock <= 0) {
+        if (
+          product.active !== true ||
+          !Number.isSafeInteger(price) ||
+          price <= 0 ||
+          !Number.isSafeInteger(stock) ||
+          stock <= 0
+        ) {
           throw new Error("Product unavailable");
         }
 
-        if (typeof balance !== "number" ||
-            balance < price) {
+        if (
+          typeof balance !== "number" ||
+          balance < price
+        ) {
           throw new Error("Insufficient credits");
         }
 
@@ -105,25 +177,34 @@ module.exports = async (req, res) => {
 
         tx.update(productRef, {
           stock: stock - 1,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp()
+          updatedAt:
+            admin.firestore.FieldValue.serverTimestamp()
         });
 
         tx.create(orderRef, {
           customerId: uid,
           customerEmail: decoded.email || "",
           productId,
-          productName: product.name,
+          productName: product.name || "Product",
           amount: price,
           credits: price,
           status: "Pending",
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+
+          createdAt:
+            admin.firestore.FieldValue.serverTimestamp(),
+
           completesAt
         });
 
         return {
           orderId: orderRef.id,
-          productName: product.name,
-          amount: price
+          productName: product.name || "Product",
+          amount: price,
+          status: "Pending",
+          createdAt: new Date(now).toISOString(),
+          completesAt: new Date(
+            now + 60 * 60 * 1000
+          ).toISOString()
         };
       });
 
@@ -134,21 +215,25 @@ module.exports = async (req, res) => {
       });
     }
 
-    // COMPLETE ORDER - SUPER ADMIN ONLY
+    // =====================================
+    // 3. ADMIN COMPLETE ORDER
+    // =====================================
     if (action === "complete") {
       const adminRef = db.collection("adminUsers").doc(uid);
       const adminSnap = await adminRef.get();
 
-      if (!adminSnap.exists ||
-          adminSnap.data().role !== "super_admin" ||
-          adminSnap.data().active !== true) {
+      if (
+        !adminSnap.exists ||
+        adminSnap.data().role !== "super_admin" ||
+        adminSnap.data().active !== true
+      ) {
         return send(res, 403, {
           success: false,
           message: "Super Admin access required"
         });
       }
 
-      const { orderId } = req.body;
+      const { orderId } = body;
 
       if (!orderId || typeof orderId !== "string") {
         return send(res, 400, {
@@ -172,14 +257,19 @@ module.exports = async (req, res) => {
           throw new Error("Order is not pending");
         }
 
-        if (!order.completesAt ||
-            order.completesAt.toMillis() > Date.now()) {
-          throw new Error("One hour timer is not finished yet");
+        if (
+          !order.completesAt ||
+          order.completesAt.toMillis() > Date.now()
+        ) {
+          throw new Error(
+            "One hour timer is not finished yet"
+          );
         }
 
         tx.update(orderRef, {
           status: "Completed",
-          completedAt: admin.firestore.FieldValue.serverTimestamp(),
+          completedAt:
+            admin.firestore.FieldValue.serverTimestamp(),
           completedBy: uid
         });
       });
@@ -204,4 +294,3 @@ module.exports = async (req, res) => {
     });
   }
 };
-
