@@ -267,12 +267,12 @@ signInWithEmailAndPassword,signOut,updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
-getFirestore,collection,query,where,orderBy,
+getFirestore,collection,query,where,
 onSnapshot,doc,getDoc,setDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 
-/* API URLS - CORRECT RAW URLS */
+/* API URLS */
 
 const PAYMENT_API = "https://autosell-demo.vercel.app/api/payin";
 const ORDERS_API = "https://autosell-demo.vercel.app/api/orders";
@@ -310,7 +310,7 @@ const el = id => document.getElementById(id);
 
 /* COMMON HELPERS */
 
-function escapeHTML(value){
+function escapeHTML(value) {
 return String(value ?? "").replace(/[&<>"']/g,c=>({
 "&":"&amp;",
 "<":"&lt;",
@@ -320,26 +320,42 @@ return String(value ?? "").replace(/[&<>"']/g,c=>({
 }[c]));
 }
 
-function millis(v){
-if(!v)return null;
-if(typeof v.toMillis === "function")return v.toMillis();
-if(typeof v.seconds === "number")return v.seconds * 1000;
+function millis(v) {
+if (!v) return null;
+
+if (typeof v.toMillis === "function") {
+return v.toMillis();
+}
+
+if (typeof v.seconds === "number") {
+return v.seconds * 1000;
+}
+
+if (typeof v === "string") {
+const parsed = Date.parse(v);
+return Number.isNaN(parsed) ? null : parsed;
+}
+
+if (v instanceof Date) {
+return v.getTime();
+}
+
 return null;
 }
 
-function dateText(v){
+function dateText(v) {
 const n = millis(v);
-return n ? new Date(n).toLocaleString("en-IN") : "Processing";
+return n ? new Date(n).toLocaleString("en-IN") : "Time unavailable";
 }
 
-function statusHTML(status){
+function statusHTML(status) {
 const s = String(status || "Pending").toLowerCase();
 
-if(["completed","success","successful","paid"].includes(s)){
+if (["completed","success","successful","paid"].includes(s)) {
 return '<span class="status completed">COMPLETED</span>';
 }
 
-if(["failed","cancelled","rejected"].includes(s)){
+if (["failed","cancelled","rejected"].includes(s)) {
 return '<span class="status failed">'+escapeHTML(s.toUpperCase())+'</span>';
 }
 
@@ -349,42 +365,42 @@ return '<span class="status">PENDING</span>';
 
 /* AUTHENTICATION */
 
-window.loginUser = async function(){
+window.loginUser = async function() {
 const message = el("authMessage");
 
-try{
+try {
 await signInWithEmailAndPassword(
 auth,
 el("authEmail").value.trim(),
 el("authPassword").value
 );
 message.textContent = "Login successful.";
-}catch(e){
+} catch(e) {
 console.error(e);
 message.textContent = e.message;
 }
 };
 
-window.signupUser = async function(){
+window.signupUser = async function() {
 const name = el("signupName").value.trim();
 const email = el("authEmail").value.trim();
 const password = el("authPassword").value;
 
-if(!name){
+if (!name) {
 el("authMessage").textContent = "Please enter your name.";
 return;
 }
 
-if(password.length < 6){
+if (password.length < 6) {
 el("authMessage").textContent = "Password must be at least 6 characters.";
 return;
 }
 
-try{
+try {
 const result = await createUserWithEmailAndPassword(auth,email,password);
 await updateProfile(result.user,{displayName:name});
 el("authMessage").textContent = "Account created successfully.";
-}catch(e){
+} catch(e) {
 console.error(e);
 el("authMessage").textContent = e.message;
 }
@@ -395,7 +411,7 @@ el("authMessage").textContent = e.message;
 
 onAuthStateChanged(auth,user=>{
 
-if(user){
+if (user) {
 
 el("authScreen").style.display = "none";
 el("appArea").style.display = "block";
@@ -407,18 +423,18 @@ listenMyOrders();
 listenTransactions();
 loadBankDetails();
 
-}else{
+} else {
 
 el("authScreen").style.display = "block";
 el("appArea").style.display = "none";
 
 [stopWallet,stopProducts,stopOrders,stopTransactions].forEach(fn=>{
-if(fn)fn();
+if (fn) fn();
 });
 
 stopWallet = stopProducts = stopOrders = stopTransactions = null;
 
-if(orderTimerInterval)clearInterval(orderTimerInterval);
+if (orderTimerInterval) clearInterval(orderTimerInterval);
 
 currentProducts = [];
 currentOrders = [];
@@ -429,13 +445,13 @@ currentTransactions = [];
 
 /* BANK / UPI */
 
-window.saveBankDetails = async function(){
+window.saveBankDetails = async function() {
 
 const user = auth.currentUser;
 const message = el("bankMessage");
 const button = el("saveBankButton");
 
-if(!user){
+if (!user) {
 message.textContent = "Please login first.";
 return;
 }
@@ -449,37 +465,37 @@ const rawUPI = el("bankUPI").value.trim();
 const selected = document.querySelector('input[name="upiProvider"]:checked');
 const provider = selected ? selected.value : "";
 
-if(!accountHolderName || accountHolderName.length > 100){
+if (!accountHolderName || accountHolderName.length > 100) {
 message.textContent = "Enter a valid account holder name.";
 return;
 }
 
-if(!bankName || bankName.length > 100){
+if (!bankName || bankName.length > 100) {
 message.textContent = "Enter a valid bank name.";
 return;
 }
 
-if(!/^[0-9]{6,34}$/.test(accountNumber)){
+if (!/^[0-9]{6,34}$/.test(accountNumber)) {
 message.textContent = "Account number must contain 6 to 34 digits.";
 return;
 }
 
-if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){
+if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) {
 message.textContent = "Enter a valid 11-character IFSC code.";
 return;
 }
 
-if(rawUPI && !provider){
+if (rawUPI && !provider) {
 message.textContent = "Please select your UPI app.";
 return;
 }
 
-if(provider && !rawUPI){
+if (provider && !rawUPI) {
 message.textContent = "Please enter your UPI ID.";
 return;
 }
 
-if(rawUPI && !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
+if (rawUPI && !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)) {
 message.textContent = "Enter a valid UPI ID.";
 return;
 }
@@ -489,7 +505,7 @@ const storedUPI = rawUPI ? (provider+" | "+rawUPI) : "";
 button.disabled = true;
 button.textContent = "SAVING...";
 
-try{
+try {
 
 await setDoc(doc(db,"payoutProfiles",user.uid),{
 accountHolderName,
@@ -502,27 +518,26 @@ updatedAt:serverTimestamp()
 
 message.textContent = "Bank and UPI details saved successfully.";
 
-}catch(e){
+} catch(e) {
 console.error(e);
 message.textContent = "Unable to save: "+e.message;
-
-}finally{
+} finally {
 button.disabled = false;
 button.textContent = "SAVE BANK / UPI DETAILS";
 }
 };
 
 
-async function loadBankDetails(){
+async function loadBankDetails() {
 
 const user = auth.currentUser;
-if(!user)return;
+if (!user) return;
 
-try{
+try {
 
 const snap = await getDoc(doc(db,"payoutProfiles",user.uid));
 
-if(!snap.exists()){
+if (!snap.exists()) {
 el("bankMessage").textContent = "No saved bank details. Please enter your details.";
 return;
 }
@@ -537,7 +552,7 @@ el("bankIFSC").value = d.ifsc || "";
 const stored = d.upiId || "";
 const split = stored.indexOf(" | ");
 
-if(split >= 0){
+if (split >= 0) {
 
 const provider = stored.slice(0,split);
 el("bankUPI").value = stored.slice(split+3);
@@ -546,15 +561,15 @@ const radio = document.querySelector(
 'input[name="upiProvider"][value="'+CSS.escape(provider)+'"]'
 );
 
-if(radio)radio.checked = true;
+if (radio) radio.checked = true;
 
-}else{
+} else {
 el("bankUPI").value = stored;
 }
 
 el("bankMessage").textContent = "Saved details loaded. You can update them.";
 
-}catch(e){
+} catch(e) {
 console.error(e);
 el("bankMessage").textContent = "Unable to load details: "+e.message;
 }
@@ -563,9 +578,9 @@ el("bankMessage").textContent = "Unable to load details: "+e.message;
 
 /* PRODUCTS */
 
-function loadProducts(){
+function loadProducts() {
 
-if(stopProducts)stopProducts();
+if (stopProducts) stopProducts();
 
 const q = query(
 collection(db,"products"),
@@ -580,11 +595,11 @@ snap.forEach(item=>{
 
 const d = item.data();
 
-if(
+if (
 typeof d.name === "string" &&
 Number.isSafeInteger(d.price) && d.price > 0 &&
 Number.isSafeInteger(d.stock) && d.stock >= 0
-){
+) {
 
 const creditOut =
 d.creditOut ??
@@ -617,9 +632,9 @@ el("homeProducts").innerHTML =
 }
 
 
-function renderProducts(){
+function renderProducts() {
 
-if(!currentProducts.length){
+if (!currentProducts.length) {
 el("homeProducts").innerHTML =
 '<div class="empty">No active products available.</div>';
 return;
@@ -654,30 +669,30 @@ ${sold ? "OUT OF STOCK" : "BUY PRODUCT"}
 
 /* PRODUCT ORDER */
 
-window.buyProduct = async function(productId,button){
+window.buyProduct = async function(productId,button) {
 
 const user = auth.currentUser;
 
-if(!user){
+if (!user) {
 alert("Please login first.");
 return;
 }
 
 const p = currentProducts.find(x=>x.id === productId);
 
-if(!p){
+if (!p) {
 alert("Product unavailable. Refresh and try again.");
 return;
 }
 
-if(!confirm("Buy "+p.name+" for "+p.price.toLocaleString("en-IN")+" Credits?")){
+if (!confirm("Buy "+p.name+" for "+p.price.toLocaleString("en-IN")+" Credits?")) {
 return;
 }
 
 button.disabled = true;
 button.textContent = "PLACING ORDER...";
 
-try{
+try {
 
 const token = await user.getIdToken(true);
 
@@ -693,13 +708,13 @@ body:JSON.stringify({action:"create",productId})
 const responseText = await response.text();
 
 let result;
-try{
+try {
 result = JSON.parse(responseText);
-}catch{
+} catch {
 throw new Error("Invalid server response. Check Vercel API logs.");
 }
 
-if(!response.ok || !result.success){
+if (!response.ok || !result.success) {
 throw new Error(result.message || "Unable to place order.");
 }
 
@@ -713,12 +728,12 @@ alert(
 tab("history",document.querySelectorAll("nav button")[1]);
 showHistory("products");
 
-}catch(e){
+} catch(e) {
 
 console.error("ORDER ERROR:",e);
 alert(e.message || "Order failed.");
 
-}finally{
+} finally {
 
 button.disabled = false;
 button.textContent = "BUY PRODUCT";
@@ -729,12 +744,12 @@ button.textContent = "BUY PRODUCT";
 
 /* WALLET */
 
-function listenWallet(){
+function listenWallet() {
 
 const user = auth.currentUser;
-if(!user)return;
+if (!user) return;
 
-if(stopWallet)stopWallet();
+if (stopWallet) stopWallet();
 
 stopWallet = onSnapshot(doc(db,"wallets",user.uid),snap=>{
 
@@ -756,19 +771,19 @@ el("walletStatus").textContent = "Wallet error: "+e.message;
 }
 
 
-/* ORDERS AND COUNTDOWN */
+/* ORDERS AND COUNTDOWN - FIXED */
 
-function listenMyOrders(){
+function listenMyOrders() {
 
 const user = auth.currentUser;
-if(!user)return;
+if (!user) return;
 
-if(stopOrders)stopOrders();
+if (stopOrders) stopOrders();
 
+/* No orderBy here - avoids composite index requirement */
 const q = query(
 collection(db,"orders"),
-where("customerId","==",user.uid),
-orderBy("createdAt","desc")
+where("customerId","==",user.uid)
 );
 
 stopOrders = onSnapshot(q,snap=>{
@@ -776,15 +791,25 @@ stopOrders = onSnapshot(q,snap=>{
 currentOrders = [];
 
 snap.forEach(item=>{
-currentOrders.push({id:item.id,...item.data()});
+currentOrders.push({
+id:item.id,
+...item.data()
+});
+});
+
+/* Sort newest orders first in browser */
+currentOrders.sort((a,b)=>{
+return (millis(b.createdAt) || 0) -
+       (millis(a.createdAt) || 0);
 });
 
 renderMyOrders();
 renderHistory();
+renderOrderTimers();
 
 },e=>{
 
-console.error(e);
+console.error("ORDER HISTORY ERROR:",e);
 
 el("myOrders").innerHTML =
 '<div class="empty">Unable to load orders: '+escapeHTML(e.message)+'</div>';
@@ -794,14 +819,16 @@ el("historyList").innerHTML =
 
 });
 
-if(orderTimerInterval)clearInterval(orderTimerInterval);
+if (orderTimerInterval) clearInterval(orderTimerInterval);
+
 orderTimerInterval = setInterval(renderOrderTimers,1000);
+
 }
 
 
-function countdown(ms){
+function countdown(ms) {
 
-if(ms <= 0)return "00:00:00";
+if (ms <= 0) return "00:00:00";
 
 const t = Math.floor(ms/1000);
 
@@ -814,7 +841,7 @@ t%60
 }
 
 
-function orderCard(o){
+function orderCard(o) {
 
 const completed = String(o.status || "").toLowerCase() === "completed";
 
@@ -830,9 +857,9 @@ const timer = end === null
 return `
 <div class="historyItem">
 <b>${escapeHTML(o.productName || "Product Order")}</b>
-<p class="orderMeta">Order ID: ${escapeHTML(o.orderId || o.id)}</p>
+<p class="orderMeta">Order ID: ${escapeHTML(o.id)}</p>
 <p><b>Amount:</b> ${Number(o.amount || 0).toLocaleString("en-IN")} Credits</p>
-<p><b>Date:</b> ${escapeHTML(dateText(o.createdAt))}</p>
+<p><b>Date & Time:</b> ${escapeHTML(dateText(o.createdAt))}</p>
 ${statusHTML(o.status)}
 ${completed
 ? '<p class="muted">Your order has been completed by Admin.</p>'
@@ -847,9 +874,9 @@ data-order-timer="${escapeHTML(o.id)}">${escapeHTML(timer)}</div>
 }
 
 
-function renderMyOrders(){
+function renderMyOrders() {
 
-if(!currentOrders.length){
+if (!currentOrders.length) {
 el("myOrders").innerHTML =
 '<div class="empty">No product orders yet.</div>';
 return;
@@ -861,21 +888,21 @@ currentOrders.slice(0,3).map(orderCard).join("");
 }
 
 
-function renderOrderTimers(){
+function renderOrderTimers() {
 
 currentOrders.forEach(o=>{
 
-if(String(o.status || "").toLowerCase() === "completed")return;
+if (String(o.status || "").toLowerCase() === "completed") return;
 
 const node = document.querySelector(
 '[data-order-timer="'+CSS.escape(o.id)+'"]'
 );
 
-if(!node)return;
+if (!node) return;
 
 const end = millis(o.completesAt);
 
-if(end === null){
+if (end === null) {
 node.textContent = "Timer unavailable";
 return;
 }
@@ -895,17 +922,17 @@ node.classList.toggle("finished",remain <= 0);
 
 /* CUSTOM DEPOSIT */
 
-window.calculateDepositCredits = function(){
+window.calculateDepositCredits = function() {
 
 const input = el("customDepositAmount");
 const amount = Number(input.value);
 
-if(
+if (
 input.value.trim() === "" ||
 !Number.isSafeInteger(amount) ||
 amount < 100 ||
 amount > 50000
-){
+) {
 el("customCreditPreview").textContent = "0 Credits";
 return;
 }
@@ -916,13 +943,13 @@ amount.toLocaleString("en-IN")+" Credits";
 };
 
 
-window.openCredits = function(){
+window.openCredits = function() {
 
 el("creditsArea").style.display = "block";
 
 const user = auth.currentUser;
 
-if(user){
+if (user) {
 el("depositName").value = user.displayName || "";
 }
 
@@ -931,20 +958,20 @@ el("creditsArea").scrollIntoView({behavior:"smooth"});
 };
 
 
-window.closeCredits = function(){
+window.closeCredits = function() {
 el("creditsArea").style.display = "none";
 };
 
 
 /* PAYMENT REQUEST */
 
-window.startCustomDeposit = async function(){
+window.startCustomDeposit = async function() {
 
 const user = auth.currentUser;
 const button = el("customDepositButton");
 const message = el("depositMessage");
 
-if(!user){
+if (!user) {
 message.textContent = "Please login first.";
 return;
 }
@@ -954,22 +981,22 @@ const amount = Number(rawAmount);
 const name = el("depositName").value.trim();
 const phone = el("depositPhone").value.replace(/\D/g,"");
 
-if(
+if (
 rawAmount === "" ||
 !Number.isSafeInteger(amount) ||
 amount < 100 ||
 amount > 50000
-){
+) {
 message.textContent = "Enter an amount between ₹100 and ₹50,000.";
 return;
 }
 
-if(!name || name.length < 2 || name.length > 80){
+if (!name || name.length < 2 || name.length > 80) {
 message.textContent = "Enter a valid full name.";
 return;
 }
 
-if(!/^[6-9][0-9]{9}$/.test(phone)){
+if (!/^[6-9][0-9]{9}$/.test(phone)) {
 message.textContent = "Enter a valid 10 digit Indian mobile number.";
 return;
 }
@@ -978,7 +1005,7 @@ button.disabled = true;
 button.textContent = "PLEASE WAIT...";
 message.textContent = "Connecting to payment server...";
 
-try{
+try {
 
 const token = await user.getIdToken(true);
 
@@ -1000,38 +1027,36 @@ const responseText = await response.text();
 
 let result;
 
-try{
+try {
 result = JSON.parse(responseText);
-}catch{
+} catch {
 console.error("PAYMENT SERVER RESPONSE:",responseText);
 throw new Error("Server returned an invalid response. Check Vercel Logs.");
 }
 
-if(!response.ok || !result.success){
+if (!response.ok || !result.success) {
 throw new Error(result.message || "Payment creation failed.");
 }
 
-if(
+if (
 typeof result.cashierUrl !== "string" ||
 !/^https:\/\//i.test(result.cashierUrl)
-){
+) {
 throw new Error("Invalid payment gateway URL received.");
 }
 
 message.textContent = "Opening secure payment gateway...";
 
-/* REDIRECT TO PAYMENT GATEWAY */
-
 window.location.assign(result.cashierUrl);
 
-}catch(error){
+} catch(error) {
 
 console.error("CUSTOM DEPOSIT ERROR:",error);
 
-if(error.message === "Failed to fetch"){
+if (error.message === "Failed to fetch") {
 message.textContent =
 "Cannot connect to payment server. Check API URL, Vercel deployment and CORS settings.";
-}else{
+} else {
 message.textContent = error.message || "Payment creation failed.";
 }
 
@@ -1045,17 +1070,16 @@ button.textContent = "CONTINUE TO PAYMENT";
 
 /* CREDIT TRANSACTION HISTORY */
 
-function listenTransactions(){
+function listenTransactions() {
 
 const user = auth.currentUser;
-if(!user)return;
+if (!user) return;
 
-if(stopTransactions)stopTransactions();
+if (stopTransactions) stopTransactions();
 
 const q = query(
 collection(db,"creditTransactions"),
-where("uid","==",user.uid),
-orderBy("createdAt","desc")
+where("uid","==",user.uid)
 );
 
 stopTransactions = onSnapshot(q,snap=>{
@@ -1063,7 +1087,16 @@ stopTransactions = onSnapshot(q,snap=>{
 currentTransactions = [];
 
 snap.forEach(item=>{
-currentTransactions.push({id:item.id,...item.data()});
+currentTransactions.push({
+id:item.id,
+...item.data()
+});
+});
+
+/* Sort in browser to avoid index requirement */
+currentTransactions.sort((a,b)=>{
+return (millis(b.createdAt) || 0) -
+       (millis(a.createdAt) || 0);
 });
 
 renderHistory();
@@ -1072,7 +1105,7 @@ renderHistory();
 
 console.error("Credit history error:",e);
 
-if(historyMode === "credits"){
+if (historyMode === "credits") {
 el("historyList").innerHTML =
 '<div class="empty">Unable to load credit history: '+escapeHTML(e.message)+'</div>';
 }
@@ -1082,7 +1115,7 @@ el("historyList").innerHTML =
 }
 
 
-window.showHistory = function(mode){
+window.showHistory = function(mode) {
 
 historyMode = mode;
 
@@ -1094,13 +1127,13 @@ renderHistory();
 };
 
 
-function renderHistory(){
+function renderHistory() {
 
-if(!el("historyList"))return;
+if (!el("historyList")) return;
 
-if(historyMode === "products"){
+if (historyMode === "products") {
 
-if(!currentOrders.length){
+if (!currentOrders.length) {
 el("historyList").innerHTML =
 '<div class="empty">No product purchase history yet.</div>';
 return;
@@ -1109,9 +1142,9 @@ return;
 el("historyList").innerHTML =
 currentOrders.map(orderCard).join("");
 
-}else{
+} else {
 
-if(!currentTransactions.length){
+if (!currentTransactions.length) {
 el("historyList").innerHTML =
 '<div class="empty">No credit purchase history yet.</div>';
 return;
@@ -1124,7 +1157,7 @@ el("historyList").innerHTML = currentTransactions.map(t=>`
 <p><b>Transaction ID:</b> ${escapeHTML(t.id)}</p>
 <p><b>Amount:</b> ₹${Number(t.amount || 0).toLocaleString("en-IN")}</p>
 <p><b>Credits:</b> ${Number(t.credits || 0).toLocaleString("en-IN")}</p>
-<p><b>Date:</b> ${escapeHTML(dateText(t.createdAt))}</p>
+<p><b>Date & Time:</b> ${escapeHTML(dateText(t.createdAt))}</p>
 ${statusHTML(t.status)}
 </div>
 
@@ -1137,7 +1170,7 @@ ${statusHTML(t.status)}
 
 /* NAVIGATION */
 
-window.tab = function(id,button){
+window.tab = function(id,button) {
 
 document.querySelectorAll(".page").forEach(p=>{
 p.classList.remove("active");
@@ -1151,15 +1184,15 @@ b.classList.remove("active");
 
 button.classList.add("active");
 
-if(id === "bank")loadBankDetails();
-if(id === "history")renderHistory();
+if (id === "bank") loadBankDetails();
+if (id === "history") renderHistory();
 
 };
 
 
 /* PROFILE DETAILS */
 
-window.openDetail = function(type){
+window.openDetail = function(type) {
 
 document.querySelectorAll("#profile > .menu").forEach(x=>{
 x.style.display = "none";
@@ -1169,7 +1202,7 @@ el("detail").style.display = "block";
 
 let html = "";
 
-if(type === "personal"){
+if (type === "personal") {
 
 html = "<h3>Personal Details</h3><p>"+
 escapeHTML(auth.currentUser?.displayName || "Name not provided")+
@@ -1179,28 +1212,28 @@ escapeHTML(auth.currentUser?.email || "")+
 
 }
 
-if(type === "kyc"){
+if (type === "kyc") {
 html = "<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
 }
 
-if(type === "government"){
+if (type === "government") {
 html = "<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
 }
 
-if(type === "referral"){
+if (type === "referral") {
 html = "<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
 }
 
-if(type === "team"){
+if (type === "team") {
 html = "<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
 }
 
-if(type === "settings"){
+if (type === "settings") {
 html = "<h3>Settings</h3><p>Account email: "+
 escapeHTML(auth.currentUser?.email || "")+"</p>";
 }
 
-if(type === "support"){
+if (type === "support") {
 html = "<h3>Contact Support</h3><p>Customer support details are not currently connected.</p>";
 }
 
@@ -1209,7 +1242,7 @@ el("detailContent").innerHTML = html;
 };
 
 
-window.backProfile = function(){
+window.backProfile = function() {
 
 el("detail").style.display = "none";
 
@@ -1222,11 +1255,11 @@ x.style.display = "block";
 
 /* LOGOUT */
 
-window.logout = async function(){
+window.logout = async function() {
 
-try{
+try {
 await signOut(auth);
-}catch(e){
+} catch(e) {
 alert(e.message);
 }
 
