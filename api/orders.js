@@ -2,12 +2,14 @@
 const admin = require("firebase-admin");
 
 if (!admin.apps.length) {
-  const serviceAccount = JSON.parse(
-    process.env.FIREBASE_SERVICE_ACCOUNT
-  );
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+
+  if (!raw) {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT missing");
+  }
 
   admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
+    credential: admin.credential.cert(JSON.parse(raw))
   });
 }
 
@@ -18,10 +20,16 @@ function send(res, status, data) {
 }
 
 module.exports = async (req, res) => {
+  // Correct Customer Website Origin
   const allowedOrigin =
     "https://trustedbundleseller-cmyk.github.io";
 
-  res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  const origin = req.headers.origin;
+
+  if (origin === allowedOrigin) {
+    res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  }
+
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
@@ -65,9 +73,19 @@ module.exports = async (req, res) => {
 
     const { action } = body;
 
-    // =====================================
+    // Check blocked customer for customer actions
+    if (action === "list" || action === "create") {
+      const customer = await admin.auth().getUser(uid);
+
+      if (customer.disabled) {
+        return send(res, 403, {
+          success: false,
+          message: "Your account is blocked. Contact support."
+        });
+      }
+    }
+
     // 1. CUSTOMER PURCHASE HISTORY
-    // =====================================
     if (action === "list") {
       const snapshot = await db
         .collection("orders")
@@ -100,10 +118,10 @@ module.exports = async (req, res) => {
         };
       });
 
-      orders.sort((a, b) => {
-        return new Date(b.createdAt || 0) -
-               new Date(a.createdAt || 0);
-      });
+      orders.sort((a, b) =>
+        new Date(b.createdAt || 0) -
+        new Date(a.createdAt || 0)
+      );
 
       return send(res, 200, {
         success: true,
@@ -111,9 +129,7 @@ module.exports = async (req, res) => {
       });
     }
 
-    // =====================================
     // 2. CREATE CUSTOMER ORDER
-    // =====================================
     if (action === "create") {
       const { productId } = body;
 
@@ -130,10 +146,9 @@ module.exports = async (req, res) => {
 
       const now = Date.now();
 
-      const completesAt =
-        admin.firestore.Timestamp.fromMillis(
-          now + 60 * 60 * 1000
-        );
+      const completesAt = admin.firestore.Timestamp.fromMillis(
+        now + 60 * 60 * 1000
+      );
 
       const result = await db.runTransaction(async (tx) => {
         const productSnap = await tx.get(productRef);
@@ -177,8 +192,7 @@ module.exports = async (req, res) => {
 
         tx.update(productRef, {
           stock: stock - 1,
-          updatedAt:
-            admin.firestore.FieldValue.serverTimestamp()
+          updatedAt: admin.firestore.FieldValue.serverTimestamp()
         });
 
         tx.create(orderRef, {
@@ -190,9 +204,7 @@ module.exports = async (req, res) => {
           credits: price,
           status: "Pending",
 
-          createdAt:
-            admin.firestore.FieldValue.serverTimestamp(),
-
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
           completesAt
         });
 
@@ -215,9 +227,7 @@ module.exports = async (req, res) => {
       });
     }
 
-    // =====================================
     // 3. ADMIN COMPLETE ORDER
-    // =====================================
     if (action === "complete") {
       const adminRef = db.collection("adminUsers").doc(uid);
       const adminSnap = await adminRef.get();
@@ -261,15 +271,12 @@ module.exports = async (req, res) => {
           !order.completesAt ||
           order.completesAt.toMillis() > Date.now()
         ) {
-          throw new Error(
-            "One hour timer is not finished yet"
-          );
+          throw new Error("One hour timer is not finished yet");
         }
 
         tx.update(orderRef, {
           status: "Completed",
-          completedAt:
-            admin.firestore.FieldValue.serverTimestamp(),
+          completedAt: admin.firestore.FieldValue.serverTimestamp(),
           completedBy: uid
         });
       });
