@@ -9,7 +9,33 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif;padding-bottom:85px}
-header{background:#102b49;color:white;padding:18px;font-size:21px;font-weight:bold;display:flex;justify-content:space-between}
+header{background:#102b49;color:white;padding:18px;font-size:21px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+
+/* TOP TELEGRAM LINKS */
+.top-support-links{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  padding:7px 8px;
+  background:#102b49;
+}
+.top-support-links a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px 10px;
+  border-radius:6px;
+  color:white;
+  text-decoration:none;
+  font-size:11px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+.top-support-links a:first-child{background:#229ED9}
+.top-support-links a:last-child{background:#16834a}
+.top-support-links a:active{opacity:.8}
+
 main{max-width:700px;margin:auto;padding:14px}
 .page{display:none}
 .page.active{display:block}
@@ -60,197 +86,215 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .historyItem{background:white;border:1px solid #e1e6ed;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
 .depositPreview{background:#eef6ff;border:1px solid #dce8f5;border-radius:12px;padding:14px;margin:12px 0}
 .depositPreview strong{font-size:25px;color:#16834a;display:block;margin-top:8px}
+
+@media(max-width:360px){
+  .top-support-links{gap:4px;padding:6px 4px}
+  .top-support-links a{font-size:10px;padding:6px 7px}
+}
 </style>
 </head>
 
 <body>
 
 <header>
-SHURAKSHA LIFE
-<span style="font-size:11px;color:#cce4ff">WELCOME</span>
+  SHURAKSHA LIFE
+  <span style="font-size:11px;color:#cce4ff">WELCOME</span>
 </header>
 
-<div id="authScreen">
-<div class="authbox">
-<h2>Welcome to SHURAKSHA LIFE</h2>
-<p class="muted">Create an account or login to continue.</p>
+<!-- TELEGRAM GROUP AND WITHDRAW SUPPORT -->
+<div class="top-support-links">
+  <a href="https://t.me/+RF-lY0qX5VlmOTBl"
+     target="_blank" rel="noopener noreferrer">
+    ✈️ Suraksha Life Group
+  </a>
 
-<label>Your Name</label>
-<input id="signupName" placeholder="Enter your name">
-
-<label>Email Address</label>
-<input id="authEmail" type="email" placeholder="Enter email">
-
-<label>Password</label>
-<input id="authPassword" type="password" placeholder="Enter password">
-
-<button onclick="loginUser()">LOGIN</button>
-<button onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
-<p id="authMessage" class="muted"></p>
+  <a href="https://t.me/withdrawsuport"
+     target="_blank" rel="noopener noreferrer">
+    💬 Withdraw Support
+  </a>
 </div>
+
+<div id="authScreen">
+  <div class="authbox">
+    <h2>Welcome to SHURAKSHA LIFE</h2>
+    <p class="muted">Create an account or login to continue.</p>
+
+    <label>Your Name</label>
+    <input id="signupName" placeholder="Enter your name">
+
+    <label>Email Address</label>
+    <input id="authEmail" type="email" placeholder="Enter email">
+
+    <label>Password</label>
+    <input id="authPassword" type="password" placeholder="Enter password">
+
+    <button onclick="loginUser()">LOGIN</button>
+    <button onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
+    <p id="authMessage" class="muted"></p>
+  </div>
 </div>
 
 <div id="appArea">
 <main>
 
 <section id="home" class="page active">
-<div class="wallet">
-MY CREDITS WALLET
-<strong id="walletBalance">0 Credits</strong>
-<small id="walletStatus">Your available credits balance</small>
-<button class="depositBtn" onclick="openCredits()">＋ DEPOSIT CREDITS</button>
-</div>
+  <div class="wallet">
+    MY CREDITS WALLET
+    <strong id="walletBalance">0 Credits</strong>
+    <small id="walletStatus">Your available credits balance</small>
+    <button class="depositBtn" onclick="openCredits()">＋ DEPOSIT CREDITS</button>
+  </div>
 
-<h2>Company Products</h2>
-<div id="homeProducts" class="grid">
-<p class="muted">Loading products...</p>
-</div>
+  <h2>Company Products</h2>
+  <div id="homeProducts" class="grid">
+    <p class="muted">Loading products...</p>
+  </div>
 
-<div class="notice">
-Select a product and press BUY PRODUCT to place an order using your available wallet credits. Deposits are added only after successful payment confirmation.
-</div>
+  <div class="notice">
+    Select a product and press BUY PRODUCT to place an order using your available wallet credits. Deposits are added only after successful payment confirmation.
+  </div>
 
-<h2>My Recent Orders</h2>
-<div id="myOrders">
-<p class="muted">Loading orders...</p>
-</div>
+  <h2>My Recent Orders</h2>
+  <div id="myOrders">
+    <p class="muted">Loading orders...</p>
+  </div>
 
-<div id="creditsArea" class="item">
-<button class="smallbtn" onclick="closeCredits()">← Back</button>
+  <div id="creditsArea" class="item">
+    <button class="smallbtn" onclick="closeCredits()">← Back</button>
 
-<h2>DEPOSIT CREDITS</h2>
-<p class="muted">Enter the amount you want to deposit.</p>
+    <h2>DEPOSIT CREDITS</h2>
+    <p class="muted">Enter the amount you want to deposit.</p>
 
-<label>Deposit Amount (₹)</label>
-<input id="customDepositAmount" type="number" inputmode="numeric"
-min="100" max="50000" step="1"
-placeholder="Minimum ₹100"
-oninput="calculateDepositCredits()">
+    <label>Deposit Amount (₹)</label>
+    <input id="customDepositAmount" type="number" inputmode="numeric"
+    min="100" max="50000" step="1"
+    placeholder="Minimum ₹100"
+    oninput="calculateDepositCredits()">
 
-<div class="depositPreview">
-<span class="muted">YOU WILL RECEIVE</span>
-<strong id="customCreditPreview">0 Credits</strong>
-<p class="muted">Conversion: ₹1 = 1 Credit</p>
-</div>
+    <div class="depositPreview">
+      <span class="muted">YOU WILL RECEIVE</span>
+      <strong id="customCreditPreview">0 Credits</strong>
+      <p class="muted">Conversion: ₹1 = 1 Credit</p>
+    </div>
 
-<label>Your Full Name</label>
-<input id="depositName" maxlength="80" placeholder="Enter your full name">
+    <label>Your Full Name</label>
+    <input id="depositName" maxlength="80" placeholder="Enter your full name">
 
-<label>10 Digit Mobile Number</label>
-<input id="depositPhone" type="tel" inputmode="numeric"
-maxlength="10" placeholder="Enter mobile number">
+    <label>10 Digit Mobile Number</label>
+    <input id="depositPhone" type="tel" inputmode="numeric"
+    maxlength="10" placeholder="Enter mobile number">
 
-<button id="customDepositButton" class="buy" onclick="startCustomDeposit()">
-CONTINUE TO PAYMENT
-</button>
+    <button id="customDepositButton" class="buy" onclick="startCustomDeposit()">
+      CONTINUE TO PAYMENT
+    </button>
 
-<p id="depositMessage" class="muted"></p>
+    <p id="depositMessage" class="muted"></p>
 
-<div class="notice">
-Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after successful payment confirmation.
-</div>
-</div>
+    <div class="notice">
+      Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after successful payment confirmation.
+    </div>
+  </div>
 </section>
 
 <section id="history" class="page">
-<h2>My History</h2>
-<p class="muted">Your product orders and credit purchase records.</p>
+  <h2>My History</h2>
+  <p class="muted">Your product orders and credit purchase records.</p>
 
-<div class="historyTabs">
-<button id="productHistoryBtn" class="active" onclick="showHistory('products')">Product Orders</button>
-<button id="creditHistoryBtn" onclick="showHistory('credits')">Credit Purchases</button>
-</div>
+  <div class="historyTabs">
+    <button id="productHistoryBtn" class="active" onclick="showHistory('products')">Product Orders</button>
+    <button id="creditHistoryBtn" onclick="showHistory('credits')">Credit Purchases</button>
+  </div>
 
-<div id="historyList">
-<p class="muted">Loading history...</p>
-</div>
+  <div id="historyList">
+    <p class="muted">Loading history...</p>
+  </div>
 </section>
 
 <section id="bank" class="page">
-<h2>My Bank / UPI Details</h2>
+  <h2>My Bank / UPI Details</h2>
 
-<div class="notice">
-Enter your own bank details and UPI ID. These details are saved for company records and can be viewed by Super Admin. This form does not transfer money. Never enter your UPI PIN, OTP or password.
-</div>
+  <div class="notice">
+    Enter your own bank details and UPI ID. These details are saved for company records and can be viewed by Super Admin. This form does not transfer money. Never enter your UPI PIN, OTP or password.
+  </div>
 
-<div class="item">
-<h3>Bank Account Details</h3>
+  <div class="item">
+    <h3>Bank Account Details</h3>
 
-<label>Account Holder Name</label>
-<input id="bankHolder" maxlength="100" placeholder="Enter account holder name">
+    <label>Account Holder Name</label>
+    <input id="bankHolder" maxlength="100" placeholder="Enter account holder name">
 
-<label>Bank Name</label>
-<input id="bankName" maxlength="100" placeholder="Enter bank name">
+    <label>Bank Name</label>
+    <input id="bankName" maxlength="100" placeholder="Enter bank name">
 
-<label>Account Number</label>
-<input id="bankAccount" inputmode="numeric" maxlength="34" placeholder="Enter account number">
+    <label>Account Number</label>
+    <input id="bankAccount" inputmode="numeric" maxlength="34" placeholder="Enter account number">
 
-<label>IFSC Code</label>
-<input id="bankIFSC" maxlength="11" placeholder="Example: SBIN0001234" style="text-transform:uppercase">
+    <label>IFSC Code</label>
+    <input id="bankIFSC" maxlength="11" placeholder="Example: SBIN0001234" style="text-transform:uppercase">
 
-<hr>
+    <hr>
 
-<h3>Select Your UPI App</h3>
+    <h3>Select Your UPI App</h3>
 
-<label class="radioOption">
-<input type="radio" name="upiProvider" value="Paytm Business UPI">Paytm Business UPI
-</label>
-<label class="radioOption">
-<input type="radio" name="upiProvider" value="PhonePe Business UPI">PhonePe Business UPI
-</label>
-<label class="radioOption">
-<input type="radio" name="upiProvider" value="Google Pay Business UPI">Google Pay Business UPI
-</label>
-<label class="radioOption">
-<input type="radio" name="upiProvider" value="BharatPe Business UPI">BharatPe Business UPI
-</label>
+    <label class="radioOption">
+      <input type="radio" name="upiProvider" value="Paytm Business UPI">Paytm Business UPI
+    </label>
+    <label class="radioOption">
+      <input type="radio" name="upiProvider" value="PhonePe Business UPI">PhonePe Business UPI
+    </label>
+    <label class="radioOption">
+      <input type="radio" name="upiProvider" value="Google Pay Business UPI">Google Pay Business UPI
+    </label>
+    <label class="radioOption">
+      <input type="radio" name="upiProvider" value="BharatPe Business UPI">BharatPe Business UPI
+    </label>
 
-<label>Your UPI ID</label>
-<input id="bankUPI" maxlength="100" placeholder="example@upi">
+    <label>Your UPI ID</label>
+    <input id="bankUPI" maxlength="100" placeholder="example@upi">
 
-<button id="saveBankButton" class="buy" onclick="saveBankDetails()">SAVE BANK / UPI DETAILS</button>
-<p id="bankMessage" class="muted">Your details are not loaded yet.</p>
-</div>
+    <button id="saveBankButton" class="buy" onclick="saveBankDetails()">SAVE BANK / UPI DETAILS</button>
+    <p id="bankMessage" class="muted">Your details are not loaded yet.</p>
+  </div>
 </section>
 
 <section id="profile" class="page">
-<h2>My Profile</h2>
+  <h2>My Profile</h2>
 
-<div class="item">
-<b id="memberEmail">Customer Account</b>
-<p class="muted">Signed in to SHURAKSHA LIFE</p>
-</div>
+  <div class="item">
+    <b id="memberEmail">Customer Account</b>
+    <p class="muted">Signed in to SHURAKSHA LIFE</p>
+  </div>
 
-<button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
-<button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
-<button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
-<button class="menu" onclick="openDetail('referral')">Referral / Invite　›</button>
-<button class="menu" onclick="openDetail('team')">My Team　›</button>
-<button class="menu" onclick="openDetail('settings')">Settings　›</button>
-<button class="menu" onclick="openDetail('support')">Contact Support　›</button>
-<button class="menu" onclick="logout()">Logout　›</button>
+  <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
+  <button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
+  <button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
+  <button class="menu" onclick="openDetail('referral')">Referral / Invite　›</button>
+  <button class="menu" onclick="openDetail('team')">My Team　›</button>
+  <button class="menu" onclick="openDetail('settings')">Settings　›</button>
+  <button class="menu" onclick="openDetail('support')">Contact Support　›</button>
+  <button class="menu" onclick="logout()">Logout　›</button>
 
-<div id="detail" class="item" style="display:none">
-<button class="smallbtn" onclick="backProfile()">← Back</button>
-<div id="detailContent"></div>
-</div>
+  <div id="detail" class="item" style="display:none">
+    <button class="smallbtn" onclick="backProfile()">← Back</button>
+    <div id="detailContent"></div>
+  </div>
 </section>
 
 </main>
 
 <nav>
-<button class="active" onclick="tab('home',this)">
-<span>🏠</span>Home
-</button>
-<button onclick="tab('history',this)">
-<span>🕘</span>History
-</button>
-<button onclick="tab('bank',this)">
-<span>🏦</span>Bank/UPI
-</button>
-<button onclick="tab('profile',this)">
-<span>👤</span>Profile
-</button>
+  <button class="active" onclick="tab('home',this)">
+    <span>🏠</span>Home
+  </button>
+  <button onclick="tab('history',this)">
+    <span>🕘</span>History
+  </button>
+  <button onclick="tab('bank',this)">
+    <span>🏦</span>Bank/UPI
+  </button>
+  <button onclick="tab('profile',this)">
+    <span>👤</span>Profile
+  </button>
 </nav>
 </div>
 
@@ -323,22 +367,15 @@ return String(value ?? "").replace(/[&<>"']/g,c=>({
 function millis(v) {
 if (!v) return null;
 
-if (typeof v.toMillis === "function") {
-return v.toMillis();
-}
-
-if (typeof v.seconds === "number") {
-return v.seconds * 1000;
-}
+if (typeof v.toMillis === "function") return v.toMillis();
+if (typeof v.seconds === "number") return v.seconds * 1000;
 
 if (typeof v === "string") {
 const parsed = Date.parse(v);
 return Number.isNaN(parsed) ? null : parsed;
 }
 
-if (v instanceof Date) {
-return v.getTime();
-}
+if (v instanceof Date) return v.getTime();
 
 return null;
 }
@@ -646,20 +683,20 @@ const sold = p.stock <= 0;
 
 return `
 <div class="card">
-<div class="photo">📦</div>
-<div class="name">${escapeHTML(p.name)}</div>
-<div class="info">
-${sold ? "Out of stock" : "Available stock: "+p.stock.toLocaleString("en-IN")}
-</div>
-<div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
-<div class="creditOut">
-Credit Out: ${p.creditOut.toLocaleString("en-IN")} Credits
-</div>
-<div class="creditOutTime">Within 1 hour</div>
-<button class="buy" ${sold ? "disabled" : ""}
-onclick="buyProduct('${escapeHTML(p.id)}',this)">
-${sold ? "OUT OF STOCK" : "BUY PRODUCT"}
-</button>
+  <div class="photo">📦</div>
+  <div class="name">${escapeHTML(p.name)}</div>
+  <div class="info">
+    ${sold ? "Out of stock" : "Available stock: "+p.stock.toLocaleString("en-IN")}
+  </div>
+  <div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
+  <div class="creditOut">
+    Credit Out: ${p.creditOut.toLocaleString("en-IN")} Credits
+  </div>
+  <div class="creditOutTime">Within 1 hour</div>
+  <button class="buy" ${sold ? "disabled" : ""}
+    onclick="buyProduct('${escapeHTML(p.id)}',this)">
+    ${sold ? "OUT OF STOCK" : "BUY PRODUCT"}
+  </button>
 </div>
 `;
 
@@ -771,7 +808,7 @@ el("walletStatus").textContent = "Wallet error: "+e.message;
 }
 
 
-/* ORDERS AND COUNTDOWN - FIXED */
+/* ORDERS AND COUNTDOWN */
 
 function listenMyOrders() {
 
@@ -780,7 +817,6 @@ if (!user) return;
 
 if (stopOrders) stopOrders();
 
-/* No orderBy here - avoids composite index requirement */
 const q = query(
 collection(db,"orders"),
 where("customerId","==",user.uid)
@@ -797,7 +833,6 @@ id:item.id,
 });
 });
 
-/* Sort newest orders first in browser */
 currentOrders.sort((a,b)=>{
 return (millis(b.createdAt) || 0) -
        (millis(a.createdAt) || 0);
@@ -856,18 +891,18 @@ const timer = end === null
 
 return `
 <div class="historyItem">
-<b>${escapeHTML(o.productName || "Product Order")}</b>
-<p class="orderMeta">Order ID: ${escapeHTML(o.id)}</p>
-<p><b>Amount:</b> ${Number(o.amount || 0).toLocaleString("en-IN")} Credits</p>
-<p><b>Date & Time:</b> ${escapeHTML(dateText(o.createdAt))}</p>
-${statusHTML(o.status)}
-${completed
-? '<p class="muted">Your order has been completed by Admin.</p>'
-: `
-<div class="orderTimer ${remaining !== null && remaining <= 0 ? "finished" : ""}"
-data-order-timer="${escapeHTML(o.id)}">${escapeHTML(timer)}</div>
-<p class="muted">Order completion requires Admin approval.</p>
-`}
+  <b>${escapeHTML(o.productName || "Product Order")}</b>
+  <p class="orderMeta">Order ID: ${escapeHTML(o.id)}</p>
+  <p><b>Amount:</b> ${Number(o.amount || 0).toLocaleString("en-IN")} Credits</p>
+  <p><b>Date & Time:</b> ${escapeHTML(dateText(o.createdAt))}</p>
+  ${statusHTML(o.status)}
+  ${completed
+    ? '<p class="muted">Your order has been completed by Admin.</p>'
+    : `
+      <div class="orderTimer ${remaining !== null && remaining <= 0 ? "finished" : ""}"
+      data-order-timer="${escapeHTML(o.id)}">${escapeHTML(timer)}</div>
+      <p class="muted">Order completion requires Admin approval.</p>
+    `}
 </div>
 `;
 
@@ -1093,7 +1128,6 @@ id:item.id,
 });
 });
 
-/* Sort in browser to avoid index requirement */
 currentTransactions.sort((a,b)=>{
 return (millis(b.createdAt) || 0) -
        (millis(a.createdAt) || 0);
@@ -1153,12 +1187,12 @@ return;
 el("historyList").innerHTML = currentTransactions.map(t=>`
 
 <div class="historyItem">
-<b>Credit Purchase</b>
-<p><b>Transaction ID:</b> ${escapeHTML(t.id)}</p>
-<p><b>Amount:</b> ₹${Number(t.amount || 0).toLocaleString("en-IN")}</p>
-<p><b>Credits:</b> ${Number(t.credits || 0).toLocaleString("en-IN")}</p>
-<p><b>Date & Time:</b> ${escapeHTML(dateText(t.createdAt))}</p>
-${statusHTML(t.status)}
+  <b>Credit Purchase</b>
+  <p><b>Transaction ID:</b> ${escapeHTML(t.id)}</p>
+  <p><b>Amount:</b> ₹${Number(t.amount || 0).toLocaleString("en-IN")}</p>
+  <p><b>Credits:</b> ${Number(t.credits || 0).toLocaleString("en-IN")}</p>
+  <p><b>Date & Time:</b> ${escapeHTML(dateText(t.createdAt))}</p>
+  ${statusHTML(t.status)}
 </div>
 
 `).join("");
