@@ -24,13 +24,7 @@ h3{font-size:16px}
 .info{font-size:13px;margin:8px 0}
 .price{font-size:20px;font-weight:bold;color:#174b78;margin:8px 0}
 .creditOut{font-size:16px;font-weight:bold;color:#16834a;margin:8px 0}
-.creditOutTime{
-  font-size:11px;
-  color:#758399;
-  margin-top:-5px;
-  margin-bottom:8px;
-  font-weight:normal;
-}
+.creditOutTime{font-size:11px;color:#758399;margin-top:-5px;margin-bottom:8px;font-weight:normal}
 button{border:0;border-radius:8px;background:#1768b5;color:white;padding:11px 14px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
 .buy{width:100%;margin-top:10px}
@@ -64,8 +58,6 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .historyTabs button{flex:1;background:#e5edf5;color:#174b78}
 .historyTabs button.active{background:#1768b5;color:white}
 .historyItem{background:white;border:1px solid #e1e6ed;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
-.packageCard{background:white;padding:14px;border-radius:12px;border:1px solid #dce4ed;margin:9px 0;overflow-wrap:anywhere}
-.packagePrice{font-size:23px;font-weight:bold;color:#174b78;margin:8px 0}
 .depositPreview{background:#eef6ff;border:1px solid #dce8f5;border-radius:12px;padding:14px;margin:12px 0}
 .depositPreview strong{font-size:25px;color:#16834a;display:block;margin-top:8px}
 </style>
@@ -130,16 +122,10 @@ Select a product and press BUY PRODUCT to place an order using your available wa
 <p class="muted">Enter the amount you want to deposit.</p>
 
 <label>Deposit Amount (₹)</label>
-<input
-id="customDepositAmount"
-type="number"
-inputmode="numeric"
-min="100"
-max="50000"
-step="1"
+<input id="customDepositAmount" type="number" inputmode="numeric"
+min="100" max="50000" step="1"
 placeholder="Minimum ₹100"
-oninput="calculateDepositCredits()"
->
+oninput="calculateDepositCredits()">
 
 <div class="depositPreview">
 <span class="muted">YOU WILL RECEIVE</span>
@@ -148,16 +134,11 @@ oninput="calculateDepositCredits()"
 </div>
 
 <label>Your Full Name</label>
-<input id="depositName" maxlength="100" placeholder="Enter your full name">
+<input id="depositName" maxlength="80" placeholder="Enter your full name">
 
 <label>10 Digit Mobile Number</label>
-<input
-id="depositPhone"
-type="tel"
-inputmode="numeric"
-maxlength="10"
-placeholder="Enter mobile number"
->
+<input id="depositPhone" type="tel" inputmode="numeric"
+maxlength="10" placeholder="Enter mobile number">
 
 <button id="customDepositButton" class="buy" onclick="startCustomDeposit()">
 CONTINUE TO PAYMENT
@@ -214,15 +195,12 @@ Enter your own bank details and UPI ID. These details are saved for company reco
 <label class="radioOption">
 <input type="radio" name="upiProvider" value="Paytm Business UPI">Paytm Business UPI
 </label>
-
 <label class="radioOption">
 <input type="radio" name="upiProvider" value="PhonePe Business UPI">PhonePe Business UPI
 </label>
-
 <label class="radioOption">
 <input type="radio" name="upiProvider" value="Google Pay Business UPI">Google Pay Business UPI
 </label>
-
 <label class="radioOption">
 <input type="radio" name="upiProvider" value="BharatPe Business UPI">BharatPe Business UPI
 </label>
@@ -277,7 +255,11 @@ Enter your own bank details and UPI ID. These details are saved for company reco
 </div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+/* FIREBASE IMPORTS */
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
 getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
@@ -289,7 +271,16 @@ getFirestore,collection,query,where,orderBy,
 onSnapshot,doc,getDoc,setDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig={
+
+/* API URLS - CORRECT RAW URLS */
+
+const PAYMENT_API = "https://autosell-demo.vercel.app/api/payin";
+const ORDERS_API = "https://autosell-demo.vercel.app/api/orders";
+
+
+/* FIREBASE CONFIG */
+
+const firebaseConfig = {
 apiKey:"AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
 authDomain:"shuraksha-life.firebaseapp.com",
 projectId:"shuraksha-life",
@@ -299,28 +290,28 @@ appId:"1:162801541016:web:d0f632dd87fca85ec795ed",
 measurementId:"G-WH5K4XLEKN"
 };
 
-const PAYMENT_API="https://autosell-demo.vercel.app/api/payin";
-const ORDERS_API="https://autosell-demo.vercel.app/api/orders";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+let stopWallet = null;
+let stopProducts = null;
+let stopOrders = null;
+let stopTransactions = null;
+let orderTimerInterval = null;
 
-let stopWallet=null;
-let stopProducts=null;
-let stopOrders=null;
-let stopTransactions=null;
-let orderTimerInterval=null;
+let currentProducts = [];
+let currentOrders = [];
+let currentTransactions = [];
+let historyMode = "products";
 
-let currentProducts=[];
-let currentOrders=[];
-let currentTransactions=[];
-let historyMode="products";
+const el = id => document.getElementById(id);
 
-const el=id=>document.getElementById(id);
+
+/* COMMON HELPERS */
 
 function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,c=>({
+return String(value ?? "").replace(/[&<>"']/g,c=>({
 "&":"&amp;",
 "<":"&lt;",
 ">":"&gt;",
@@ -331,18 +322,18 @@ return String(value??"").replace(/[&<>"']/g,c=>({
 
 function millis(v){
 if(!v)return null;
-if(typeof v.toMillis==="function")return v.toMillis();
-if(typeof v.seconds==="number")return v.seconds*1000;
+if(typeof v.toMillis === "function")return v.toMillis();
+if(typeof v.seconds === "number")return v.seconds * 1000;
 return null;
 }
 
 function dateText(v){
-const n=millis(v);
-return n?new Date(n).toLocaleString("en-IN"):"Processing";
+const n = millis(v);
+return n ? new Date(n).toLocaleString("en-IN") : "Processing";
 }
 
 function statusHTML(status){
-const s=String(status||"Pending").toLowerCase();
+const s = String(status || "Pending").toLowerCase();
 
 if(["completed","success","successful","paid"].includes(s)){
 return '<span class="status completed">COMPLETED</span>';
@@ -355,52 +346,60 @@ return '<span class="status failed">'+escapeHTML(s.toUpperCase())+'</span>';
 return '<span class="status">PENDING</span>';
 }
 
-/* AUTH */
 
-window.loginUser=async function(){
+/* AUTHENTICATION */
+
+window.loginUser = async function(){
+const message = el("authMessage");
+
 try{
 await signInWithEmailAndPassword(
 auth,
 el("authEmail").value.trim(),
 el("authPassword").value
 );
-el("authMessage").textContent="Login successful.";
+message.textContent = "Login successful.";
 }catch(e){
-el("authMessage").textContent=e.message;
+console.error(e);
+message.textContent = e.message;
 }
 };
 
-window.signupUser=async function(){
-const name=el("signupName").value.trim();
-const email=el("authEmail").value.trim();
-const password=el("authPassword").value;
+window.signupUser = async function(){
+const name = el("signupName").value.trim();
+const email = el("authEmail").value.trim();
+const password = el("authPassword").value;
 
 if(!name){
-el("authMessage").textContent="Please enter your name.";
+el("authMessage").textContent = "Please enter your name.";
 return;
 }
 
-if(password.length<6){
-el("authMessage").textContent="Password must be at least 6 characters.";
+if(password.length < 6){
+el("authMessage").textContent = "Password must be at least 6 characters.";
 return;
 }
 
 try{
-const result=await createUserWithEmailAndPassword(auth,email,password);
+const result = await createUserWithEmailAndPassword(auth,email,password);
 await updateProfile(result.user,{displayName:name});
-el("authMessage").textContent="Account created successfully.";
+el("authMessage").textContent = "Account created successfully.";
 }catch(e){
-el("authMessage").textContent=e.message;
+console.error(e);
+el("authMessage").textContent = e.message;
 }
 };
+
 
 /* LOGIN STATE */
 
 onAuthStateChanged(auth,user=>{
+
 if(user){
-el("authScreen").style.display="none";
-el("appArea").style.display="block";
-el("memberEmail").textContent=user.email||"Customer";
+
+el("authScreen").style.display = "none";
+el("appArea").style.display = "block";
+el("memberEmail").textContent = user.email || "Customer";
 
 loadProducts();
 listenWallet();
@@ -409,85 +408,89 @@ listenTransactions();
 loadBankDetails();
 
 }else{
-el("authScreen").style.display="block";
-el("appArea").style.display="none";
+
+el("authScreen").style.display = "block";
+el("appArea").style.display = "none";
 
 [stopWallet,stopProducts,stopOrders,stopTransactions].forEach(fn=>{
 if(fn)fn();
 });
 
-stopWallet=stopProducts=stopOrders=stopTransactions=null;
+stopWallet = stopProducts = stopOrders = stopTransactions = null;
 
 if(orderTimerInterval)clearInterval(orderTimerInterval);
 
-currentProducts=[];
-currentOrders=[];
-currentTransactions=[];
+currentProducts = [];
+currentOrders = [];
+currentTransactions = [];
 }
 });
 
+
 /* BANK / UPI */
 
-window.saveBankDetails=async function(){
-const user=auth.currentUser;
-const message=el("bankMessage");
-const button=el("saveBankButton");
+window.saveBankDetails = async function(){
+
+const user = auth.currentUser;
+const message = el("bankMessage");
+const button = el("saveBankButton");
 
 if(!user){
-message.textContent="Please login first.";
+message.textContent = "Please login first.";
 return;
 }
 
-const accountHolderName=el("bankHolder").value.trim();
-const bankName=el("bankName").value.trim();
-const accountNumber=el("bankAccount").value.trim();
-const ifsc=el("bankIFSC").value.trim().toUpperCase();
-const rawUPI=el("bankUPI").value.trim();
+const accountHolderName = el("bankHolder").value.trim();
+const bankName = el("bankName").value.trim();
+const accountNumber = el("bankAccount").value.trim();
+const ifsc = el("bankIFSC").value.trim().toUpperCase();
+const rawUPI = el("bankUPI").value.trim();
 
-const selected=document.querySelector('input[name="upiProvider"]:checked');
-const provider=selected?selected.value:"";
+const selected = document.querySelector('input[name="upiProvider"]:checked');
+const provider = selected ? selected.value : "";
 
-if(!accountHolderName||accountHolderName.length>100){
-message.textContent="Enter a valid account holder name.";
+if(!accountHolderName || accountHolderName.length > 100){
+message.textContent = "Enter a valid account holder name.";
 return;
 }
 
-if(!bankName||bankName.length>100){
-message.textContent="Enter a valid bank name.";
+if(!bankName || bankName.length > 100){
+message.textContent = "Enter a valid bank name.";
 return;
 }
 
 if(!/^[0-9]{6,34}$/.test(accountNumber)){
-message.textContent="Account number must contain 6 to 34 digits.";
+message.textContent = "Account number must contain 6 to 34 digits.";
 return;
 }
 
 if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){
-message.textContent="Enter a valid 11-character IFSC code.";
+message.textContent = "Enter a valid 11-character IFSC code.";
 return;
 }
 
-if(rawUPI&&!provider){
-message.textContent="Please select your UPI app.";
+if(rawUPI && !provider){
+message.textContent = "Please select your UPI app.";
 return;
 }
 
-if(provider&&!rawUPI){
-message.textContent="Please enter your UPI ID.";
+if(provider && !rawUPI){
+message.textContent = "Please enter your UPI ID.";
 return;
 }
 
-if(rawUPI&&!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
-message.textContent="Enter a valid UPI ID.";
+if(rawUPI && !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
+message.textContent = "Enter a valid UPI ID.";
 return;
 }
 
-const storedUPI=rawUPI?(provider+" | "+rawUPI):"";
+const storedUPI = rawUPI ? (provider+" | "+rawUPI) : "";
 
-button.disabled=true;
-button.textContent="SAVING...";
+button.disabled = true;
+button.textContent = "SAVING...";
 
 try{
+
 await setDoc(doc(db,"payoutProfiles",user.uid),{
 accountHolderName,
 bankName,
@@ -497,83 +500,93 @@ upiId:storedUPI,
 updatedAt:serverTimestamp()
 });
 
-message.textContent="Bank and UPI details saved successfully.";
+message.textContent = "Bank and UPI details saved successfully.";
 
 }catch(e){
 console.error(e);
-message.textContent="Unable to save: "+e.message;
+message.textContent = "Unable to save: "+e.message;
 
 }finally{
-button.disabled=false;
-button.textContent="SAVE BANK / UPI DETAILS";
+button.disabled = false;
+button.textContent = "SAVE BANK / UPI DETAILS";
 }
 };
 
+
 async function loadBankDetails(){
-const user=auth.currentUser;
+
+const user = auth.currentUser;
 if(!user)return;
 
 try{
-const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
+
+const snap = await getDoc(doc(db,"payoutProfiles",user.uid));
 
 if(!snap.exists()){
-el("bankMessage").textContent="No saved bank details. Please enter your details.";
+el("bankMessage").textContent = "No saved bank details. Please enter your details.";
 return;
 }
 
-const d=snap.data();
+const d = snap.data();
 
-el("bankHolder").value=d.accountHolderName||"";
-el("bankName").value=d.bankName||"";
-el("bankAccount").value=d.accountNumber||"";
-el("bankIFSC").value=d.ifsc||"";
+el("bankHolder").value = d.accountHolderName || "";
+el("bankName").value = d.bankName || "";
+el("bankAccount").value = d.accountNumber || "";
+el("bankIFSC").value = d.ifsc || "";
 
-const stored=d.upiId||"";
-const split=stored.indexOf(" | ");
+const stored = d.upiId || "";
+const split = stored.indexOf(" | ");
 
-if(split>=0){
-const provider=stored.slice(0,split);
-el("bankUPI").value=stored.slice(split+3);
+if(split >= 0){
 
-const radio=document.querySelector(
+const provider = stored.slice(0,split);
+el("bankUPI").value = stored.slice(split+3);
+
+const radio = document.querySelector(
 'input[name="upiProvider"][value="'+CSS.escape(provider)+'"]'
 );
 
-if(radio)radio.checked=true;
+if(radio)radio.checked = true;
 
 }else{
-el("bankUPI").value=stored;
+el("bankUPI").value = stored;
 }
 
-el("bankMessage").textContent="Saved details loaded. You can update them.";
+el("bankMessage").textContent = "Saved details loaded. You can update them.";
 
 }catch(e){
-el("bankMessage").textContent="Unable to load details: "+e.message;
+console.error(e);
+el("bankMessage").textContent = "Unable to load details: "+e.message;
 }
 }
 
-/* PRODUCTS - CREDIT OUT DISPLAY */
+
+/* PRODUCTS */
 
 function loadProducts(){
+
 if(stopProducts)stopProducts();
 
-const q=query(
+const q = query(
 collection(db,"products"),
 where("active","==",true)
 );
 
-stopProducts=onSnapshot(q,snap=>{
-currentProducts=[];
+stopProducts = onSnapshot(q,snap=>{
+
+currentProducts = [];
 
 snap.forEach(item=>{
-const d=item.data();
+
+const d = item.data();
 
 if(
-typeof d.name==="string" &&
-Number.isSafeInteger(d.price) && d.price>0 &&
-Number.isSafeInteger(d.stock) && d.stock>=0
+typeof d.name === "string" &&
+Number.isSafeInteger(d.price) && d.price > 0 &&
+Number.isSafeInteger(d.stock) && d.stock >= 0
 ){
-const creditOut=
+
+const creditOut =
 d.creditOut ??
 d.creditout ??
 d.credit_out ??
@@ -588,58 +601,69 @@ creditOut:Number(creditOut),
 stock:d.stock
 });
 }
+
 });
 
 renderProducts();
 
 },e=>{
-el("homeProducts").innerHTML=
+
+console.error(e);
+
+el("homeProducts").innerHTML =
 '<div class="empty">Unable to load products: '+escapeHTML(e.message)+'</div>';
+
 });
 }
 
+
 function renderProducts(){
+
 if(!currentProducts.length){
-el("homeProducts").innerHTML=
+el("homeProducts").innerHTML =
 '<div class="empty">No active products available.</div>';
 return;
 }
 
-el("homeProducts").innerHTML=currentProducts.map(p=>{
-const sold=p.stock<=0;
+el("homeProducts").innerHTML = currentProducts.map(p=>{
+
+const sold = p.stock <= 0;
 
 return `
 <div class="card">
 <div class="photo">📦</div>
 <div class="name">${escapeHTML(p.name)}</div>
 <div class="info">
-${sold?"Out of stock":"Available stock: "+p.stock.toLocaleString("en-IN")}
+${sold ? "Out of stock" : "Available stock: "+p.stock.toLocaleString("en-IN")}
 </div>
 <div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
 <div class="creditOut">
 Credit Out: ${p.creditOut.toLocaleString("en-IN")} Credits
 </div>
-<div class="creditOutTime">
-Within 1 hour
-</div>
-<button class="buy" ${sold?"disabled":""}
+<div class="creditOutTime">Within 1 hour</div>
+<button class="buy" ${sold ? "disabled" : ""}
 onclick="buyProduct('${escapeHTML(p.id)}',this)">
-${sold?"OUT OF STOCK":"BUY PRODUCT"}
+${sold ? "OUT OF STOCK" : "BUY PRODUCT"}
 </button>
 </div>
 `;
+
 }).join("");
 }
 
-window.buyProduct=async function(productId,button){
-const user=auth.currentUser;
+
+/* PRODUCT ORDER */
+
+window.buyProduct = async function(productId,button){
+
+const user = auth.currentUser;
 
 if(!user){
 alert("Please login first.");
 return;
 }
 
-const p=currentProducts.find(x=>x.id===productId);
+const p = currentProducts.find(x=>x.id === productId);
 
 if(!p){
 alert("Product unavailable. Refresh and try again.");
@@ -650,13 +674,14 @@ if(!confirm("Buy "+p.name+" for "+p.price.toLocaleString("en-IN")+" Credits?")){
 return;
 }
 
-button.disabled=true;
-button.textContent="PLACING ORDER...";
+button.disabled = true;
+button.textContent = "PLACING ORDER...";
 
 try{
-const token=await user.getIdToken(true);
 
-const response=await fetch(ORDERS_API,{
+const token = await user.getIdToken(true);
+
+const response = await fetch(ORDERS_API,{
 method:"POST",
 headers:{
 "Content-Type":"application/json",
@@ -665,16 +690,23 @@ headers:{
 body:JSON.stringify({action:"create",productId})
 });
 
-const result=await response.json();
+const responseText = await response.text();
 
-if(!response.ok||!result.success){
-throw new Error(result.message||"Unable to place order.");
+let result;
+try{
+result = JSON.parse(responseText);
+}catch{
+throw new Error("Invalid server response. Check Vercel API logs.");
+}
+
+if(!response.ok || !result.success){
+throw new Error(result.message || "Unable to place order.");
 }
 
 alert(
 "Order placed successfully!\nProduct: "+
-(result.order.productName||p.name)+
-"\nOrder ID: "+result.order.orderId+
+(result.order?.productName || p.name)+
+"\nOrder ID: "+(result.order?.orderId || "Created")+
 "\nYour countdown has started."
 );
 
@@ -682,51 +714,66 @@ tab("history",document.querySelectorAll("nav button")[1]);
 showHistory("products");
 
 }catch(e){
-alert(e.message||"Order failed.");
+
+console.error("ORDER ERROR:",e);
+alert(e.message || "Order failed.");
 
 }finally{
-button.disabled=false;
-button.textContent="BUY PRODUCT";
+
+button.disabled = false;
+button.textContent = "BUY PRODUCT";
+
 }
 };
+
 
 /* WALLET */
 
 function listenWallet(){
-const user=auth.currentUser;
+
+const user = auth.currentUser;
 if(!user)return;
 
 if(stopWallet)stopWallet();
 
-stopWallet=onSnapshot(doc(db,"wallets",user.uid),snap=>{
-const balance=snap.exists()?Number(snap.data().balance||0):0;
+stopWallet = onSnapshot(doc(db,"wallets",user.uid),snap=>{
 
-el("walletBalance").textContent=
+const balance = snap.exists()
+? Number(snap.data().balance || 0)
+: 0;
+
+el("walletBalance").textContent =
 balance.toLocaleString("en-IN")+" Credits";
 
-el("walletStatus").textContent="Your available credits balance";
+el("walletStatus").textContent = "Your available credits balance";
 
 },e=>{
-el("walletStatus").textContent="Wallet error: "+e.message;
+
+console.error(e);
+el("walletStatus").textContent = "Wallet error: "+e.message;
+
 });
 }
 
-/* ORDERS */
+
+/* ORDERS AND COUNTDOWN */
 
 function listenMyOrders(){
-const user=auth.currentUser;
+
+const user = auth.currentUser;
 if(!user)return;
 
 if(stopOrders)stopOrders();
 
-const q=query(
+const q = query(
 collection(db,"orders"),
 where("customerId","==",user.uid),
 orderBy("createdAt","desc")
 );
 
-stopOrders=onSnapshot(q,snap=>{
-currentOrders=[];
+stopOrders = onSnapshot(q,snap=>{
+
+currentOrders = [];
 
 snap.forEach(item=>{
 currentOrders.push({id:item.id,...item.data()});
@@ -736,179 +783,208 @@ renderMyOrders();
 renderHistory();
 
 },e=>{
+
 console.error(e);
 
-el("myOrders").innerHTML=
+el("myOrders").innerHTML =
 '<div class="empty">Unable to load orders: '+escapeHTML(e.message)+'</div>';
 
-el("historyList").innerHTML=
+el("historyList").innerHTML =
 '<div class="empty">Unable to load product history: '+escapeHTML(e.message)+'</div>';
+
 });
 
 if(orderTimerInterval)clearInterval(orderTimerInterval);
-orderTimerInterval=setInterval(renderOrderTimers,1000);
+orderTimerInterval = setInterval(renderOrderTimers,1000);
 }
 
-function countdown(ms){
-if(ms<=0)return "00:00:00";
 
-const t=Math.floor(ms/1000);
+function countdown(ms){
+
+if(ms <= 0)return "00:00:00";
+
+const t = Math.floor(ms/1000);
 
 return [
 Math.floor(t/3600),
 Math.floor((t%3600)/60),
 t%60
 ].map(x=>String(x).padStart(2,"0")).join(":");
+
 }
 
+
 function orderCard(o){
-const completed=String(o.status||"").toLowerCase()==="completed";
 
-const end=millis(o.completesAt);
-const remaining=end===null?null:end-Date.now();
+const completed = String(o.status || "").toLowerCase() === "completed";
 
-const timer=end===null
-?"Timer unavailable"
-:remaining>0
-?countdown(remaining)
-:"01 Hour Completed - Waiting for Admin";
+const end = millis(o.completesAt);
+const remaining = end === null ? null : end-Date.now();
+
+const timer = end === null
+? "Timer unavailable"
+: remaining > 0
+? countdown(remaining)
+: "01 Hour Completed - Waiting for Admin";
 
 return `
 <div class="historyItem">
-<b>${escapeHTML(o.productName||"Product Order")}</b>
-<p class="orderMeta">Order ID: ${escapeHTML(o.orderId||o.id)}</p>
-<p><b>Amount:</b> ${Number(o.amount||0).toLocaleString("en-IN")} Credits</p>
+<b>${escapeHTML(o.productName || "Product Order")}</b>
+<p class="orderMeta">Order ID: ${escapeHTML(o.orderId || o.id)}</p>
+<p><b>Amount:</b> ${Number(o.amount || 0).toLocaleString("en-IN")} Credits</p>
 <p><b>Date:</b> ${escapeHTML(dateText(o.createdAt))}</p>
 ${statusHTML(o.status)}
 ${completed
-?'<p class="muted">Your order has been completed by Admin.</p>'
-:`
-<div class="orderTimer ${remaining!==null&&remaining<=0?"finished":""}"
+? '<p class="muted">Your order has been completed by Admin.</p>'
+: `
+<div class="orderTimer ${remaining !== null && remaining <= 0 ? "finished" : ""}"
 data-order-timer="${escapeHTML(o.id)}">${escapeHTML(timer)}</div>
 <p class="muted">Order completion requires Admin approval.</p>
-`
-}
+`}
 </div>
 `;
+
 }
 
+
 function renderMyOrders(){
+
 if(!currentOrders.length){
-el("myOrders").innerHTML=
+el("myOrders").innerHTML =
 '<div class="empty">No product orders yet.</div>';
 return;
 }
 
-el("myOrders").innerHTML=
+el("myOrders").innerHTML =
 currentOrders.slice(0,3).map(orderCard).join("");
+
 }
 
-function renderOrderTimers(){
-currentOrders.forEach(o=>{
-if(String(o.status||"").toLowerCase()==="completed")return;
 
-const node=document.querySelector(
+function renderOrderTimers(){
+
+currentOrders.forEach(o=>{
+
+if(String(o.status || "").toLowerCase() === "completed")return;
+
+const node = document.querySelector(
 '[data-order-timer="'+CSS.escape(o.id)+'"]'
 );
 
 if(!node)return;
 
-const end=millis(o.completesAt);
+const end = millis(o.completesAt);
 
-if(end===null){
-node.textContent="Timer unavailable";
+if(end === null){
+node.textContent = "Timer unavailable";
 return;
 }
 
-const remain=end-Date.now();
+const remain = end-Date.now();
 
-node.textContent=remain>0
-?countdown(remain)
-:"01 Hour Completed - Waiting for Admin";
+node.textContent = remain > 0
+? countdown(remain)
+: "01 Hour Completed - Waiting for Admin";
 
-node.classList.toggle("finished",remain<=0);
+node.classList.toggle("finished",remain <= 0);
+
 });
+
 }
 
-/* CUSTOM DEPOSIT - ₹1 = 1 CREDIT */
 
-window.calculateDepositCredits=function(){
-const input=el("customDepositAmount");
-const amount=Number(input.value);
+/* CUSTOM DEPOSIT */
+
+window.calculateDepositCredits = function(){
+
+const input = el("customDepositAmount");
+const amount = Number(input.value);
 
 if(
-input.value.trim()==="" ||
+input.value.trim() === "" ||
 !Number.isSafeInteger(amount) ||
-amount<100 ||
-amount>50000
+amount < 100 ||
+amount > 50000
 ){
-el("customCreditPreview").textContent="0 Credits";
+el("customCreditPreview").textContent = "0 Credits";
 return;
 }
 
-el("customCreditPreview").textContent=
+el("customCreditPreview").textContent =
 amount.toLocaleString("en-IN")+" Credits";
+
 };
 
-window.openCredits=function(){
-el("creditsArea").style.display="block";
 
-const user=auth.currentUser;
+window.openCredits = function(){
+
+el("creditsArea").style.display = "block";
+
+const user = auth.currentUser;
+
 if(user){
-el("depositName").value=user.displayName||"";
+el("depositName").value = user.displayName || "";
 }
 
 el("creditsArea").scrollIntoView({behavior:"smooth"});
+
 };
 
-window.closeCredits=function(){
-el("creditsArea").style.display="none";
+
+window.closeCredits = function(){
+el("creditsArea").style.display = "none";
 };
 
-window.startCustomDeposit=async function(){
-const user=auth.currentUser;
-const button=el("customDepositButton");
-const message=el("depositMessage");
+
+/* PAYMENT REQUEST */
+
+window.startCustomDeposit = async function(){
+
+const user = auth.currentUser;
+const button = el("customDepositButton");
+const message = el("depositMessage");
 
 if(!user){
-message.textContent="Please login first.";
+message.textContent = "Please login first.";
 return;
 }
 
-const rawAmount=el("customDepositAmount").value.trim();
-const amount=Number(rawAmount);
-const name=el("depositName").value.trim();
-const phone=el("depositPhone").value.replace(/\D/g,"");
+const rawAmount = el("customDepositAmount").value.trim();
+const amount = Number(rawAmount);
+const name = el("depositName").value.trim();
+const phone = el("depositPhone").value.replace(/\D/g,"");
 
 if(
-rawAmount==="" ||
+rawAmount === "" ||
 !Number.isSafeInteger(amount) ||
-amount<100 ||
-amount>50000
+amount < 100 ||
+amount > 50000
 ){
-message.textContent="Enter an amount between ₹100 and ₹50,000.";
+message.textContent = "Enter an amount between ₹100 and ₹50,000.";
 return;
 }
 
-if(!name||name.length>100){
-message.textContent="Enter your full name.";
+if(!name || name.length < 2 || name.length > 80){
+message.textContent = "Enter a valid full name.";
 return;
 }
 
-if(!/^[0-9]{10}$/.test(phone)){
-message.textContent="Enter a valid 10 digit mobile number.";
+if(!/^[6-9][0-9]{9}$/.test(phone)){
+message.textContent = "Enter a valid 10 digit Indian mobile number.";
 return;
 }
 
-button.disabled=true;
-button.textContent="PLEASE WAIT...";
-message.textContent="Creating your payment...";
+button.disabled = true;
+button.textContent = "PLEASE WAIT...";
+message.textContent = "Connecting to payment server...";
 
 try{
-const token=await user.getIdToken(true);
 
-const response=await fetch(PAYMENT_API,{
+const token = await user.getIdToken(true);
+
+const response = await fetch(PAYMENT_API,{
 method:"POST",
+mode:"cors",
 headers:{
 "Content-Type":"application/json",
 "Authorization":"Bearer "+token
@@ -920,43 +996,71 @@ payinPhone:phone
 })
 });
 
-const result=await response.json();
+const responseText = await response.text();
 
-if(!response.ok||!result.success||!result.cashierUrl){
-throw new Error(result.message||"Unable to create payment.");
+let result;
+
+try{
+result = JSON.parse(responseText);
+}catch{
+console.error("PAYMENT SERVER RESPONSE:",responseText);
+throw new Error("Server returned an invalid response. Check Vercel Logs.");
 }
 
-if(!/^https:\/\//i.test(result.cashierUrl)){
-throw new Error("Invalid payment URL.");
+if(!response.ok || !result.success){
+throw new Error(result.message || "Payment creation failed.");
 }
 
-message.textContent="Opening secure payment page...";
-location.assign(result.cashierUrl);
+if(
+typeof result.cashierUrl !== "string" ||
+!/^https:\/\//i.test(result.cashierUrl)
+){
+throw new Error("Invalid payment gateway URL received.");
+}
+
+message.textContent = "Opening secure payment gateway...";
+
+/* REDIRECT TO PAYMENT GATEWAY */
+
+window.location.assign(result.cashierUrl);
 
 }catch(error){
+
 console.error("CUSTOM DEPOSIT ERROR:",error);
-message.textContent=error.message||"Payment creation failed.";
-button.disabled=false;
-button.textContent="CONTINUE TO PAYMENT";
+
+if(error.message === "Failed to fetch"){
+message.textContent =
+"Cannot connect to payment server. Check API URL, Vercel deployment and CORS settings.";
+}else{
+message.textContent = error.message || "Payment creation failed.";
 }
+
+button.disabled = false;
+button.textContent = "CONTINUE TO PAYMENT";
+
+}
+
 };
+
 
 /* CREDIT TRANSACTION HISTORY */
 
 function listenTransactions(){
-const user=auth.currentUser;
+
+const user = auth.currentUser;
 if(!user)return;
 
 if(stopTransactions)stopTransactions();
 
-const q=query(
+const q = query(
 collection(db,"creditTransactions"),
 where("uid","==",user.uid),
 orderBy("createdAt","desc")
 );
 
-stopTransactions=onSnapshot(q,snap=>{
-currentTransactions=[];
+stopTransactions = onSnapshot(q,snap=>{
+
+currentTransactions = [];
 
 snap.forEach(item=>{
 currentTransactions.push({id:item.id,...item.data()});
@@ -965,62 +1069,76 @@ currentTransactions.push({id:item.id,...item.data()});
 renderHistory();
 
 },e=>{
+
 console.error("Credit history error:",e);
 
-if(historyMode==="credits"){
-el("historyList").innerHTML=
+if(historyMode === "credits"){
+el("historyList").innerHTML =
 '<div class="empty">Unable to load credit history: '+escapeHTML(e.message)+'</div>';
 }
+
 });
+
 }
 
-window.showHistory=function(mode){
-historyMode=mode;
 
-el("productHistoryBtn").classList.toggle("active",mode==="products");
-el("creditHistoryBtn").classList.toggle("active",mode==="credits");
+window.showHistory = function(mode){
+
+historyMode = mode;
+
+el("productHistoryBtn").classList.toggle("active",mode === "products");
+el("creditHistoryBtn").classList.toggle("active",mode === "credits");
 
 renderHistory();
+
 };
 
+
 function renderHistory(){
+
 if(!el("historyList"))return;
 
-if(historyMode==="products"){
+if(historyMode === "products"){
 
 if(!currentOrders.length){
-el("historyList").innerHTML=
+el("historyList").innerHTML =
 '<div class="empty">No product purchase history yet.</div>';
 return;
 }
 
-el("historyList").innerHTML=
+el("historyList").innerHTML =
 currentOrders.map(orderCard).join("");
 
 }else{
 
 if(!currentTransactions.length){
-el("historyList").innerHTML=
+el("historyList").innerHTML =
 '<div class="empty">No credit purchase history yet.</div>';
 return;
 }
 
-el("historyList").innerHTML=currentTransactions.map(t=>`
+el("historyList").innerHTML = currentTransactions.map(t=>`
+
 <div class="historyItem">
 <b>Credit Purchase</b>
 <p><b>Transaction ID:</b> ${escapeHTML(t.id)}</p>
-<p><b>Amount:</b> ₹${Number(t.amount||0).toLocaleString("en-IN")}</p>
-<p><b>Credits:</b> ${Number(t.credits||0).toLocaleString("en-IN")}</p>
+<p><b>Amount:</b> ₹${Number(t.amount || 0).toLocaleString("en-IN")}</p>
+<p><b>Credits:</b> ${Number(t.credits || 0).toLocaleString("en-IN")}</p>
 <p><b>Date:</b> ${escapeHTML(dateText(t.createdAt))}</p>
 ${statusHTML(t.status)}
 </div>
+
 `).join("");
+
 }
+
 }
+
 
 /* NAVIGATION */
 
-window.tab=function(id,button){
+window.tab = function(id,button){
+
 document.querySelectorAll(".page").forEach(p=>{
 p.classList.remove("active");
 });
@@ -1033,71 +1151,87 @@ b.classList.remove("active");
 
 button.classList.add("active");
 
-if(id==="bank")loadBankDetails();
-if(id==="history")renderHistory();
+if(id === "bank")loadBankDetails();
+if(id === "history")renderHistory();
+
 };
 
-/* PROFILE */
 
-window.openDetail=function(type){
-document.querySelectorAll("#profile > .menu").forEach(x=>{
-x.style.display="none";
-});
+/* PROFILE DETAILS */
 
-el("detail").style.display="block";
-
-let html="";
-
-if(type==="personal"){
-html="<h3>Personal Details</h3><p>"+
-escapeHTML(auth.currentUser?.displayName||"Name not provided")+
-"</p><p>"+escapeHTML(auth.currentUser?.email||"")+"</p>";
-}
-
-if(type==="kyc"){
-html="<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
-}
-
-if(type==="government"){
-html="<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
-}
-
-if(type==="referral"){
-html="<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
-}
-
-if(type==="team"){
-html="<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
-}
-
-if(type==="settings"){
-html="<h3>Settings</h3><p>Account email: "+
-escapeHTML(auth.currentUser?.email||"")+"</p>";
-}
-
-if(type==="support"){
-html="<h3>Contact Support</h3><p>Customer support details are not currently connected.</p>";
-}
-
-el("detailContent").innerHTML=html;
-};
-
-window.backProfile=function(){
-el("detail").style.display="none";
+window.openDetail = function(type){
 
 document.querySelectorAll("#profile > .menu").forEach(x=>{
-x.style.display="block";
+x.style.display = "none";
 });
+
+el("detail").style.display = "block";
+
+let html = "";
+
+if(type === "personal"){
+
+html = "<h3>Personal Details</h3><p>"+
+escapeHTML(auth.currentUser?.displayName || "Name not provided")+
+"</p><p>"+
+escapeHTML(auth.currentUser?.email || "")+
+"</p>";
+
+}
+
+if(type === "kyc"){
+html = "<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
+}
+
+if(type === "government"){
+html = "<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
+}
+
+if(type === "referral"){
+html = "<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
+}
+
+if(type === "team"){
+html = "<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
+}
+
+if(type === "settings"){
+html = "<h3>Settings</h3><p>Account email: "+
+escapeHTML(auth.currentUser?.email || "")+"</p>";
+}
+
+if(type === "support"){
+html = "<h3>Contact Support</h3><p>Customer support details are not currently connected.</p>";
+}
+
+el("detailContent").innerHTML = html;
+
 };
 
-window.logout=async function(){
+
+window.backProfile = function(){
+
+el("detail").style.display = "none";
+
+document.querySelectorAll("#profile > .menu").forEach(x=>{
+x.style.display = "block";
+});
+
+};
+
+
+/* LOGOUT */
+
+window.logout = async function(){
+
 try{
 await signOut(auth);
 }catch(e){
 alert(e.message);
 }
-};
-</script>
 
+};
+
+</script>
 </body>
 </html>
