@@ -24,7 +24,11 @@ h3{font-size:16px}
 .wallet strong{font-size:28px;display:block;margin:8px 0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .card,.item{background:white;padding:13px;border-radius:12px;box-shadow:0 2px 8px #0001;margin-bottom:10px}
-.photo{height:105px;background:#edf2f8;border-radius:9px;display:grid;place-items:center;font-size:48px;margin-bottom:10px}
+
+/* TRADING GRAPH IMAGE */
+.photo{height:105px;background:#edf2f8;border-radius:9px;overflow:hidden;margin-bottom:10px}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+
 .name{font-size:14px;font-weight:bold;min-height:34px}
 .info{font-size:13px;margin:8px 0}
 .price{font-size:20px;font-weight:bold;color:#174b78;margin:8px 0}
@@ -104,16 +108,12 @@ SHURAKSHA LIFE
 <div class="authbox">
 <h2>Welcome to SHURAKSHA LIFE</h2>
 <p class="muted">Create an account or login to continue.</p>
-
 <label>Your Name</label>
 <input id="signupName" placeholder="Enter your name">
-
 <label>Email Address</label>
 <input id="authEmail" type="email" placeholder="Enter email">
-
 <label>Password</label>
 <input id="authPassword" type="password" placeholder="Enter password">
-
 <button onclick="loginUser()">LOGIN</button>
 <button onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
 <p id="authMessage" class="muted"></p>
@@ -124,7 +124,6 @@ SHURAKSHA LIFE
 <main>
 
 <section id="home" class="page active">
-
 <div class="wallet">
 MY CREDITS WALLET
 <strong id="walletBalance">0 Credits</strong>
@@ -145,99 +144,66 @@ Select a product and press BUY PRODUCT to place an order using your available wa
 <button class="smallbtn" onclick="closeCredits()">← Back</button>
 <h2>DEPOSIT CREDITS</h2>
 <p class="muted">Enter the amount you want to deposit.</p>
-
 <label>Deposit Amount (₹)</label>
 <input id="customDepositAmount" type="number" inputmode="numeric" min="100" max="50000" step="1" placeholder="Minimum ₹100" oninput="calculateDepositCredits()">
-
 <div class="depositPreview">
 <span class="muted">YOU WILL RECEIVE</span>
 <strong id="customCreditPreview">0 Credits</strong>
 <p class="muted">Conversion: ₹1 = 1 Credit</p>
 </div>
-
 <label>Your Full Name</label>
 <input id="depositName" maxlength="80" placeholder="Enter your full name">
-
 <label>10 Digit Mobile Number</label>
 <input id="depositPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter mobile number">
-
 <button id="customDepositButton" class="buy" onclick="startCustomDeposit()">CONTINUE TO PAYMENT</button>
 <p id="depositMessage" class="muted"></p>
-
 <div class="notice">
 Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after successful payment confirmation.
 </div>
 </div>
-
 </section>
 
 <section id="history" class="page">
 <h2>My History</h2>
 <p class="muted">Your product orders and credit purchase records.</p>
-
 <div class="historyTabs">
 <button id="productHistoryBtn" class="active" onclick="showHistory('products')">Product Orders</button>
 <button id="creditHistoryBtn" onclick="showHistory('credits')">Credit Purchases</button>
 </div>
-
 <div id="historyList"><p class="muted">Loading history...</p></div>
 </section>
 
 <section id="bank" class="page">
 <h2>My Bank / UPI Details</h2>
-
 <div class="notice">
 Enter your own bank details, UPI ID and Telegram username. These details are saved for company records and can be viewed by Super Admin. Telegram username is mandatory for withdrawal-related contact. This form does not transfer money. Never enter your UPI PIN, OTP or password.
 </div>
-
 <div class="bankRequired" id="bankRequiredNotice" style="display:none">
 Bank details are required before you can purchase a product. Please complete and save the form below.
 </div>
-
 <div class="item">
 <h3>Bank Account Details</h3>
-
 <label>Account Holder Name</label>
 <input id="bankHolder" maxlength="100" placeholder="Enter account holder name">
-
 <label>Bank Name</label>
 <input id="bankName" maxlength="100" placeholder="Enter bank name">
-
 <label>Account Number</label>
 <input id="bankAccount" inputmode="numeric" maxlength="34" placeholder="Enter account number">
-
 <label>IFSC Code</label>
 <input id="bankIFSC" maxlength="11" placeholder="Example: SBIN0001234" style="text-transform:uppercase">
-
 <hr>
-
 <h3>Select Your UPI App</h3>
 <label class="radioOption"><input type="radio" name="upiProvider" value="Paytm Business UPI">Paytm Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="PhonePe Business UPI">PhonePe Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="Google Pay Business UPI">Google Pay Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="BharatPe Business UPI">BharatPe Business UPI</label>
-
 <label>Your UPI ID</label>
 <input id="bankUPI" maxlength="100" placeholder="example@upi">
-
 <hr>
-
 <h3>Telegram Profile Details</h3>
-
 <label>Telegram Username / Profile ID *</label>
-<input
-id="telegramUsername"
-type="text"
-maxlength="33"
-placeholder="@yourusername"
-autocomplete="off"
-required
->
-
-<p class="muted">
-Enter your Telegram username starting with @. This field is mandatory.
-</p>
-
+<input id="telegramUsername" type="text" maxlength="33" placeholder="@yourusername" autocomplete="off" required>
+<p class="muted">Enter your Telegram username starting with @. This field is mandatory.</p>
 <button id="saveBankButton" class="buy" onclick="saveBankDetails()">SAVE BANK / UPI DETAILS</button>
 <p id="bankMessage" class="muted">Your details are not loaded yet.</p>
 </div>
@@ -245,12 +211,10 @@ Enter your Telegram username starting with @. This field is mandatory.
 
 <section id="profile" class="page">
 <h2>My Profile</h2>
-
 <div class="item">
 <b id="memberEmail">Customer Account</b>
 <p class="muted">Signed in to SHURAKSHA LIFE</p>
 </div>
-
 <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
 <button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
 <button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
@@ -259,7 +223,6 @@ Enter your Telegram username starting with @. This field is mandatory.
 <button class="menu" onclick="openDetail('settings')">Settings　›</button>
 <button class="menu" onclick="openDetail('support')">Contact Support　›</button>
 <button class="menu" onclick="openDetail('logout')">Logout　›</button>
-
 <div id="detail" class="item" style="display:none">
 <button class="smallbtn" onclick="backProfile()">← Back</button>
 <div id="detailContent"></div>
@@ -510,9 +473,7 @@ currentTransactions=[];
 async function checkBankDetails(user){
 const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
 if(!snap.exists())return false;
-
 const d=snap.data();
-
 return !!(
 d.accountHolderName &&
 d.bankName &&
@@ -573,12 +534,10 @@ if(provider&&!rawUPI){
 message.textContent="Please enter your UPI ID.";
 return;
 }
-if(rawUPI&&!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
+if(rawUPI&&!/^[a-zA-Z0-9.\_-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
 message.textContent="Enter a valid UPI ID.";
 return;
 }
-
-/* TELEGRAM IS MANDATORY */
 
 if(!validTelegramUsername(telegramUsername)){
 message.textContent="Telegram username is mandatory. Enter a valid username starting with @.";
@@ -704,7 +663,9 @@ const sold=p.stock<=0;
 
 return `
 <div class="card">
-<div class="photo">📦</div>
+<div class="photo">
+<img src="trading-graph.webp" alt="Trading Graph">
+</div>
 <div class="name">${escapeHTML(p.name)}</div>
 <div class="info">${sold?"Out of stock":"Available stock: "+p.stock.toLocaleString("en-IN")}</div>
 <div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
