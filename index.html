@@ -66,6 +66,17 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .depositPreview{background:#eef6ff;border:1px solid #dce8f5;border-radius:12px;padding:14px;margin:12px 0}
 .depositPreview strong{font-size:25px;color:#16834a;display:block;margin-top:8px}
 .bankRequired{background:#fff3dc;border:1px solid #f0d49c;color:#76530b;padding:12px;border-radius:9px;font-size:13px;margin:12px 0}
+
+/* FIVE PUBLIC PAGES */
+.legal-footer{background:#fff;padding:18px 12px;text-align:center;border-top:1px solid #e1e6ed;margin-top:20px}
+.legal-footer a{display:inline-block;color:#1768b5;text-decoration:none;font-size:12px;font-weight:bold;padding:7px}
+#legalPages{display:none;max-width:700px;margin:20px auto;padding:14px}
+.legal-content{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0001;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+.legal-content h2{color:#102b49}
+.legal-content h3{color:#1768b5}
+.legal-content a{color:#1768b5}
+.legal-back{margin-bottom:15px}
+
 @media(max-width:360px){
 .top-support-links{gap:4px;padding:7px 5px}
 .top-support-links a{font-size:10px;gap:3px;padding:8px 2px}
@@ -96,12 +107,16 @@ SHURAKSHA LIFE
 <div class="authbox">
 <h2>Welcome to SHURAKSHA LIFE</h2>
 <p class="muted">Create an account or login to continue.</p>
+
 <label>Your Name</label>
 <input id="signupName" placeholder="Enter your name">
+
 <label>Email Address</label>
 <input id="authEmail" type="email" placeholder="Enter email">
+
 <label>Password</label>
 <input id="authPassword" type="password" placeholder="Enter password">
+
 <button onclick="loginUser()">LOGIN</button>
 <button onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
 <p id="authMessage" class="muted"></p>
@@ -137,19 +152,25 @@ Select a product and press BUY PRODUCT to place an order using your available wa
 <button class="smallbtn" onclick="closeCredits()">← Back</button>
 <h2>DEPOSIT CREDITS</h2>
 <p class="muted">Enter the amount you want to deposit.</p>
+
 <label>Deposit Amount (₹)</label>
 <input id="customDepositAmount" type="number" inputmode="numeric" min="100" max="50000" step="1" placeholder="Minimum ₹100" oninput="calculateDepositCredits()">
+
 <div class="depositPreview">
 <span class="muted">YOU WILL RECEIVE</span>
 <strong id="customCreditPreview">0 Credits</strong>
 <p class="muted">Conversion: ₹1 = 1 Credit</p>
 </div>
+
 <label>Your Full Name</label>
 <input id="depositName" maxlength="80" placeholder="Enter your full name">
+
 <label>10 Digit Mobile Number</label>
 <input id="depositPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter mobile number">
+
 <button id="customDepositButton" class="buy" onclick="startCustomDeposit()">CONTINUE TO PAYMENT</button>
 <p id="depositMessage" class="muted"></p>
+
 <div class="notice">
 Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after successful payment confirmation.
 </div>
@@ -159,15 +180,18 @@ Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after 
 <section id="history" class="page">
 <h2>My History</h2>
 <p class="muted">Your product orders and credit purchase records.</p>
+
 <div class="historyTabs">
 <button id="productHistoryBtn" class="active" onclick="showHistory('products')">Product Orders</button>
 <button id="creditHistoryBtn" onclick="showHistory('credits')">Credit Purchases</button>
 </div>
+
 <div id="historyList"><p class="muted">Loading history...</p></div>
 </section>
 
 <section id="bank" class="page">
 <h2>My Bank / UPI Details</h2>
+
 <div class="notice">
 Enter your own bank details and UPI ID. These details are saved for company records and can be viewed by Super Admin. This form does not transfer money. Never enter your UPI PIN, OTP or password.
 </div>
@@ -178,22 +202,30 @@ Bank details are required before you can purchase a product. Please complete and
 
 <div class="item">
 <h3>Bank Account Details</h3>
+
 <label>Account Holder Name</label>
 <input id="bankHolder" maxlength="100" placeholder="Enter account holder name">
+
 <label>Bank Name</label>
 <input id="bankName" maxlength="100" placeholder="Enter bank name">
+
 <label>Account Number</label>
 <input id="bankAccount" inputmode="numeric" maxlength="34" placeholder="Enter account number">
+
 <label>IFSC Code</label>
 <input id="bankIFSC" maxlength="11" placeholder="Example: SBIN0001234" style="text-transform:uppercase">
+
 <hr>
+
 <h3>Select Your UPI App</h3>
 <label class="radioOption"><input type="radio" name="upiProvider" value="Paytm Business UPI">Paytm Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="PhonePe Business UPI">PhonePe Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="Google Pay Business UPI">Google Pay Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="BharatPe Business UPI">BharatPe Business UPI</label>
+
 <label>Your UPI ID</label>
 <input id="bankUPI" maxlength="100" placeholder="example@upi">
+
 <button id="saveBankButton" class="buy" onclick="saveBankDetails()">SAVE BANK / UPI DETAILS</button>
 <p id="bankMessage" class="muted">Your details are not loaded yet.</p>
 </div>
@@ -201,10 +233,12 @@ Bank details are required before you can purchase a product. Please complete and
 
 <section id="profile" class="page">
 <h2>My Profile</h2>
+
 <div class="item">
 <b id="memberEmail">Customer Account</b>
 <p class="muted">Signed in to SHURAKSHA LIFE</p>
 </div>
+
 <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
 <button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
 <button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
@@ -213,6 +247,7 @@ Bank details are required before you can purchase a product. Please complete and
 <button class="menu" onclick="openDetail('settings')">Settings　›</button>
 <button class="menu" onclick="openDetail('support')">Contact Support　›</button>
 <button class="menu" onclick="openDetail('logout')">Logout　›</button>
+
 <div id="detail" class="item" style="display:none">
 <button class="smallbtn" onclick="backProfile()">← Back</button>
 <div id="detailContent"></div>
@@ -227,6 +262,108 @@ Bank details are required before you can purchase a product. Please complete and
 <button onclick="tab('bank',this)"><span>🏦</span>Bank/UPI</button>
 <button onclick="tab('profile',this)"><span>👤</span>Profile</button>
 </nav>
+</div>
+
+<!-- PUBLIC FOOTER: VISIBLE BEFORE AND AFTER LOGIN -->
+<div class="legal-footer" id="legalFooter">
+<a href="#" onclick="openLegalPage('about');return false;">About Us</a>
+<a href="#" onclick="openLegalPage('contact');return false;">Contact Us</a>
+<a href="#" onclick="openLegalPage('privacy');return false;">Privacy Policy</a>
+<a href="#" onclick="openLegalPage('terms');return false;">Terms & Conditions</a>
+<a href="#" onclick="openLegalPage('refund');return false;">Refund & Cancellation Policy</a>
+</div>
+
+<!-- THE FIVE PUBLIC PAGES -->
+<div id="legalPages">
+<button class="legal-back" onclick="closeLegalPage()">← Back to Website</button>
+
+<div id="legal-about" class="legal-content legal-section">
+<h2>About Us</h2>
+<h3>Welcome to SHURAKSHA LIFE</h3>
+<p>SHURAKSHA LIFE is an online platform designed to provide customers with access to our available products and related services.</p>
+<p>Customers can create an account, view available products, purchase credits and place orders through our website.</p>
+<p>Our aim is to provide a simple and user-friendly online experience with clear information about products, orders and transactions.</p>
+<p>Website: SHURAKSHA LIFE</p>
+</div>
+
+<div id="legal-contact" class="legal-content legal-section" style="display:none">
+<h2>Contact Us</h2>
+<p>For questions, order-related assistance or website support, please contact our support team.</p>
+<h3>Customer Support</h3>
+<p>Telegram Support:</p>
+<p><a href="https://t.me/withdrawsuport" target="_blank" rel="noopener noreferrer">Contact SHURAKSHA LIFE Support</a></p>
+<p>Community Group:</p>
+<p><a href="https://t.me/+RF-lY0qX5VlmOTBl" target="_blank" rel="noopener noreferrer">Join SHURAKSHA LIFE Group</a></p>
+<p>Please include your registered email and order ID when contacting support. Never share your password, OTP or UPI PIN.</p>
+</div>
+
+<div id="legal-privacy" class="legal-content legal-section" style="display:none">
+<h2>Privacy Policy</h2>
+<p>SHURAKSHA LIFE respects customer privacy and handles information according to applicable requirements.</p>
+
+<h3>Information We Collect</h3>
+<p>We may collect information such as your name, email address, account details, transaction records, order details and information you voluntarily submit.</p>
+
+<h3>How We Use Information</h3>
+<p>Information may be used to create and manage customer accounts, process payments, manage orders, provide support and protect the website.</p>
+
+<h3>Payments</h3>
+<p>Payments may be processed through third-party payment service providers. Their own privacy policies and terms may also apply.</p>
+
+<h3>Information Sharing</h3>
+<p>We do not publish customer passwords or private account information. Information may be shared with service providers where necessary to operate the platform or when legally required.</p>
+
+<h3>Security</h3>
+<p>We use available security measures to protect customer information. However, no online system can guarantee absolute security.</p>
+
+<h3>Contact</h3>
+<p>For privacy-related questions, contact our customer support team through the Contact Us page.</p>
+</div>
+
+<div id="legal-terms" class="legal-content legal-section" style="display:none">
+<h2>Terms & Conditions</h2>
+<p>By accessing or using SHURAKSHA LIFE, you agree to these Terms & Conditions.</p>
+
+<h3>Account</h3>
+<p>Customers must provide accurate registration information and keep their login credentials confidential.</p>
+
+<h3>Credits</h3>
+<p>Credits displayed in a customer wallet are platform credits. Their use is subject to the applicable product and transaction rules displayed on the website.</p>
+
+<h3>Orders</h3>
+<p>Orders are subject to product availability, sufficient wallet balance and confirmation by the platform.</p>
+
+<h3>Prohibited Use</h3>
+<p>Customers must not misuse the website, attempt unauthorized access, submit false information or interfere with its operation.</p>
+
+<h3>Changes</h3>
+<p>We may update these terms when necessary. Updated terms will be published on this page.</p>
+
+<h3>Contact</h3>
+<p>For questions about these terms, contact customer support.</p>
+</div>
+
+<div id="legal-refund" class="legal-content legal-section" style="display:none">
+<h2>Refund & Cancellation Policy</h2>
+
+<h3>Credit Purchases</h3>
+<p>Credits are added to a customer wallet only after successful payment confirmation from the payment provider.</p>
+
+<h3>Failed Payments</h3>
+<p>If a payment is debited but credits are not added, contact support with your transaction reference and payment details. The transaction will need to be checked.</p>
+
+<h3>Product Orders</h3>
+<p>Product orders are subject to availability and the order status displayed in your account. Contact support if you need assistance with an order.</p>
+
+<h3>Refund Requests</h3>
+<p>Refund requests will be reviewed based on the transaction status, order status and applicable terms. Approved refunds will be handled through the appropriate payment method or process.</p>
+
+<h3>Cancellation</h3>
+<p>Contact customer support as soon as possible if you want to request cancellation. A cancellation or refund is not guaranteed once an order has been processed or completed.</p>
+
+<h3>Support</h3>
+<p><a href="https://t.me/withdrawsuport" target="_blank" rel="noopener noreferrer">Contact Customer Support</a></p>
+</div>
 </div>
 
 <script type="module">
@@ -276,7 +413,11 @@ const el=id=>document.getElementById(id);
 
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
 }[c]));
 }
 
@@ -357,11 +498,15 @@ loadBankDetails();
 }else{
 el("authScreen").style.display="block";
 el("appArea").style.display="none";
+
 [stopWallet,stopProducts,stopOrders,stopTransactions].forEach(fn=>{
 if(fn)fn();
 });
+
 stopWallet=stopProducts=stopOrders=stopTransactions=null;
+
 if(orderTimerInterval)clearInterval(orderTimerInterval);
+
 currentProducts=[];
 currentOrders=[];
 currentTransactions=[];
@@ -561,7 +706,6 @@ ${sold?"OUT OF STOCK":"BUY PRODUCT"}
 /* PRODUCT ORDER - BANK DETAILS REQUIRED */
 
 window.buyProduct=async function(productId,button){
-
 const user=auth.currentUser;
 
 if(!user){
@@ -580,8 +724,6 @@ button.disabled=true;
 button.textContent="CHECKING BANK DETAILS...";
 
 try{
-
-// Verify saved bank account details first
 let bankReady=false;
 
 try{
@@ -591,17 +733,11 @@ throw new Error("Unable to verify bank details. Please try again.");
 }
 
 if(!bankReady){
-
 el("bankRequiredNotice").style.display="block";
-
 alert("Before buying your first product, please complete and save your Bank Account Details.");
-
 tab("bank",document.querySelectorAll("nav button")[2]);
-
 el("bankMessage").textContent="Bank details are required before purchasing a product.";
-
 el("bank").scrollIntoView({behavior:"smooth"});
-
 return;
 }
 
@@ -626,7 +762,6 @@ productId
 });
 
 const responseText=await response.text();
-
 let result;
 
 try{
@@ -650,15 +785,11 @@ tab("history",document.querySelectorAll("nav button")[1]);
 showHistory("products");
 
 }catch(e){
-
 console.error("ORDER ERROR:",e);
 alert(e.message||"Order failed.");
-
 }finally{
-
 button.disabled=false;
 button.textContent="BUY PRODUCT";
-
 }
 };
 
@@ -757,7 +888,6 @@ return;
 }
 
 const remain=end-Date.now();
-
 node.textContent=remain>0?countdown(remain):"01 Hour Completed - Waiting for Admin";
 node.classList.toggle("finished",remain<=0);
 });
@@ -823,7 +953,6 @@ button.textContent="PLEASE WAIT...";
 message.textContent="Connecting to payment server...";
 
 try{
-
 const token=await user.getIdToken(true);
 
 const response=await fetch(PAYMENT_API,{
@@ -841,7 +970,6 @@ payinPhone:phone
 });
 
 const responseText=await response.text();
-
 let result;
 
 try{
@@ -863,7 +991,6 @@ message.textContent="Opening secure payment gateway...";
 window.location.assign(result.cashierUrl);
 
 }catch(error){
-
 console.error("CUSTOM DEPOSIT ERROR:",error);
 
 message.textContent=error.message==="Failed to fetch"
@@ -872,7 +999,6 @@ message.textContent=error.message==="Failed to fetch"
 
 button.disabled=false;
 button.textContent="CONTINUE TO PAYMENT";
-
 }
 };
 
@@ -914,21 +1040,16 @@ function renderHistory(){
 if(!el("historyList"))return;
 
 if(historyMode==="products"){
-
 if(!currentOrders.length){
 el("historyList").innerHTML='<div class="empty">No product purchase history yet.</div>';
 return;
 }
-
 el("historyList").innerHTML=currentOrders.map(orderCard).join("");
-
 }else{
-
 if(!currentTransactions.length){
 el("historyList").innerHTML='<div class="empty">No credit purchase history yet.</div>';
 return;
 }
-
 el("historyList").innerHTML=currentTransactions.map(t=>`
 <div class="historyItem">
 <b>Credit Purchase</b>
@@ -938,7 +1059,6 @@ el("historyList").innerHTML=currentTransactions.map(t=>`
 <p><b>Date & Time:</b> ${escapeHTML(dateText(t.createdAt))}</p>
 ${statusHTML(t.status)}
 </div>`).join("");
-
 }
 }
 
@@ -949,7 +1069,7 @@ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 el(id).classList.add("active");
 
 document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
+if(button)button.classList.add("active");
 
 if(id==="bank")loadBankDetails();
 if(id==="history")renderHistory();
@@ -958,7 +1078,6 @@ if(id==="history")renderHistory();
 /* PROFILE */
 
 window.openDetail=function(type){
-
 if(type==="logout"){
 logout();
 return;
@@ -995,7 +1114,7 @@ html="<h3>Settings</h3><p>Account email: "+escapeHTML(auth.currentUser?.email||"
 }
 
 if(type==="support"){
-html="<h3>Contact Support</h3><p>Customer support details are not currently connected.</p>";
+html="<h3>Contact Support</h3><p>Customer support details are available through our Telegram support link.</p><p><a href='https://t.me/withdrawsuport' target='_blank' rel='noopener noreferrer'>Open Support</a></p>";
 }
 
 el("detailContent").innerHTML=html;
@@ -1014,6 +1133,41 @@ await signOut(auth);
 }catch(e){
 alert(e.message);
 }
+};
+
+/* FIVE PUBLIC PAGE NAVIGATION */
+
+window.openLegalPage=function(page){
+el("authScreen").style.display="none";
+el("appArea").style.display="none";
+el("legalFooter").style.display="none";
+el("legalPages").style.display="block";
+
+document.querySelectorAll(".legal-section").forEach(section=>{
+section.style.display="none";
+});
+
+const selected=el("legal-"+page);
+
+if(selected){
+selected.style.display="block";
+window.scrollTo({top:0,behavior:"smooth"});
+}else{
+closeLegalPage();
+}
+};
+
+window.closeLegalPage=function(){
+el("legalPages").style.display="none";
+el("legalFooter").style.display="block";
+
+if(auth.currentUser){
+el("appArea").style.display="block";
+}else{
+el("authScreen").style.display="block";
+}
+
+window.scrollTo({top:0,behavior:"smooth"});
 };
 
 </script>
