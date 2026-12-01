@@ -66,8 +66,6 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .depositPreview{background:#eef6ff;border:1px solid #dce8f5;border-radius:12px;padding:14px;margin:12px 0}
 .depositPreview strong{font-size:25px;color:#16834a;display:block;margin-top:8px}
 .bankRequired{background:#fff3dc;border:1px solid #f0d49c;color:#76530b;padding:12px;border-radius:9px;font-size:13px;margin:12px 0}
-
-/* FIVE PUBLIC PAGES */
 .legal-footer{background:#fff;padding:18px 12px;text-align:center;border-top:1px solid #e1e6ed;margin-top:20px}
 .legal-footer a{display:inline-block;color:#1768b5;text-decoration:none;font-size:12px;font-weight:bold;padding:7px}
 #legalPages{display:none;max-width:700px;margin:20px auto;padding:14px}
@@ -76,7 +74,6 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .legal-content h3{color:#1768b5}
 .legal-content a{color:#1768b5}
 .legal-back{margin-bottom:15px}
-
 @media(max-width:360px){
 .top-support-links{gap:4px;padding:7px 5px}
 .top-support-links a{font-size:10px;gap:3px;padding:8px 2px}
@@ -127,6 +124,7 @@ SHURAKSHA LIFE
 <main>
 
 <section id="home" class="page active">
+
 <div class="wallet">
 MY CREDITS WALLET
 <strong id="walletBalance">0 Credits</strong>
@@ -141,11 +139,6 @@ MY CREDITS WALLET
 
 <div class="notice">
 Select a product and press BUY PRODUCT to place an order using your available wallet credits. Deposits are added only after successful payment confirmation.
-</div>
-
-<h2>My Recent Orders</h2>
-<div id="myOrders">
-<p class="muted">Loading orders...</p>
 </div>
 
 <div id="creditsArea" class="item">
@@ -175,6 +168,7 @@ Select a product and press BUY PRODUCT to place an order using your available wa
 Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after successful payment confirmation.
 </div>
 </div>
+
 </section>
 
 <section id="history" class="page">
@@ -264,7 +258,6 @@ Bank details are required before you can purchase a product. Please complete and
 </nav>
 </div>
 
-<!-- PUBLIC FOOTER: VISIBLE BEFORE AND AFTER LOGIN -->
 <div class="legal-footer" id="legalFooter">
 <a href="#" onclick="openLegalPage('about');return false;">About Us</a>
 <a href="#" onclick="openLegalPage('contact');return false;">Contact Us</a>
@@ -273,7 +266,6 @@ Bank details are required before you can purchase a product. Please complete and
 <a href="#" onclick="openLegalPage('refund');return false;">Refund & Cancellation Policy</a>
 </div>
 
-<!-- THE FIVE PUBLIC PAGES -->
 <div id="legalPages">
 <button class="legal-back" onclick="closeLegalPage()">← Back to Website</button>
 
@@ -300,22 +292,16 @@ Bank details are required before you can purchase a product. Please complete and
 <div id="legal-privacy" class="legal-content legal-section" style="display:none">
 <h2>Privacy Policy</h2>
 <p>SHURAKSHA LIFE respects customer privacy and handles information according to applicable requirements.</p>
-
 <h3>Information We Collect</h3>
 <p>We may collect information such as your name, email address, account details, transaction records, order details and information you voluntarily submit.</p>
-
 <h3>How We Use Information</h3>
 <p>Information may be used to create and manage customer accounts, process payments, manage orders, provide support and protect the website.</p>
-
 <h3>Payments</h3>
 <p>Payments may be processed through third-party payment service providers. Their own privacy policies and terms may also apply.</p>
-
 <h3>Information Sharing</h3>
 <p>We do not publish customer passwords or private account information. Information may be shared with service providers where necessary to operate the platform or when legally required.</p>
-
 <h3>Security</h3>
 <p>We use available security measures to protect customer information. However, no online system can guarantee absolute security.</p>
-
 <h3>Contact</h3>
 <p>For privacy-related questions, contact our customer support team through the Contact Us page.</p>
 </div>
@@ -323,44 +309,32 @@ Bank details are required before you can purchase a product. Please complete and
 <div id="legal-terms" class="legal-content legal-section" style="display:none">
 <h2>Terms & Conditions</h2>
 <p>By accessing or using SHURAKSHA LIFE, you agree to these Terms & Conditions.</p>
-
 <h3>Account</h3>
 <p>Customers must provide accurate registration information and keep their login credentials confidential.</p>
-
 <h3>Credits</h3>
 <p>Credits displayed in a customer wallet are platform credits. Their use is subject to the applicable product and transaction rules displayed on the website.</p>
-
 <h3>Orders</h3>
 <p>Orders are subject to product availability, sufficient wallet balance and confirmation by the platform.</p>
-
 <h3>Prohibited Use</h3>
 <p>Customers must not misuse the website, attempt unauthorized access, submit false information or interfere with its operation.</p>
-
 <h3>Changes</h3>
 <p>We may update these terms when necessary. Updated terms will be published on this page.</p>
-
 <h3>Contact</h3>
 <p>For questions about these terms, contact customer support.</p>
 </div>
 
 <div id="legal-refund" class="legal-content legal-section" style="display:none">
 <h2>Refund & Cancellation Policy</h2>
-
 <h3>Credit Purchases</h3>
 <p>Credits are added to a customer wallet only after successful payment confirmation from the payment provider.</p>
-
 <h3>Failed Payments</h3>
 <p>If a payment is debited but credits are not added, contact support with your transaction reference and payment details. The transaction will need to be checked.</p>
-
 <h3>Product Orders</h3>
 <p>Product orders are subject to availability and the order status displayed in your account. Contact support if you need assistance with an order.</p>
-
 <h3>Refund Requests</h3>
 <p>Refund requests will be reviewed based on the transaction status, order status and applicable terms. Approved refunds will be handled through the appropriate payment method or process.</p>
-
 <h3>Cancellation</h3>
 <p>Contact customer support as soon as possible if you want to request cancellation. A cancellation or refund is not guaranteed once an order has been processed or completed.</p>
-
 <h3>Support</h3>
 <p><a href="https://t.me/withdrawsuport" target="_blank" rel="noopener noreferrer">Contact Customer Support</a></p>
 </div>
@@ -517,7 +491,6 @@ currentTransactions=[];
 
 async function checkBankDetails(user){
 const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
-
 if(!snap.exists())return false;
 
 const d=snap.data();
@@ -810,7 +783,7 @@ el("walletStatus").textContent="Wallet error: "+e.message;
 });
 }
 
-/* ORDERS */
+/* ORDERS - HISTORY PAGE ONLY */
 
 function listenMyOrders(){
 const user=auth.currentUser;
@@ -826,13 +799,12 @@ snap.forEach(item=>currentOrders.push({id:item.id,...item.data()}));
 
 currentOrders.sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
 
-renderMyOrders();
+/* Orders are rendered ONLY inside History */
 renderHistory();
 renderOrderTimers();
 
 },e=>{
 console.error("ORDER HISTORY ERROR:",e);
-el("myOrders").innerHTML='<div class="empty">Unable to load orders: '+escapeHTML(e.message)+'</div>';
 el("historyList").innerHTML='<div class="empty">Unable to load product history: '+escapeHTML(e.message)+'</div>';
 });
 
@@ -863,14 +835,6 @@ ${completed?'<p class="muted">Your order has been completed by Admin.</p>':`
 <div class="orderTimer ${remaining!==null&&remaining<=0?"finished":""}" data-order-timer="${escapeHTML(o.id)}">${escapeHTML(timer)}</div>
 <p class="muted">Order completion requires Admin approval.</p>`}
 </div>`;
-}
-
-function renderMyOrders(){
-if(!currentOrders.length){
-el("myOrders").innerHTML='<div class="empty">No product orders yet.</div>';
-return;
-}
-el("myOrders").innerHTML=currentOrders.slice(0,3).map(orderCard).join("");
 }
 
 function renderOrderTimers(){
@@ -1044,12 +1008,16 @@ if(!currentOrders.length){
 el("historyList").innerHTML='<div class="empty">No product purchase history yet.</div>';
 return;
 }
+
 el("historyList").innerHTML=currentOrders.map(orderCard).join("");
+renderOrderTimers();
+
 }else{
 if(!currentTransactions.length){
 el("historyList").innerHTML='<div class="empty">No credit purchase history yet.</div>';
 return;
 }
+
 el("historyList").innerHTML=currentTransactions.map(t=>`
 <div class="historyItem">
 <b>Credit Purchase</b>
