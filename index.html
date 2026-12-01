@@ -187,7 +187,7 @@ Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after 
 <h2>My Bank / UPI Details</h2>
 
 <div class="notice">
-Enter your own bank details and UPI ID. These details are saved for company records and can be viewed by Super Admin. This form does not transfer money. Never enter your UPI PIN, OTP or password.
+Enter your own bank details, UPI ID and Telegram username. These details are saved for company records and can be viewed by Super Admin. Telegram username is mandatory for withdrawal-related contact. This form does not transfer money. Never enter your UPI PIN, OTP or password.
 </div>
 
 <div class="bankRequired" id="bankRequiredNotice" style="display:none">
@@ -219,6 +219,24 @@ Bank details are required before you can purchase a product. Please complete and
 
 <label>Your UPI ID</label>
 <input id="bankUPI" maxlength="100" placeholder="example@upi">
+
+<hr>
+
+<h3>Telegram Profile Details</h3>
+
+<label>Telegram Username / Profile ID *</label>
+<input
+id="telegramUsername"
+type="text"
+maxlength="33"
+placeholder="@yourusername"
+autocomplete="off"
+required
+>
+
+<p class="muted">
+Enter your Telegram username starting with @. This field is mandatory.
+</p>
 
 <button id="saveBankButton" class="buy" onclick="saveBankDetails()">SAVE BANK / UPI DETAILS</button>
 <p id="bankMessage" class="muted">Your details are not loaded yet.</p>
@@ -503,7 +521,13 @@ d.bankName &&
 );
 }
 
-/* BANK / UPI SAVE */
+/* TELEGRAM USERNAME VALIDATION */
+
+function validTelegramUsername(value){
+return /^@[A-Za-z0-9_]{5,32}$/.test(String(value||"").trim());
+}
+
+/* BANK / UPI / TELEGRAM SAVE */
 
 window.saveBankDetails=async function(){
 const user=auth.currentUser;
@@ -520,6 +544,7 @@ const bankName=el("bankName").value.trim();
 const accountNumber=el("bankAccount").value.trim();
 const ifsc=el("bankIFSC").value.trim().toUpperCase();
 const rawUPI=el("bankUPI").value.trim();
+const telegramUsername=el("telegramUsername").value.trim();
 
 const selected=document.querySelector('input[name="upiProvider"]:checked');
 const provider=selected?selected.value:"";
@@ -553,6 +578,14 @@ message.textContent="Enter a valid UPI ID.";
 return;
 }
 
+/* TELEGRAM IS MANDATORY */
+
+if(!validTelegramUsername(telegramUsername)){
+message.textContent="Telegram username is mandatory. Enter a valid username starting with @.";
+el("telegramUsername").focus();
+return;
+}
+
 const storedUPI=rawUPI?(provider+" | "+rawUPI):"";
 
 button.disabled=true;
@@ -565,10 +598,11 @@ bankName,
 accountNumber,
 ifsc,
 upiId:storedUPI,
+telegramUsername,
 updatedAt:serverTimestamp()
-});
+},{merge:true});
 
-message.textContent="Bank and UPI details saved successfully.";
+message.textContent="Bank, UPI and Telegram details saved successfully.";
 el("bankRequiredNotice").style.display="none";
 
 }catch(e){
@@ -580,6 +614,8 @@ button.textContent="SAVE BANK / UPI DETAILS";
 }
 };
 
+/* LOAD BANK / UPI / TELEGRAM DETAILS */
+
 async function loadBankDetails(){
 const user=auth.currentUser;
 if(!user)return;
@@ -588,7 +624,7 @@ try{
 const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
 
 if(!snap.exists()){
-el("bankMessage").textContent="No saved bank details. Please enter your details.";
+el("bankMessage").textContent="No saved bank details. Please enter your details including Telegram username.";
 return;
 }
 
@@ -598,6 +634,7 @@ el("bankHolder").value=d.accountHolderName||"";
 el("bankName").value=d.bankName||"";
 el("bankAccount").value=d.accountNumber||"";
 el("bankIFSC").value=d.ifsc||"";
+el("telegramUsername").value=d.telegramUsername||"";
 
 const stored=d.upiId||"";
 const split=stored.indexOf(" | ");
@@ -611,7 +648,11 @@ if(radio)radio.checked=true;
 el("bankUPI").value=stored;
 }
 
+if(!validTelegramUsername(d.telegramUsername)){
+el("bankMessage").textContent="Please add your Telegram username and save your details before withdrawal.";
+}else{
 el("bankMessage").textContent="Saved details loaded. You can update them.";
+}
 
 }catch(e){
 console.error(e);
@@ -720,7 +761,7 @@ return;
 
 button.textContent="PLACING ORDER...";
 
-const token=await user.getIdToken(true);
+const token=await user.getIdToken();
 
 const response=await fetch(ORDERS_API,{
 method:"POST",
@@ -799,7 +840,6 @@ snap.forEach(item=>currentOrders.push({id:item.id,...item.data()}));
 
 currentOrders.sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
 
-/* Orders are rendered ONLY inside History */
 renderHistory();
 renderOrderTimers();
 
@@ -917,7 +957,7 @@ button.textContent="PLEASE WAIT...";
 message.textContent="Connecting to payment server...";
 
 try{
-const token=await user.getIdToken(true);
+const token=await user.getIdToken();
 
 const response=await fetch(PAYMENT_API,{
 method:"POST",
