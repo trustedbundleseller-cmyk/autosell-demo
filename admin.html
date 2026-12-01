@@ -9,17 +9,10 @@
 <style>
 *{box-sizing:border-box}
 :root{
---yellow:#F7D64A;
---gold:#D6A900;
---navy:#24354B;
---navy-dark:#192A40;
---white:#FFFFFF;
---bg:#F5F7FA;
---text:#24354B;
---muted:#718096;
---border:#E2E8F0;
---green:#15966C;
---red:#D64545;
+--yellow:#F7D64A;--gold:#D6A900;--navy:#24354B;
+--navy-dark:#192A40;--white:#FFFFFF;--bg:#F5F7FA;
+--text:#24354B;--muted:#718096;--border:#E2E8F0;
+--green:#15966C;--red:#D64545;
 }
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 header{padding:20px;background:var(--navy);color:white;font-size:21px;font-weight:bold;border-bottom:5px solid var(--yellow)}
@@ -67,6 +60,7 @@ small{color:var(--muted)}
 .bank-section p{overflow-wrap:anywhere;line-height:1.5;margin:9px 0}
 .bank-label{color:var(--muted)}
 .bank-value{color:var(--navy);font-weight:bold}
+.telegram-value{color:#1685B8;font-weight:bold}
 label{display:block;margin-top:10px;color:var(--navy);font-weight:bold}
 .order.expired-order{border-color:var(--red)}
 .customer-card{background:white}
@@ -173,7 +167,7 @@ Product Active
 <h2>Orders Management</h2>
 <div class="notice">
 Orders automatically move between time columns based on their remaining time.
-Customer bank / UPI details are displayed inside each order.
+Customer bank / UPI details and Telegram Username are displayed inside each order.
 Order completion is verified by the backend.
 </div>
 <p class="live-status" id="ordersLiveStatus">Live updates not started.</p>
@@ -221,6 +215,7 @@ Order completion is verified by the backend.
 <div class="notice">
 Customer accounts, wallet balances, credit adjustments and block/unblock controls.
 All credit adjustments are processed by the secure backend API.
+Customer View Details also displays saved Telegram Username.
 </div>
 <input id="customerSearch" placeholder="Search by Customer Email, Name or UID">
 <button id="refreshCustomersBtn">Refresh Customers</button>
@@ -659,29 +654,69 @@ clearTimeout(customerSearchTimer);
 customerSearchTimer=setTimeout(renderCustomerList,200);
 });
 
+/* CUSTOMER DETAILS + TELEGRAM USERNAME */
 async function viewCustomerDetails(uid){
 $("customerDetails").style.display="block";
 $("customerDetailsContent").textContent="Loading customer details...";
+
 try{
 const result=await adminApi({action:"details",customerUid:uid});
 const customer=result.customer;
 const content=$("customerDetailsContent");
 content.replaceChildren();
 
+/* Load customer's saved bank and Telegram profile */
+let payoutProfile=null;
+let payoutProfileError="";
+
+try{
+const payoutSnap=await getDoc(doc(db,"payoutProfiles",uid));
+if(payoutSnap.exists())payoutProfile=payoutSnap.data();
+}catch(error){
+console.error("PAYOUT PROFILE READ ERROR:",error);
+payoutProfileError=error.message;
+}
+
 const profile=document.createElement("div");
 profile.className="detail-box";
 const heading=document.createElement("h3");
 heading.textContent=customer.name||"Customer Profile";
 profile.appendChild(heading);
+
 addDetailRow(profile,"Customer UID",customer.uid);
 addDetailRow(profile,"Email",customer.email);
 addDetailRow(profile,"Phone",customer.phone);
 addDetailRow(profile,"Wallet Credits",customer.balance);
 addDetailRow(profile,"Account Status",customer.disabled?"Blocked":"Active");
 
+/* Telegram and Bank Information */
+const bankBox=document.createElement("div");
+bankBox.className="detail-box";
+const bankHeading=document.createElement("h3");
+bankHeading.textContent="Customer Bank / UPI / Telegram Details";
+bankBox.appendChild(bankHeading);
+
+if(payoutProfile){
+addDetailRow(bankBox,"Account Holder Name",payoutProfile.accountHolderName);
+addDetailRow(bankBox,"Bank Name",payoutProfile.bankName);
+addDetailRow(bankBox,"Account Number",payoutProfile.accountNumber);
+addDetailRow(bankBox,"IFSC Code",payoutProfile.ifsc);
+addDetailRow(bankBox,"UPI ID",payoutProfile.upiId);
+addDetailRow(bankBox,"Telegram Username",payoutProfile.telegramUsername);
+addDetailRow(bankBox,"Last Updated",payoutProfile.updatedAt?.toDate?payoutProfile.updatedAt.toDate().toLocaleString():payoutProfile.updatedAt);
+}else{
+const msg=document.createElement("p");
+msg.textContent=payoutProfileError
+?"Could not read payout profile. Check Firestore admin read permissions: "+payoutProfileError
+:"Customer has not saved Bank / UPI / Telegram details.";
+bankBox.appendChild(msg);
+}
+
+content.append(profile,bankBox);
+
 const orderHeading=document.createElement("h3");
 orderHeading.textContent="Purchase / Order History ("+(result.orders||[]).length+")";
-content.append(profile,orderHeading);
+content.appendChild(orderHeading);
 
 if(!(result.orders||[]).length){
 const empty=document.createElement("p");
@@ -866,7 +901,7 @@ if(remaining<=40*60*1000)return "orders40";
 return "orders60";
 }
 
-/* CUSTOMER BANK DETAILS */
+/* CUSTOMER BANK DETAILS + TELEGRAM */
 function addBankField(card,label,value){
 const p=document.createElement("p");
 const labelSpan=document.createElement("span");
@@ -878,13 +913,16 @@ valueSpan.textContent=value||"Not provided";
 p.append(labelSpan,valueSpan);
 card.appendChild(p);
 }
+
 function addCustomerBankDetails(card,customerId,bankProfiles){
 const section=document.createElement("div");
 section.className="bank-section";
 const heading=document.createElement("h3");
-heading.textContent="Customer Bank / UPI Details";
+heading.textContent="Customer Bank / UPI / Telegram Details";
 section.appendChild(heading);
+
 const bank=customerId?bankProfiles[customerId]:null;
+
 if(!bank){
 const message=document.createElement("p");
 message.textContent="Customer has not saved bank details.";
@@ -892,11 +930,24 @@ section.appendChild(message);
 card.appendChild(section);
 return;
 }
+
 addBankField(section,"Account Holder Name",bank.accountHolderName);
 addBankField(section,"Bank Name",bank.bankName);
 addBankField(section,"Account Number",bank.accountNumber);
 addBankField(section,"IFSC Code",bank.ifsc);
 addBankField(section,"UPI ID",bank.upiId);
+
+/* NEW: Telegram username shown in every order */
+const telegram=document.createElement("p");
+const telegramLabel=document.createElement("span");
+telegramLabel.className="bank-label";
+telegramLabel.textContent="Telegram Username: ";
+const telegramValue=document.createElement("span");
+telegramValue.className="telegram-value";
+telegramValue.textContent=bank.telegramUsername||"Not provided";
+telegram.append(telegramLabel,telegramValue);
+section.appendChild(telegram);
+
 addBankField(section,"Last Updated",formatDate(bank.updatedAt));
 card.appendChild(section);
 }
@@ -1024,8 +1075,11 @@ $("ordersMessage").textContent=liveOrders.length+" order(s). Columns update auto
 function stopOrderListeners(){
 if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
 if(bankUnsubscribe){bankUnsubscribe();bankUnsubscribe=null;}
+liveOrders=[];
+liveBankProfiles={};
 $("ordersLiveStatus").textContent="Live updates stopped.";
 }
+
 function startOrderListeners(){
 if(!currentAdmin)return;
 if(ordersUnsubscribe){
@@ -1034,6 +1088,7 @@ return;
 }
 $("ordersLiveStatus").textContent="Connecting to live orders...";
 $("ordersMessage").textContent="Loading orders...";
+
 ordersUnsubscribe=onSnapshot(collection(db,"orders"),snapshot=>{
 liveOrders=[];
 snapshot.forEach(item=>liveOrders.push({id:item.id,...item.data()}));
@@ -1044,6 +1099,7 @@ ordersUnsubscribe=null;
 $("ordersLiveStatus").textContent="Live order error: "+error.message;
 $("ordersMessage").textContent="Could not load orders: "+error.message;
 });
+
 bankUnsubscribe=onSnapshot(collection(db,"payoutProfiles"),snapshot=>{
 liveBankProfiles={};
 snapshot.forEach(item=>{liveBankProfiles[item.id]=item.data();});
@@ -1077,6 +1133,7 @@ card.classList.remove("expired-order");
 }
 });
 }
+
 function updateColumnCounts(){
 const ids={
 orders10:"count10",orders20:"count20",orders40:"count40",
@@ -1094,6 +1151,7 @@ $(column).appendChild(p);
 }else if(count>0&&empty)empty.remove();
 });
 }
+
 setInterval(()=>{
 updateOrderTimers();
 updateColumnCounts();
