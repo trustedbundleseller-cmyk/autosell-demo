@@ -534,7 +534,7 @@ if(provider&&!rawUPI){
 message.textContent="Please enter your UPI ID.";
 return;
 }
-if(rawUPI&&!/^[a-zA-Z0-9.\_-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
+if(rawUPI&&!/^[a-zA-Z0-9.\\_-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
 message.textContent="Enter a valid UPI ID.";
 return;
 }
@@ -664,7 +664,7 @@ const sold=p.stock<=0;
 return `
 <div class="card">
 <div class="photo">
-<img src="trading-graph.webp" alt="Trading Graph">
+<img src="trading-graph.webp.png" alt="Trading Graph">
 </div>
 <div class="name">${escapeHTML(p.name)}</div>
 <div class="info">${sold?"Out of stock":"Available stock: "+p.stock.toLocaleString("en-IN")}</div>
