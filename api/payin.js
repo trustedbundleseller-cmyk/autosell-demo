@@ -6,7 +6,8 @@ const crypto = require("crypto");
 
 const ALLOWED_ORIGINS = [
   "https://trustedbundleseller-cmyk.github.io",
-  "https://autosell-demo.vercel.app"
+  "https://shurakshalife.in",
+  "https://www.shurakshalife.in"
 ];
 
 /* DEPOSIT LIMITS */
@@ -18,7 +19,6 @@ const MAX_DEPOSIT = 50000;
 
 const SILKPAY_CREATE_URL =
   "https://api.silkpay.live/merchant/api/payin/create";
-
 
 /* FIREBASE DATABASE */
 
@@ -40,7 +40,6 @@ function getDatabase() {
 
   return admin.firestore();
 }
-
 
 /* CORS */
 
@@ -66,7 +65,6 @@ function setCors(req, res) {
   res.setHeader("Access-Control-Max-Age", "86400");
 }
 
-
 /* SAFE ORDER FAILURE UPDATE */
 
 async function markOrderFailedUnlessPaid(db, orderRef) {
@@ -84,7 +82,6 @@ async function markOrderFailedUnlessPaid(db, orderRef) {
     }
   });
 }
-
 
 /* MAIN API */
 
@@ -240,6 +237,7 @@ module.exports = async (req, res) => {
     /* ENVIRONMENT VARIABLES */
 
     const apiToken = process.env.SILKPAY_API_TOKEN;
+
     const baseUrl = String(
       process.env.APP_BASE_URL || ""
     ).trim().replace(/\/+$/, "");
@@ -287,15 +285,10 @@ module.exports = async (req, res) => {
 
     const gatewayPayload = {
       merchantOrderNo: merchantOrderNo,
-
       amount: depositAmount.toFixed(2),
-
       notifyUrl: baseUrl + "/api/payin-webhook",
-
       returnUrl: baseUrl + "/payment-success",
-
       payinName: name,
-
       payinPhone: phone
     };
 
@@ -364,8 +357,7 @@ module.exports = async (req, res) => {
     /* SUPPORT NESTED OR DIRECT DATA RESPONSE */
 
     const gatewayData =
-      gatewayResponse &&
-      gatewayResponse.data
+      gatewayResponse && gatewayResponse.data
         ? gatewayResponse.data
         : gatewayResponse;
 
@@ -463,7 +455,8 @@ module.exports = async (req, res) => {
     if (error && error.name === "AbortError") {
       return res.status(504).json({
         success: false,
-        message: "Payment gateway timed out. Check payment status before retrying."
+        message:
+          "Payment gateway timed out. Check payment status before retrying."
       });
     }
 
