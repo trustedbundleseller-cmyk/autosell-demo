@@ -64,7 +64,7 @@ nav button{background:white;color:#65748a;font-size:12px;padding:5px 0;border-ra
 nav button.active{color:#1768b5;background:#eef6ff}
 nav span{display:block;font-size:23px;line-height:26px}
 .smallbtn{font-size:12px;padding:8px}
-hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
+hr{border:0;border-top:1px solid #edf0f4;margin:12px}
 #authScreen{max-width:450px;margin:35px auto;padding:20px}
 .authbox{background:white;padding:22px;border-radius:14px;box-shadow:0 2px 10px #0001}
 .authbox button{width:100%;margin:5px 0}
@@ -92,6 +92,7 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .legal-content h3{color:#1768b5}
 .legal-content a{color:#1768b5}
 .legal-back{margin-bottom:15px}
+.legal-content img{width:100%;max-width:350px;height:auto;display:block;margin:12px auto;border-radius:10px}
 @media(max-width:360px){
 .top-support-links{gap:4px;padding:7px 5px}
 .top-support-links a{font-size:10px;gap:3px;padding:8px 2px}
@@ -108,259 +109,216 @@ src="https://www.facebook.com/tr?id=1800765911039613&ev=PageView&noscript=1">
 </noscript>
 
 <header>
-  <span>SHURAKSHA LIFE</span>
+<span>SHURAKSHA LIFE</span>
 </header>
 
 <div class="top-support-links">
-  <a href="https://t.me/+RF-lY0qX5VlmOTBl" target="_blank">
-    <span class="link-icon">✈</span>
-    Suraksha Life Group
-  </a>
-  <a href="https://t.me/withdrawsuport" target="_blank">
-    <span class="link-icon">☎</span>
-    Withdraw Support
-  </a>
+<a href="https://t.me/+RF-lY0qX5VlmOTBl" target="_blank">
+<span class="link-icon">✈</span>
+Suraksha Life Group
+</a>
+<a href="https://t.me/withdrawsuport" target="_blank">
+<span class="link-icon">☎</span>
+Withdraw Support
+</a>
 </div>
 
 <div id="authScreen">
-  <div class="authbox">
-    <h2>Welcome to SHURAKSHA LIFE</h2>
-    <p class="muted">Login to your account</p>
+<div class="authbox">
+<h2>Welcome to SHURAKSHA LIFE</h2>
+<p class="muted">Login to your account</p>
 
-    <div id="signupNameBox" style="display:none">
-      <label>Full Name</label>
-      <input id="signupName" type="text" placeholder="Enter your name">
-    </div>
+<div id="signupNameBox" style="display:none">
+<label>Full Name</label>
+<input id="signupName" type="text" placeholder="Enter your name">
+</div>
 
-    <label>Email Address</label>
-    <input id="authEmail" type="email" placeholder="Enter email">
+<label>Email Address</label>
+<input id="authEmail" type="email" placeholder="Enter email">
 
-    <label>Password</label>
-    <input id="authPassword" type="password" placeholder="Enter password">
+<label>Password</label>
+<input id="authPassword" type="password" placeholder="Enter password">
 
-    <button id="loginButton" onclick="loginUser()">Login</button>
-    <button id="signupButton" onclick="signupUser()" style="display:none">Create Account</button>
+<button id="loginButton" onclick="loginUser()">Login</button>
+<button id="signupButton" onclick="signupUser()" style="display:none">Create Account</button>
 
-    <p id="authMessage" class="muted"></p>
+<p id="authMessage" class="muted"></p>
 
-    <p style="text-align:center;font-size:13px">
-      <span id="authSwitchText">Don't have an account?</span>
-      <a href="#" id="authSwitchLink" onclick="toggleAuthMode();return false">Sign Up</a>
-    </p>
-  </div>
+<p style="text-align:center;font-size:13px">
+<span id="authSwitchText">Don't have an account?</span>
+<a href="#" id="authSwitchLink" onclick="toggleAuthMode();return false">Sign Up</a>
+</p>
+</div>
 </div>
 
 <div id="appArea">
-  <main>
+<main>
 
-    <section id="home" class="page active">
-      <div class="wallet">
-        <div>Available Credits</div>
-        <strong id="walletBalance">0 Credits</strong>
-        <div id="walletStatus" class="muted" style="color:#dceafa">
-          Wallet Balance
-        </div>
-      </div>
+<section id="home" class="page active">
+<div class="wallet">
+<div>Available Credits</div>
+<strong id="walletBalance">0 Credits</strong>
+<div id="walletStatus" class="muted" style="color:#dceafa">
+Wallet Balance
+</div>
+</div>
 
-      <div id="creditsArea">
-        <h2>Add Credits</h2>
-        <div class="card">
-          <label>Enter Amount (₹100 - ₹50,000)</label>
-          <input id="customDepositAmount" type="number" min="100" max="50000"
-          placeholder="Enter amount" oninput="updateCreditPreview()">
+<div id="creditsArea">
+<h2>Add Credits</h2>
+<div class="card">
+<label>Enter Amount (₹100 - ₹50,000)</label>
+<input id="customDepositAmount" type="number" min="100" max="50000"
+placeholder="Enter amount" oninput="updateCreditPreview()">
 
-          <div class="depositPreview">
-            You will receive
-            <strong id="customCreditPreview">0 Credits</strong>
-            <span class="muted">₹1 = 1 Credit</span>
-          </div>
+<div class="depositPreview">
+You will receive
+<strong id="customCreditPreview">0 Credits</strong>
+<span class="muted">₹1 = 1 Credit</span>
+</div>
 
-          <label>Deposit Name</label>
-          <input id="depositName" type="text" placeholder="Enter your name">
+<label>Deposit Name</label>
+<input id="depositName" type="text" placeholder="Enter your name">
 
-          <label>Mobile Number</label>
-          <input id="depositPhone" type="tel" maxlength="10"
-          placeholder="10 digit mobile number">
+<label>Mobile Number</label>
+<input id="depositPhone" type="tel" maxlength="10"
+placeholder="10 digit mobile number">
 
-          <button id="customDepositButton" class="buy"
-          onclick="startCustomDeposit()">Continue to Payment</button>
+<button id="customDepositButton" class="buy"
+onclick="startCustomDeposit()">Continue to Payment</button>
 
-          <p id="depositMessage" class="muted"></p>
-        </div>
-      </div>
+<p id="depositMessage" class="muted"></p>
+</div>
+</div>
 
-      <h2>Available Products</h2>
-      <div id="homeProducts" class="grid">
-        <div class="empty">Loading products...</div>
-      </div>
-    </section>
-        <section id="history" class="page">
-      <h2>My History</h2>
+<h2>Available Products</h2>
+<div id="homeProducts" class="grid">
+<div class="empty">Loading products...</div>
+</div>
+</section>
 
-      <div class="historyTabs">
-        <button id="productHistoryBtn" class="active"
-        onclick="showHistory('products')">Product Orders</button>
+<section id="history" class="page">
+<h2>My History</h2>
+<div class="historyTabs">
+<button id="productHistoryBtn" class="active"
+onclick="showHistory('products')">Product Orders</button>
+<button id="creditHistoryBtn"
+onclick="showHistory('credits')">Credit History</button>
+</div>
+<div id="historyList">
+<div class="empty">Loading history...</div>
+</div>
+</section>
 
-        <button id="creditHistoryBtn"
-        onclick="showHistory('credits')">Credit History</button>
-      </div>
+<section id="bank" class="page">
+<h2>Bank / UPI Details</h2>
+<div id="bankRequiredNotice" class="bankRequired">
+Please complete your bank details before purchasing products.
+</div>
 
-      <div id="historyList">
-        <div class="empty">Loading history...</div>
-      </div>
-    </section>
+<div class="card">
+<label>Account Holder Name</label>
+<input id="bankHolder" type="text" placeholder="Enter account holder name">
 
-    <section id="bank" class="page">
-      <h2>Bank / UPI Details</h2>
+<label>Bank Name</label>
+<input id="bankName" type="text" placeholder="Enter bank name">
 
-      <div id="bankRequiredNotice" class="bankRequired">
-        Please complete your bank details before purchasing products.
-      </div>
+<label>Account Number</label>
+<input id="bankAccount" type="text" placeholder="Enter account number">
 
-      <div class="card">
-        <label>Account Holder Name</label>
-        <input id="bankHolder" type="text"
-        placeholder="Enter account holder name">
+<label>IFSC Code</label>
+<input id="bankIFSC" type="text" placeholder="Enter IFSC code">
 
-        <label>Bank Name</label>
-        <input id="bankName" type="text"
-        placeholder="Enter bank name">
+<hr>
 
-        <label>Account Number</label>
-        <input id="bankAccount" type="text"
-        placeholder="Enter account number">
+<h3>UPI Details (Optional)</h3>
+<label>UPI Provider</label>
 
-        <label>IFSC Code</label>
-        <input id="bankIFSC" type="text"
-        placeholder="Enter IFSC code">
+<label class="radioOption">
+<input type="radio" name="upiProvider" value="Paytm">
+Paytm
+</label>
+<label class="radioOption">
+<input type="radio" name="upiProvider" value="PhonePe">
+PhonePe
+</label>
+<label class="radioOption">
+<input type="radio" name="upiProvider" value="GooglePay">
+Google Pay
+</label>
+<label class="radioOption">
+<input type="radio" name="upiProvider" value="BharatPe">
+BharatPe
+</label>
 
-        <hr>
+<label>UPI ID</label>
+<input id="bankUPI" type="text" placeholder="Enter UPI ID">
 
-        <h3>UPI Details (Optional)</h3>
+<hr>
 
-        <label>UPI Provider</label>
+<label>Telegram Username / Profile ID</label>
+<input id="telegramUsername" type="text" placeholder="@yourusername">
 
-        <label class="radioOption">
-          <input type="radio" name="upiProvider" value="Paytm">
-          Paytm
-        </label>
+<button id="saveBankButton" class="buy"
+onclick="saveBankDetails()">Save Bank Details</button>
+<p id="bankMessage" class="muted"></p>
+</div>
+</section>
 
-        <label class="radioOption">
-          <input type="radio" name="upiProvider" value="PhonePe">
-          PhonePe
-        </label>
+<section id="profile" class="page">
+<h2>My Profile</h2>
+<div class="card">
+<h3>Account Details</h3>
+<p id="profileName" class="info">Name: -</p>
+<p id="profileEmail" class="info">Email: -</p>
+<p id="profileUID" class="info">User ID: -</p>
+</div>
 
-        <label class="radioOption">
-          <input type="radio" name="upiProvider" value="GooglePay">
-          Google Pay
-        </label>
+<h2>Account Menu</h2>
+<button class="menu" onclick="openProfileMenu('personal')">👤 Personal Information</button>
+<button class="menu" onclick="openProfileMenu('kyc')">🪪 KYC Verification</button>
+<button class="menu" onclick="openProfileMenu('government')">🏛 Government Information</button>
+<button class="menu" onclick="openProfileMenu('referral')">🎁 Refer & Earn</button>
+<button class="menu" onclick="openProfileMenu('team')">👥 My Team</button>
+<button class="menu" onclick="openProfileMenu('settings')">⚙ Settings</button>
+<button class="menu" onclick="openProfileMenu('support')">💬 Support</button>
+<button class="menu" onclick="logoutUser()">🚪 Logout</button>
 
-        <label class="radioOption">
-          <input type="radio" name="upiProvider" value="BharatPe">
-          BharatPe
-        </label>
+<div id="profileMenuContent"></div>
+</section>
 
-        <label>UPI ID</label>
-        <input id="bankUPI" type="text"
-        placeholder="Enter UPI ID">
+<div class="legal-footer">
+<a href="#" onclick="openLegalPage('about');return false">About Us</a>
+<a href="#" onclick="openLegalPage('contact');return false">Contact Us</a>
+<a href="#" onclick="openLegalPage('privacy');return false">Privacy Policy</a>
+<a href="#" onclick="openLegalPage('terms');return false">Terms & Conditions</a>
+<a href="#" onclick="openLegalPage('refund');return false">Refund Policy</a>
+</div>
 
-        <hr>
-
-        <label>Telegram Username / Profile ID</label>
-        <input id="telegramUsername" type="text"
-        placeholder="@yourusername">
-
-        <button id="saveBankButton" class="buy"
-        onclick="saveBankDetails()">Save Bank Details</button>
-
-        <p id="bankMessage" class="muted"></p>
-      </div>
-    </section>
-
-    <section id="profile" class="page">
-      <h2>My Profile</h2>
-
-      <div class="card">
-        <h3>Account Details</h3>
-        <p id="profileName" class="info">Name: -</p>
-        <p id="profileEmail" class="info">Email: -</p>
-        <p id="profileUID" class="info">User ID: -</p>
-      </div>
-
-      <h2>Account Menu</h2>
-
-      <button class="menu" onclick="openProfileMenu('personal')">
-        👤 Personal Information
-      </button>
-
-      <button class="menu" onclick="openProfileMenu('kyc')">
-        🪪 KYC Verification
-      </button>
-
-      <button class="menu" onclick="openProfileMenu('government')">
-        🏛 Government Information
-      </button>
-
-      <button class="menu" onclick="openProfileMenu('referral')">
-        🎁 Refer & Earn
-      </button>
-
-      <button class="menu" onclick="openProfileMenu('team')">
-        👥 My Team
-      </button>
-
-      <button class="menu" onclick="openProfileMenu('settings')">
-        ⚙ Settings
-      </button>
-
-      <button class="menu" onclick="openProfileMenu('support')">
-        💬 Support
-      </button>
-
-      <button class="menu" onclick="logoutUser()">
-        🚪 Logout
-      </button>
-
-      <div id="profileMenuContent"></div>
-    </section>
-
-    <div class="legal-footer">
-      <a href="#" onclick="openLegalPage('about');return false">About Us</a>
-      <a href="#" onclick="openLegalPage('contact');return false">Contact Us</a>
-      <a href="#" onclick="openLegalPage('privacy');return false">Privacy Policy</a>
-      <a href="#" onclick="openLegalPage('terms');return false">Terms & Conditions</a>
-      <a href="#" onclick="openLegalPage('refund');return false">Refund Policy</a>
-    </div>
-
-  </main>
+</main>
 </div>
 
 <nav id="bottomNav" style="display:none">
-  <button class="active" onclick="tab('home',this)">
-    <span>⌂</span>Home
-  </button>
-
-  <button onclick="tab('history',this)">
-    <span>▤</span>History
-  </button>
-
-  <button onclick="tab('bank',this)">
-    <span>▣</span>Bank / UPI
-  </button>
-
-  <button onclick="tab('profile',this)">
-    <span>♙</span>Profile
-  </button>
+<button class="active" onclick="tab('home',this)">
+<span>⌂</span>Home
+</button>
+<button onclick="tab('history',this)">
+<span>▤</span>History
+</button>
+<button onclick="tab('bank',this)">
+<span>▣</span>Bank / UPI
+</button>
+<button onclick="tab('profile',this)">
+<span>♙</span>Profile
+</button>
 </nav>
 
 <div id="legalPages">
-  <button class="legal-back" onclick="closeLegalPage()">← Back</button>
-
-  <div id="legalContent" class="legal-content"></div>
+<button class="legal-back" onclick="closeLegalPage()">← Back</button>
+<div id="legalContent" class="legal-content"></div>
 </div>
 
 <script type="module">
-import { initializeApp }
+  import { initializeApp }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
@@ -523,14 +481,17 @@ window.tab = function(page,button) {
 
   if(button) button.classList.add("active");
 };
-  function millis(v) {
+
+function millis(v) {
   if(!v) return null;
   if(typeof v.toMillis === "function") return v.toMillis();
   if(typeof v.seconds === "number") return v.seconds * 1000;
+
   if(typeof v === "string") {
     const parsed = Date.parse(v);
     return Number.isNaN(parsed) ? null : parsed;
   }
+
   if(v instanceof Date) return v.getTime();
   return null;
 }
@@ -953,195 +914,7 @@ window.saveBankDetails = async function() {
     button.textContent = "Save Bank Details";
   }
 };
-
-function listenMyOrders() {
-  const ordersQuery = query(
-    collection(db,"orders"),
-    where("customerId","==",currentUser.uid)
-  );
-
-  stopOrdersListener = onSnapshot(ordersQuery,snapshot => {
-    myOrders = [];
-
-    snapshot.forEach(item => {
-      myOrders.push({
-        id:item.id,
-        ...item.data()
-      });
-    });
-
-    myOrders.sort((a,b) =>
-      (millis(b.createdAt) || 0) - (millis(a.createdAt) || 0)
-    );
-
-    renderHistory();
-
-    if(orderTimerInterval) clearInterval(orderTimerInterval);
-
-    orderTimerInterval = setInterval(renderHistory,1000);
-
-  },error => {
-    console.error("Orders error:",error);
-    document.getElementById("historyList").innerHTML =
-      '<div class="empty">Unable to load orders.</div>';
-  });
-}
-
-function listenTransactions() {
-  const transactionsQuery = query(
-    collection(db,"creditTransactions"),
-    where("uid","==",currentUser.uid)
-  );
-
-  stopTransactionsListener = onSnapshot(transactionsQuery,snapshot => {
-    creditTransactions = [];
-
-    snapshot.forEach(item => {
-      creditTransactions.push({
-        id:item.id,
-        ...item.data()
-      });
-    });
-
-    creditTransactions.sort((a,b) =>
-      (millis(b.createdAt) || 0) - (millis(a.createdAt) || 0)
-    );
-
-    if(currentHistory === "credits") renderHistory();
-
-  },error => {
-    console.error("Transactions error:",error);
-  });
-}
-
-window.showHistory = function(type) {
-  currentHistory = type;
-
-  document.getElementById("productHistoryBtn").classList.toggle(
-    "active",type === "products"
-  );
-
-  document.getElementById("creditHistoryBtn").classList.toggle(
-    "active",type === "credits"
-  );
-
-  renderHistory();
-};
-
-function renderHistory() {
-  const container = document.getElementById("historyList");
-
-  if(currentHistory === "products") {
-    if(!myOrders.length) {
-      container.innerHTML =
-        '<div class="empty">No product orders found.</div>';
-      return;
-    }
-
-    container.innerHTML = myOrders.map(order => {
-      const status = String(order.status || "pending").toLowerCase();
-      const statusClass = ["completed","failed"].includes(status)
-        ? status : "";
-
-      const created = millis(order.createdAt);
-      const createdText = created
-        ? new Date(created).toLocaleString("en-IN")
-        : "Date unavailable";
-
-      const end = millis(order.completesAt);
-      let timerText = "";
-
-      if(status === "pending" && end) {
-        const remaining = Math.max(0,Math.floor((end-Date.now())/1000));
-        const hours = Math.floor(remaining/3600);
-        const minutes = Math.floor((remaining%3600)/60);
-        const seconds = remaining%60;
-
-        timerText = `
-          <div class="orderTimer ${remaining === 0 ? "finished" : ""}">
-            ${String(hours).padStart(2,"0")}:
-            ${String(minutes).padStart(2,"0")}:
-            ${String(seconds).padStart(2,"0")}
-          </div>`;
-      }
-
-      return `
-        <div class="historyItem">
-          <strong>${escapeHTML(order.productName || order.name || "Product Order")}</strong>
-          <div class="orderMeta">Order ID: ${escapeHTML(order.id)}</div>
-          <div class="orderMeta">Date: ${escapeHTML(createdText)}</div>
-          <div class="orderMeta">Amount: ${Number(order.price || 0).toLocaleString("en-IN")} Credits</div>
-          ${timerText}
-          <span class="status ${statusClass}">
-            ${escapeHTML(status.toUpperCase())}
-          </span>
-        </div>
-      `;
-    }).join("");
-
-    return;
-  }
-
-  if(!creditTransactions.length) {
-    container.innerHTML =
-      '<div class="empty">No credit transactions found.</div>';
-    return;
-  }
-
-  container.innerHTML = creditTransactions.map(item => {
-    const created = millis(item.createdAt);
-    const date = created
-      ? new Date(created).toLocaleString("en-IN")
-      : "Date unavailable";
-
-    return `
-      <div class="historyItem">
-        <strong>${escapeHTML(item.description || item.type || "Credit Transaction")}</strong>
-        <div class="orderMeta">${escapeHTML(date)}</div>
-        <div class="price">
-          ${Number(item.amount || item.credits || 0).toLocaleString("en-IN")} Credits
-        </div>
-        <span class="status ${String(item.status).toLowerCase() === "completed" ? "completed" : ""}">
-          ${escapeHTML(item.status || "Recorded")}
-        </span>
-      </div>
-    `;
-  }).join("");
-}
-
-window.openProfileMenu = function(type) {
-  const content = document.getElementById("profileMenuContent");
-
-  const messages = {
-    personal:"Your personal information is shown above.",
-    kyc:"KYC information will be available here.",
-    government:"Government information will be available here.",
-    referral:"Refer & Earn: Share your referral details with friends. Eligible rewards are subject to the referral terms.",
-    team:"Your team information will be available here.",
-    settings:"Account settings will be available here.",
-    support:"For assistance, contact our Telegram support."
-  };
-
-  if(type === "support") {
-    content.innerHTML = `
-      <div class="card">
-        <h3>Support</h3>
-        <p>Contact our support team.</p>
-        <a href="https://t.me/withdrawsuport" target="_blank">
-          Withdraw Support
-        </a>
-      </div>`;
-    return;
-  }
-
-  content.innerHTML = `
-    <div class="card">
-      <h3>${escapeHTML(type.toUpperCase())}</h3>
-      <p>${escapeHTML(messages[type] || "")}</p>
-    </div>`;
-};
-
-const legalContent = {
+  const legalContent = {
   about:`
     <h2>About Us</h2>
     <p>Welcome to SHURAKSHA LIFE. Our platform provides an online account and product order experience for registered users.</p>
@@ -1169,12 +942,28 @@ const legalContent = {
   terms:`
     <h2>Terms & Conditions</h2>
     <p>By accessing SHURAKSHA LIFE, users agree to use the platform lawfully and provide accurate account information.</p>
+
     <h3>Account Responsibility</h3>
     <p>Users are responsible for maintaining the confidentiality of their login credentials and activity on their account.</p>
+
     <h3>Product Orders</h3>
     <p>Product orders are subject to availability and the order status displayed in your account. Contact support if you need assistance with an order.</p>
+
     <h3>Payments</h3>
     <p>Credits are added only after successful payment confirmation.</p>
+
+    <h3>RBI Information</h3>
+    <img src="rbi.png.jpg"
+         alt="RBI Information"
+         style="width:100%;max-width:350px;height:auto;display:block;margin:12px auto;border-radius:10px;">
+
+    <h3>SEBI Information</h3>
+    <img src="sebi.png.jpg"
+         alt="SEBI Information"
+         style="width:100%;max-width:350px;height:auto;display:block;margin:12px auto;border-radius:10px;">
+
+    <p class="muted">These images are provided for general information only. Their display does not mean SHURAKSHA LIFE is approved, registered or endorsed by RBI or SEBI.</p>
+
     <h3>Platform Changes</h3>
     <p>Platform features and terms may be updated when required.</p>
   `,
@@ -1182,12 +971,16 @@ const legalContent = {
   refund:`
     <h2>Refund & Cancellation Policy</h2>
     <p>Payment and refund requests are reviewed based on the transaction status and applicable terms.</p>
+
     <h3>Payment Issues</h3>
     <p>If a payment is deducted but credits are not received, contact support with your transaction details.</p>
+
     <h3>Product Orders</h3>
     <p>Product orders are subject to availability and the order status displayed in your account.</p>
+
     <h3>Refund Requests</h3>
     <p>Refund requests will be reviewed based on the transaction status, order status and applicable terms. Approved refunds will be processed through the applicable payment method.</p>
+
     <h3>Support</h3>
     <p>For assistance, contact our support team.</p>
   `
