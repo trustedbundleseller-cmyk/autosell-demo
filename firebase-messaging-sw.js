@@ -14,6 +14,10 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
+// FCM automatically displays background notification payloads.
+// Do not add another showNotification handler,
+// otherwise duplicate notifications may appear.
+
 self.addEventListener("notificationclick", function(event) {
   event.notification.close();
 
@@ -29,8 +33,8 @@ self.addEventListener("notificationclick", function(event) {
           return client.focus();
         }
       }
+
       return clients.openWindow(targetUrl);
     })
   );
 });
-
