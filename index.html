@@ -87,6 +87,8 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px}
 .bankRequired{background:#fff3dc;border:1px solid #f0d49c;color:#76530b;padding:12px;border-radius:9px;font-size:13px;margin:12px 0}
 .legal-footer{background:#fff;padding:18px 12px;text-align:center;border-top:1px solid #e1e6ed;margin-top:20px}
 .legal-footer a{display:inline-block;color:#1768b5;text-decoration:none;font-size:12px;font-weight:bold;padding:7px}
+.footer-images{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.footer-images img{width:125px;height:75px;object-fit:contain;background:#fff;border:1px solid #e1e6ed;border-radius:8px;padding:5px}
 #legalPages{display:none;max-width:700px;margin:20px auto;padding:14px}
 .legal-content{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0001;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
 .legal-content h2{color:#102b49}
@@ -98,6 +100,7 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px}
 .top-support-links{gap:4px;padding:7px 5px}
 .top-support-links a{font-size:10px;gap:3px;padding:8px 2px}
 .top-support-links .link-icon{font-size:13px}
+.footer-images img{width:110px;height:68px}
 }
 </style>
 </head>
@@ -273,6 +276,13 @@ Please complete your bank details before purchasing products.
 <a href="#" onclick="openLegalPage('privacy');return false">Privacy Policy</a>
 <a href="#" onclick="openLegalPage('terms');return false">Terms & Conditions</a>
 <a href="#" onclick="openLegalPage('refund');return false">Refund Policy</a>
+
+<div class="footer-images">
+<img src="rbi.png.jpg" alt="RBI Information"
+onerror="this.alt='RBI image not found'">
+<img src="sebi.png.jpg" alt="SEBI Information"
+onerror="this.alt='SEBI image not found'">
+</div>
 </div>
 
 </main>
@@ -988,7 +998,21 @@ function renderHistory() {
         status === "completed" ? "completed" :
         status === "failed" ? "failed" : "";
 
-      const amount = Number(order.price || order.amount || 0);
+      const amount = Number(
+        order.price ?? order.amount ?? 0
+      );
+
+      // Credit Out value from the saved order record
+      const creditOut = Number(
+        order.creditOut ??
+        order.creditout ??
+        order.credit_out ??
+        order.creditsOut ??
+        order.creditOutAmount ??
+        order.creditsOutAmount ??
+        0
+      );
+
       const created = millis(order.createdAt);
       const endTime = created ? created + 60 * 60 * 1000 : null;
       const remaining = endTime ? Math.max(0,endTime - Date.now()) : 0;
@@ -1012,13 +1036,28 @@ function renderHistory() {
       return `
         <div class="historyItem">
           <strong>${name}</strong>
-          <p class="orderMeta">Order ID: ${escapeHTML(order.id)}</p>
-          <p class="info">Amount: ${amount.toLocaleString("en-IN")} Credits</p>
+
+          <p class="orderMeta">
+            Order ID: ${escapeHTML(order.id)}
+          </p>
+
+          <p class="info">
+            Amount: ${amount.toLocaleString("en-IN")} Credits
+          </p>
+
+          <p class="creditOut">
+            Credit Out: ${creditOut.toLocaleString("en-IN")} Credits
+          </p>
+
           <span class="status ${statusClass}">
             ${escapeHTML(status.toUpperCase())}
           </span>
+
           ${timerHTML}
-          <p class="orderMeta">Date: ${formatDate(order.createdAt)}</p>
+
+          <p class="orderMeta">
+            Date: ${formatDate(order.createdAt)}
+          </p>
         </div>
       `;
     }).join("");
@@ -1055,11 +1094,18 @@ function renderHistory() {
     return `
       <div class="historyItem">
         <strong>${description}</strong>
-        <p class="info">Credits: ${credits.toLocaleString("en-IN")}</p>
+
+        <p class="info">
+          Credits: ${credits.toLocaleString("en-IN")}
+        </p>
+
         <span class="status ${statusClass}">
           ${escapeHTML(status.toUpperCase())}
         </span>
-        <p class="orderMeta">Date: ${formatDate(transaction.createdAt)}</p>
+
+        <p class="orderMeta">
+          Date: ${formatDate(transaction.createdAt)}
+        </p>
       </div>
     `;
   }).join("");
@@ -1270,7 +1316,6 @@ onAuthStateChanged(auth,async user => {
   await loadProducts();
   await loadBankDetails();
 });
-
 </script>
 </body>
 </html>
