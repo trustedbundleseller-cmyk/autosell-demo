@@ -5,24 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SHURAKSHA LIFE</title>
 
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=true;n.version='2.0';
-n.queue=[];
-t=b.createElement(e);t.async=true;t.src=v;
-s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}
-(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-
-fbq('init','1800765911039613');
-fbq('track','PageView');
-</script>
-<!-- End Meta Pixel Code -->
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f4f8;color:#17243a;font-family:Arial,sans-serif;padding-bottom:85px}
@@ -92,7 +74,6 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .legal-content h3{color:#1768b5}
 .legal-content a{color:#1768b5}
 .legal-back{margin-bottom:15px}
-
 @media(max-width:360px){
 .top-support-links{gap:4px;padding:7px 5px}
 .top-support-links a{font-size:10px;gap:3px;padding:8px 2px}
@@ -100,14 +81,8 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 }
 </style>
 </head>
-<body>
 
-<!-- Meta Pixel NoScript -->
-<noscript>
-<img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1800765911039613&ev=PageView&noscript=1"/>
-</noscript>
-<!-- End Meta Pixel NoScript -->
+<body>
 
 <header>
 SHURAKSHA LIFE
@@ -139,9 +114,8 @@ SHURAKSHA LIFE
 <label>Password</label>
 <input id="authPassword" type="password" placeholder="Enter password">
 
-<button onclick="loginUser()">LOGIN</button>
-<button onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
-
+<button type="button" id="loginBtn">LOGIN</button>
+<button type="button" onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
 <p id="authMessage" class="muted"></p>
 </div>
 </div>
@@ -150,6 +124,7 @@ SHURAKSHA LIFE
 <main>
 
 <section id="home" class="page active">
+
 <div class="wallet">
 MY CREDITS WALLET
 <strong id="walletBalance">0 Credits</strong>
@@ -193,6 +168,7 @@ Select a product and press BUY PRODUCT to place an order using your available wa
 Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after successful payment confirmation.
 </div>
 </div>
+
 </section>
 
 <section id="history" class="page">
@@ -234,8 +210,8 @@ Bank details are required before you can purchase a product. Please complete and
 <input id="bankIFSC" maxlength="11" placeholder="Example: SBIN0001234" style="text-transform:uppercase">
 
 <hr>
-<h3>Select Your UPI App</h3>
 
+<h3>Select Your UPI App</h3>
 <label class="radioOption"><input type="radio" name="upiProvider" value="Paytm Business UPI">Paytm Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="PhonePe Business UPI">PhonePe Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="Google Pay Business UPI">Google Pay Business UPI</label>
@@ -245,12 +221,22 @@ Bank details are required before you can purchase a product. Please complete and
 <input id="bankUPI" maxlength="100" placeholder="example@upi">
 
 <hr>
+
 <h3>Telegram Profile Details</h3>
 
 <label>Telegram Username / Profile ID *</label>
-<input id="telegramUsername" type="text" maxlength="33" placeholder="@yourusername" autocomplete="off" required>
+<input
+id="telegramUsername"
+type="text"
+maxlength="33"
+placeholder="@yourusername"
+autocomplete="off"
+required
+>
 
-<p class="muted">Enter your Telegram username starting with @. This field is mandatory.</p>
+<p class="muted">
+Enter your Telegram username starting with @. This field is mandatory.
+</p>
 
 <button id="saveBankButton" class="buy" onclick="saveBankDetails()">SAVE BANK / UPI DETAILS</button>
 <p id="bankMessage" class="muted">Your details are not loaded yet.</p>
@@ -430,12 +416,10 @@ function millis(v){
 if(!v)return null;
 if(typeof v.toMillis==="function")return v.toMillis();
 if(typeof v.seconds==="number")return v.seconds*1000;
-
 if(typeof v==="string"){
 const parsed=Date.parse(v);
 return Number.isNaN(parsed)?null:parsed;
 }
-
 if(v instanceof Date)return v.getTime();
 return null;
 }
@@ -447,31 +431,52 @@ return n?new Date(n).toLocaleString("en-IN"):"Time unavailable";
 
 function statusHTML(status){
 const s=String(status||"Pending").toLowerCase();
-
 if(["completed","success","successful","paid"].includes(s))
 return '<span class="status completed">COMPLETED</span>';
-
 if(["failed","cancelled","rejected"].includes(s))
 return '<span class="status failed">'+escapeHTML(s.toUpperCase())+'</span>';
-
 return '<span class="status">PENDING</span>';
 }
 
 /* AUTH */
 
 window.loginUser=async function(){
+const message=el("authMessage");
+const button=el("loginBtn");
+
+const email=el("authEmail").value.trim();
+const password=el("authPassword").value;
+
+if(!email||!password){
+message.textContent="Please enter your email and password.";
+return;
+}
+
+button.disabled=true;
+button.textContent="LOGGING IN...";
+message.textContent="Checking your account...";
+
 try{
-await signInWithEmailAndPassword(
-auth,
-el("authEmail").value.trim(),
-el("authPassword").value
-);
-el("authMessage").textContent="Login successful.";
+await signInWithEmailAndPassword(auth,email,password);
+message.textContent="Login successful.";
 }catch(e){
-console.error(e);
-el("authMessage").textContent=e.message;
+console.error("LOGIN ERROR:",e);
+message.textContent=e.message||"Login failed. Please try again.";
+}finally{
+button.disabled=false;
+button.textContent="LOGIN";
 }
 };
+
+/* LOGIN BUTTON DIRECT CONNECTION */
+
+const loginButton=document.getElementById("loginBtn");
+
+if(loginButton){
+loginButton.addEventListener("click",window.loginUser);
+}
+
+/* CREATE ACCOUNT */
 
 window.signupUser=async function(){
 const name=el("signupName").value.trim();
@@ -480,6 +485,11 @@ const password=el("authPassword").value;
 
 if(!name){
 el("authMessage").textContent="Please enter your name.";
+return;
+}
+
+if(!email){
+el("authMessage").textContent="Please enter your email address.";
 return;
 }
 
@@ -534,7 +544,6 @@ currentTransactions=[];
 
 async function checkBankDetails(user){
 const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
-
 if(!snap.exists())return false;
 
 const d=snap.data();
@@ -579,32 +588,26 @@ if(!accountHolderName||accountHolderName.length>100){
 message.textContent="Enter a valid account holder name.";
 return;
 }
-
 if(!bankName||bankName.length>100){
 message.textContent="Enter a valid bank name.";
 return;
 }
-
 if(!/^[0-9]{6,34}$/.test(accountNumber)){
 message.textContent="Account number must contain 6 to 34 digits.";
 return;
 }
-
 if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){
 message.textContent="Enter a valid 11-character IFSC code.";
 return;
 }
-
 if(rawUPI&&!provider){
 message.textContent="Please select your UPI app.";
 return;
 }
-
 if(provider&&!rawUPI){
 message.textContent="Please enter your UPI ID.";
 return;
 }
-
 if(rawUPI&&!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
 message.textContent="Enter a valid UPI ID.";
 return;
@@ -638,7 +641,6 @@ el("bankRequiredNotice").style.display="none";
 }catch(e){
 console.error(e);
 message.textContent="Unable to save: "+e.message;
-
 }finally{
 button.disabled=false;
 button.textContent="SAVE BANK / UPI DETAILS";
@@ -673,13 +675,8 @@ const split=stored.indexOf(" | ");
 if(split>=0){
 const provider=stored.slice(0,split);
 el("bankUPI").value=stored.slice(split+3);
-
-const radio=document.querySelector(
-'input[name="upiProvider"][value="'+CSS.escape(provider)+'"]'
-);
-
+const radio=document.querySelector('input[name="upiProvider"][value="'+CSS.escape(provider)+'"]');
 if(radio)radio.checked=true;
-
 }else{
 el("bankUPI").value=stored;
 }
@@ -709,23 +706,13 @@ currentProducts=[];
 snap.forEach(item=>{
 const d=item.data();
 
-if(
-typeof d.name==="string" &&
-Number.isSafeInteger(d.price) &&
-d.price>0 &&
-Number.isSafeInteger(d.stock) &&
-d.stock>=0
-){
-const rawCreditOut=
-d.creditOut??d.creditout??d.credit_out??d.creditsOut??0;
-
-const creditOut=Number(rawCreditOut);
-
+if(typeof d.name==="string"&&Number.isSafeInteger(d.price)&&d.price>0&&Number.isSafeInteger(d.stock)&&d.stock>=0){
+const creditOut=d.creditOut??d.creditout??d.credit_out??d.creditsOut??0;
 currentProducts.push({
 id:item.id,
 name:d.name,
 price:d.price,
-creditOut:Number.isSafeInteger(creditOut)&&creditOut>0?creditOut:0,
+creditOut:Number(creditOut),
 stock:d.stock
 });
 }
@@ -735,15 +722,13 @@ renderProducts();
 
 },e=>{
 console.error(e);
-el("homeProducts").innerHTML=
-'<div class="empty">Unable to load products: '+escapeHTML(e.message)+'</div>';
+el("homeProducts").innerHTML='<div class="empty">Unable to load products: '+escapeHTML(e.message)+'</div>';
 });
 }
 
 function renderProducts(){
 if(!currentProducts.length){
-el("homeProducts").innerHTML=
-'<div class="empty">No active products available.</div>';
+el("homeProducts").innerHTML='<div class="empty">No active products available.</div>';
 return;
 }
 
@@ -752,9 +737,7 @@ const sold=p.stock<=0;
 
 return `
 <div class="card">
-<div class="photo">
-<img src="trading-graph.webp.png" alt="Trading Graph">
-</div>
+<div class="photo"><img src="trading-graph.webp" alt="Trading Graph" loading="lazy"></div>
 <div class="name">${escapeHTML(p.name)}</div>
 <div class="info">${sold?"Out of stock":"Available stock: "+p.stock.toLocaleString("en-IN")}</div>
 <div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
@@ -798,14 +781,10 @@ throw new Error("Unable to verify bank details. Please try again.");
 
 if(!bankReady){
 el("bankRequiredNotice").style.display="block";
-
 alert("Before buying your first product, please complete and save your Bank Account Details.");
-
 tab("bank",document.querySelectorAll("nav button")[2]);
-
 el("bankMessage").textContent="Bank details are required before purchasing a product.";
 el("bank").scrollIntoView({behavior:"smooth"});
-
 return;
 }
 
@@ -855,7 +834,6 @@ showHistory("products");
 }catch(e){
 console.error("ORDER ERROR:",e);
 alert(e.message||"Order failed.");
-
 }finally{
 button.disabled=false;
 button.textContent="BUY PRODUCT";
@@ -867,27 +845,23 @@ button.textContent="BUY PRODUCT";
 function listenWallet(){
 const user=auth.currentUser;
 if(!user)return;
-
 if(stopWallet)stopWallet();
 
 stopWallet=onSnapshot(doc(db,"wallets",user.uid),snap=>{
 const balance=snap.exists()?Number(snap.data().balance||0):0;
-
 el("walletBalance").textContent=balance.toLocaleString("en-IN")+" Credits";
 el("walletStatus").textContent="Your available credits balance";
-
 },e=>{
 console.error(e);
 el("walletStatus").textContent="Wallet error: "+e.message;
 });
 }
 
-/* ORDER HISTORY AND CREDIT OUT DISPLAY */
+/* ORDERS - HISTORY PAGE ONLY */
 
 function listenMyOrders(){
 const user=auth.currentUser;
 if(!user)return;
-
 if(stopOrders)stopOrders();
 
 const q=query(collection(db,"orders"),where("customerId","==",user.uid));
@@ -895,89 +869,47 @@ const q=query(collection(db,"orders"),where("customerId","==",user.uid));
 stopOrders=onSnapshot(q,snap=>{
 currentOrders=[];
 
-snap.forEach(item=>{
-currentOrders.push({id:item.id,...item.data()});
-});
+snap.forEach(item=>currentOrders.push({id:item.id,...item.data()}));
 
-currentOrders.sort((a,b)=>
-(millis(b.createdAt)||0)-(millis(a.createdAt)||0)
-);
+currentOrders.sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
 
 renderHistory();
 renderOrderTimers();
 
 },e=>{
 console.error("ORDER HISTORY ERROR:",e);
-
-el("historyList").innerHTML=
-'<div class="empty">Unable to load product history: '+escapeHTML(e.message)+'</div>';
+el("historyList").innerHTML='<div class="empty">Unable to load product history: '+escapeHTML(e.message)+'</div>';
 });
 
 if(orderTimerInterval)clearInterval(orderTimerInterval);
-
 orderTimerInterval=setInterval(renderOrderTimers,1000);
 }
-
-function countdown(ms){
+  function countdown(ms){
 if(ms<=0)return "00:00:00";
-
 const t=Math.floor(ms/1000);
-
-return [
-Math.floor(t/3600),
-Math.floor((t%3600)/60),
-t%60
-].map(x=>String(x).padStart(2,"0")).join(":");
+return [Math.floor(t/3600),Math.floor((t%3600)/60),t%60].map(x=>String(x).padStart(2,"0")).join(":");
 }
-
-/*
-IMPORTANT:
-Credit Out is read from the saved Firestore order.
-The API must save creditOut when creating the order.
-*/
 
 function orderCard(o){
 const completed=String(o.status||"").toLowerCase()==="completed";
-
 const end=millis(o.completesAt);
 const remaining=end===null?null:end-Date.now();
+const timer=end===null?"Timer unavailable":remaining>0?countdown(remaining):"01 Hour Completed - Waiting for Admin";
 
-const timer=end===null
-?"Timer unavailable"
-:remaining>0
-?countdown(remaining)
-:"01 Hour Completed - Waiting for Admin";
-
-const rawCreditOut=
-o.creditOut??o.creditout??o.credit_out??o.creditsOut??null;
-
-const creditOut=Number(rawCreditOut);
-
-const creditOutText=
-Number.isSafeInteger(creditOut)&&creditOut>0
-?creditOut.toLocaleString("en-IN")+" Credits"
-:"Not recorded";
+const rawCreditOut=o.creditOut??o.creditout??o.credit_out??o.creditsOut??null;
+const creditOut=rawCreditOut===null?"Not recorded":Number(rawCreditOut).toLocaleString("en-IN")+" Credits";
 
 return `
 <div class="historyItem">
 <b>${escapeHTML(o.productName||"Product Order")}</b>
-
-<p class="orderMeta">Order ID: ${escapeHTML(o.id||o.orderId||"")}</p>
-
+<p class="orderMeta">Order ID: ${escapeHTML(o.id)}</p>
 <p><b>Amount:</b> ${Number(o.amount||0).toLocaleString("en-IN")} Credits</p>
-
-<p><b>Credit Out:</b> ${escapeHTML(creditOutText)}</p>
-
+<p><b>Credit Out:</b> ${escapeHTML(creditOut)}</p>
 <p><b>Date & Time:</b> ${escapeHTML(dateText(o.createdAt))}</p>
-
 ${statusHTML(o.status)}
-
-${completed
-?'<p class="muted">Your order has been completed by Admin.</p>'
-:`
-<div class="orderTimer ${remaining!==null&&remaining<=0?"finished":""}" data-order-timer="${escapeHTML(o.id||o.orderId||"")}">${escapeHTML(timer)}</div>
-<p class="muted">Order completion requires Admin approval.</p>
-`}
+${completed?'<p class="muted">Your order has been completed by Admin.</p>':`
+<div class="orderTimer ${remaining!==null&&remaining<=0?"finished":""}" data-order-timer="${escapeHTML(o.id)}">${escapeHTML(timer)}</div>
+<p class="muted">Order completion requires Admin approval.</p>`}
 </div>`;
 }
 
@@ -985,10 +917,7 @@ function renderOrderTimers(){
 currentOrders.forEach(o=>{
 if(String(o.status||"").toLowerCase()==="completed")return;
 
-const node=document.querySelector(
-'[data-order-timer="'+CSS.escape(o.id)+'"]'
-);
-
+const node=document.querySelector('[data-order-timer="'+CSS.escape(o.id)+'"]');
 if(!node)return;
 
 const end=millis(o.completesAt);
@@ -999,13 +928,9 @@ return;
 }
 
 const remain=end-Date.now();
-
-node.textContent=remain>0
-?countdown(remain)
-:"01 Hour Completed - Waiting for Admin";
-
+node.textContent=remain>0?countdown(remain):"01 Hour Completed - Waiting for Admin";
 node.classList.toggle("finished",remain<=0);
-}
+});
 }
 
 /* DEPOSIT */
@@ -1014,29 +939,18 @@ window.calculateDepositCredits=function(){
 const input=el("customDepositAmount");
 const amount=Number(input.value);
 
-if(
-input.value.trim()==="" ||
-!Number.isSafeInteger(amount) ||
-amount<100 ||
-amount>50000
-){
+if(input.value.trim()===""||!Number.isSafeInteger(amount)||amount<100||amount>50000){
 el("customCreditPreview").textContent="0 Credits";
 return;
 }
 
-el("customCreditPreview").textContent=
-amount.toLocaleString("en-IN")+" Credits";
+el("customCreditPreview").textContent=amount.toLocaleString("en-IN")+" Credits";
 };
 
 window.openCredits=function(){
 el("creditsArea").style.display="block";
-
 const user=auth.currentUser;
-
-if(user){
-el("depositName").value=user.displayName||"";
-}
-
+if(user)el("depositName").value=user.displayName||"";
 el("creditsArea").scrollIntoView({behavior:"smooth"});
 };
 
@@ -1059,12 +973,7 @@ const amount=Number(rawAmount);
 const name=el("depositName").value.trim();
 const phone=el("depositPhone").value.replace(/\D/g,"");
 
-if(
-rawAmount==="" ||
-!Number.isSafeInteger(amount) ||
-amount<100 ||
-amount>50000
-){
+if(rawAmount===""||!Number.isSafeInteger(amount)||amount<100||amount>50000){
 message.textContent="Enter an amount between ₹100 and ₹50,000.";
 return;
 }
@@ -1114,10 +1023,7 @@ if(!response.ok||!result.success){
 throw new Error(result.message||"Payment creation failed.");
 }
 
-if(
-typeof result.cashierUrl!=="string" ||
-!/^https:\/\//i.test(result.cashierUrl)
-){
+if(typeof result.cashierUrl!=="string"||!/^https:\/\//i.test(result.cashierUrl)){
 throw new Error("Invalid payment gateway URL received.");
 }
 
@@ -1141,24 +1047,16 @@ button.textContent="CONTINUE TO PAYMENT";
 function listenTransactions(){
 const user=auth.currentUser;
 if(!user)return;
-
 if(stopTransactions)stopTransactions();
 
-const q=query(
-collection(db,"creditTransactions"),
-where("uid","==",user.uid)
-);
+const q=query(collection(db,"creditTransactions"),where("uid","==",user.uid));
 
 stopTransactions=onSnapshot(q,snap=>{
 currentTransactions=[];
 
-snap.forEach(item=>{
-currentTransactions.push({id:item.id,...item.data()});
-});
+snap.forEach(item=>currentTransactions.push({id:item.id,...item.data()}));
 
-currentTransactions.sort((a,b)=>
-(millis(b.createdAt)||0)-(millis(a.createdAt)||0)
-);
+currentTransactions.sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
 
 renderHistory();
 
@@ -1166,18 +1064,15 @@ renderHistory();
 console.error("Credit history error:",e);
 
 if(historyMode==="credits"){
-el("historyList").innerHTML=
-'<div class="empty">Unable to load credit history: '+escapeHTML(e.message)+'</div>';
+el("historyList").innerHTML='<div class="empty">Unable to load credit history: '+escapeHTML(e.message)+'</div>';
 }
 });
 }
 
 window.showHistory=function(mode){
 historyMode=mode;
-
 el("productHistoryBtn").classList.toggle("active",mode==="products");
 el("creditHistoryBtn").classList.toggle("active",mode==="credits");
-
 renderHistory();
 };
 
@@ -1185,59 +1080,40 @@ function renderHistory(){
 if(!el("historyList"))return;
 
 if(historyMode==="products"){
-
 if(!currentOrders.length){
-el("historyList").innerHTML=
-'<div class="empty">No product purchase history yet.</div>';
+el("historyList").innerHTML='<div class="empty">No product purchase history yet.</div>';
 return;
 }
 
 el("historyList").innerHTML=currentOrders.map(orderCard).join("");
-
 renderOrderTimers();
 
 }else{
-
 if(!currentTransactions.length){
-el("historyList").innerHTML=
-'<div class="empty">No credit purchase history yet.</div>';
+el("historyList").innerHTML='<div class="empty">No credit purchase history yet.</div>';
 return;
 }
 
 el("historyList").innerHTML=currentTransactions.map(t=>`
 <div class="historyItem">
 <b>Credit Purchase</b>
-
 <p><b>Transaction ID:</b> ${escapeHTML(t.id)}</p>
-
 <p><b>Amount:</b> ₹${Number(t.amount||0).toLocaleString("en-IN")}</p>
-
 <p><b>Credits:</b> ${Number(t.credits||0).toLocaleString("en-IN")}</p>
-
 <p><b>Date & Time:</b> ${escapeHTML(dateText(t.createdAt))}</p>
-
 ${statusHTML(t.status)}
-</div>
-`).join("");
+</div>`).join("");
+}
+}
 
-}
-}
-  /* NAVIGATION */
+/* NAVIGATION */
 
 window.tab=function(id,button){
-document.querySelectorAll(".page").forEach(p=>{
-p.classList.remove("active");
-});
-
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 el(id).classList.add("active");
 
-document.querySelectorAll("nav button").forEach(b=>{
-b.classList.remove("active");
-});
-
-if(button){
-button.classList.add("active");
-}
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
 
 if(id==="bank")loadBankDetails();
 if(id==="history")renderHistory();
@@ -1246,62 +1122,43 @@ if(id==="history")renderHistory();
 /* PROFILE */
 
 window.openDetail=function(type){
-
 if(type==="logout"){
 logout();
 return;
 }
 
-document.querySelectorAll("#profile > .menu").forEach(x=>{
-x.style.display="none";
-});
+document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
 
 el("detail").style.display="block";
 
 let html="";
 
 if(type==="personal"){
-html=
-"<h3>Personal Details</h3>"+
-"<p>"+escapeHTML(auth.currentUser?.displayName||"Name not provided")+"</p>"+
-"<p>"+escapeHTML(auth.currentUser?.email||"")+"</p>";
+html="<h3>Personal Details</h3><p>"+escapeHTML(auth.currentUser?.displayName||"Name not provided")+"</p><p>"+escapeHTML(auth.currentUser?.email||"")+"</p>";
 }
 
 if(type==="kyc"){
-html=
-"<h3>KYC Verification</h3>"+
-"<p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
+html="<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
 }
 
 if(type==="government"){
-html=
-"<h3>Government Registration & Approval</h3>"+
-"<p>Only genuine verified registrations and approvals can be displayed.</p>";
+html="<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
 }
 
 if(type==="referral"){
-html=
-"<h3>Referral / Invite</h3>"+
-"<p>Referral service is not currently connected.</p>";
+html="<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
 }
 
 if(type==="team"){
-html=
-"<h3>My Team</h3>"+
-"<p class='muted'>Member records are not currently connected.</p>";
+html="<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
 }
 
 if(type==="settings"){
-html=
-"<h3>Settings</h3>"+
-"<p>Account email: "+escapeHTML(auth.currentUser?.email||"")+"</p>";
+html="<h3>Settings</h3><p>Account email: "+escapeHTML(auth.currentUser?.email||"")+"</p>";
 }
 
 if(type==="support"){
-html=
-"<h3>Contact Support</h3>"+
-"<p>Customer support details are available through our Telegram support link.</p>"+
-"<p><a href='https://t.me/withdrawsuport' target='_blank' rel='noopener noreferrer'>Open Support</a></p>";
+html="<h3>Contact Support</h3><p>Customer support details are available through our Telegram support link.</p><p><a href='https://t.me/withdrawsuport' target='_blank' rel='noopener noreferrer'>Open Support</a></p>";
 }
 
 el("detailContent").innerHTML=html;
@@ -1309,10 +1166,7 @@ el("detailContent").innerHTML=html;
 
 window.backProfile=function(){
 el("detail").style.display="none";
-
-document.querySelectorAll("#profile > .menu").forEach(x=>{
-x.style.display="block";
-});
+document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
 };
 
 /* LOGOUT */
