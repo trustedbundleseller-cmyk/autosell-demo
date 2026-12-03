@@ -5,6 +5,8 @@ const admin = require("firebase-admin");
 const MIN_DEPOSIT = 100;
 const MAX_DEPOSIT = 50000;
 
+const ADMIN_URL = "https://shurakshalife.in/admin.html";
+
 function getDatabase() {
   if (!admin.apps.length) {
     const serviceAccountText = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -57,6 +59,94 @@ function verifySignature(payload) {
     Buffer.from(expected, "hex"),
     Buffer.from(received, "hex")
   );
+}
+
+// Send notification to registered active admin devices.
+async function sendAdminPaymentNotification(db, payment) {
+  try {
+    const tokenSnapshot = await db
+      .collection("adminNotificationTokens")
+      .get();
+
+    if (tokenSnapshot.empty) {
+      console.log("No admin notification tokens registered.");
+      return;
+    }
+
+    const tokenDocuments = tokenSnapshot.docs.filter(doc => {
+      const data = doc.data();
+      return typeof data.token === "string" && data.token.length > 0;
+    });
+
+    if (tokenDocuments.length === 0) {
+      console.log("No valid admin FCM tokens found.");
+      return;
+    }
+
+    // FCM multicast supports up to 500 tokens per request.
+    for (let i = 0; i < tokenDocuments.length; i += 500) {
+      const batch = tokenDocuments.slice(i, i + 500);
+      const tokens = batch.map(doc => doc.data().token);
+
+      const response = await admin.messaging().sendEachForMulticast({
+        tokens,
+
+        notification: {
+          title: "SHURAKSHA LIFE - Payment Successful",
+          body: `Customer payment ₹${payment.amount} received. Credits added successfully.`
+        },
+
+        data: {
+          type: "payment_success",
+          amount: String(payment.amount),
+          merchantOrderNo: String(payment.merchantOrderNo),
+          url: ADMIN_URL
+        },
+
+        webpush: {
+          notification: {
+            title: "SHURAKSHA LIFE",
+            body: `Payment ₹${payment.amount} successful. Wallet credited.`,
+            icon: "https://shurakshalife.in/favicon.ico"
+          },
+          fcmOptions: {
+            link: ADMIN_URL
+          }
+        }
+      });
+
+      console.log(
+        "FCM RESULT:",
+        response.successCount,
+        "sent,",
+        response.failureCount,
+        "failed"
+      );
+
+      // Remove invalid or expired FCM tokens.
+      const deletePromises = [];
+
+      response.responses.forEach((result, index) => {
+        if (
+          !result.success &&
+          result.error &&
+          [
+            "messaging/registration-token-not-registered",
+            "messaging/invalid-registration-token"
+          ].includes(result.error.code)
+        ) {
+          deletePromises.push(batch[index].ref.delete());
+        }
+      });
+
+      if (deletePromises.length > 0) {
+        await Promise.all(deletePromises);
+      }
+    }
+  } catch (error) {
+    // Do not fail the payment webhook if push notification fails.
+    console.error("ADMIN PUSH NOTIFICATION ERROR:", error.message);
+  }
 }
 
 module.exports = async (req, res) => {
@@ -243,6 +333,14 @@ module.exports = async (req, res) => {
     });
 
     console.log("WEBHOOK PROCESSED:", result);
+
+    // Notify admin only after the first successful wallet credit.
+    if (result === "paid_and_credited") {
+      await sendAdminPaymentNotification(db, {
+        amount: paymentAmount,
+        merchantOrderNo: String(merchantOrderNo)
+      });
+    }
 
     return res.status(200).json({
       code: 0
