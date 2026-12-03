@@ -99,7 +99,6 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 }
 </style>
 </head>
-
 <body>
 
 <!-- Meta Pixel NoScript -->
@@ -143,6 +142,7 @@ SHURAKSHA LIFE
 
 <div id="appArea">
 <main>
+
 <section id="home" class="page active">
 <div class="wallet">
 MY CREDITS WALLET
@@ -248,6 +248,7 @@ Bank details are required before you can purchase a product. Please complete and
 <div id="detailContent"></div>
 </div>
 </section>
+
 </main>
 
 <nav>
@@ -339,9 +340,9 @@ Bank details are required before you can purchase a product. Please complete and
 <p><a href="https://t.me/withdrawsuport" target="_blank" rel="noopener noreferrer">Contact Customer Support</a></p>
 </div>
 </div>
-
 <script type="module">
-  import {initializeApp}
+
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
@@ -824,7 +825,8 @@ button.disabled=false;
 button.textContent="BUY PRODUCT";
 }
 };
-  /* WALLET */
+
+/* WALLET */
 
 function listenWallet(){
 const user=auth.currentUser;
