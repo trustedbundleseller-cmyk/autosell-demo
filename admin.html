@@ -197,16 +197,15 @@ nav button{flex:1 1 auto}
 </section>
 </div>
 </main>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
 import {
 getAuth,
 signInWithEmailAndPassword,
 onAuthStateChanged,
 signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
 import {
 getFirestore,
 doc,
@@ -219,7 +218,6 @@ addDoc,
 deleteDoc,
 onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
 import {
 getMessaging,
 getToken,
@@ -394,12 +392,17 @@ showLoginMessage("");
 }
 });
 
-/* NAVIGATION */
+/* NAVIGATION — FIXED */
 
 document.querySelectorAll("nav button").forEach(button=>{
 button.onclick=()=>{
-document.querySelectorAll(".panel").forEach(panel=>panel.classList.remove("active"));
-document.querySelectorAll("nav button").forEach(item=>item.classList.remove("active"));
+document.querySelectorAll(".panel").forEach(panel=>{
+panel.classList.remove("active");
+});
+
+document.querySelectorAll("nav button").forEach(item=>{
+item.classList.remove("active");
+});
 
 $(button.dataset.page).classList.add("active");
 button.classList.add("active");
@@ -409,7 +412,7 @@ if(button.dataset.page==="products")loadProducts();
 if(button.dataset.page==="orders")startOrderListeners();
 if(button.dataset.page==="customers")loadCustomers(true);
 };
-
+});
 /* QR DEMO SETTINGS */
 
 $("qrFile").onchange=()=>{
@@ -662,7 +665,7 @@ const title=document.createElement("h3");
 title.textContent=data.name||"Unnamed";
 
 const details=document.createElement("p");
-details.textContent=`Price: ₹${data.price||0} | Credit Out: ${data.creditOut??data.creditout??data.credit_out??0} | Stock: ${data.stock||0} | ${data.active?"Active":"Inactive"}`;
+details.textContent=`Price: ₹${data.price||0} | Credit Out: ${data.creditOut??data.creditout??data.credit_out??data.creditsOut??0} | Stock: ${data.stock||0} | ${data.active?"Active":"Inactive"}`;
 
 const edit=document.createElement("button");
 edit.textContent="Edit";
@@ -670,7 +673,7 @@ edit.onclick=()=>{
 editingProductId=item.id;
 $("productName").value=data.name||"";
 $("productPrice").value=data.price??"";
-$("productCreditOut").value=data.creditOut??data.creditout??data.credit_out??"";
+$("productCreditOut").value=data.creditOut??data.creditout??data.credit_out??data.creditsOut??"";
 $("productStock").value=data.stock??"";
 $("productActive").checked=data.active===true;
 $("saveProductBtn").textContent="Update Product";
@@ -832,652 +835,422 @@ $("customerSearch").addEventListener("input",()=>{
 clearTimeout(customerSearchTimer);
 customerSearchTimer=setTimeout(renderCustomerList,200);
 });
- 
-/* CUSTOMER DETAILS */
-
-async function viewCustomerDetails(uid){
-$("customerDetails").style.display="block";
-$("customerDetailsContent").textContent="Loading customer details...";
-
-try{
-const result=await adminApi({
-action:"details",
-customerUid:uid
+// CUSTOMER DETAILS
+$("closeCustomerDetailsBtn").addEventListener("click",()=>{
+  $("customerDetails").style.display="none";
 });
 
-const customer=result.customer;
-if(!customer)throw new Error("Customer not found.");
+async function viewCustomer(uid){
+  try{
+    const result=await adminApi({
+      action:"getCustomer",
+      uid
+    });
 
-const content=$("customerDetailsContent");
-content.replaceChildren();
+    if(!result || !result.customer){
+      throw new Error(result?.error || "Customer details not found");
+    }
 
-const profile=document.createElement("div");
-profile.className="detail-box";
+    const customer=result.customer;
+    const content=$("customerDetailsContent");
+    content.innerHTML="";
 
-const heading=document.createElement("h3");
-heading.textContent=customer.name||"Customer Profile";
-profile.appendChild(heading);
+    addDetailRow(content,"Name",customer.name || "-");
+    addDetailRow(content,"Email",customer.email || "-");
+    addDetailRow(content,"UID",uid);
+    addDetailRow(content,"Credits",customer.balance ?? 0);
+    addDetailRow(content,"Status",customer.blocked ? "Blocked" : "Active");
 
-addDetailRow(profile,"Customer UID",customer.uid);
-addDetailRow(profile,"Email",customer.email);
-addDetailRow(profile,"Phone",customer.phone);
-addDetailRow(profile,"Wallet Credits",customer.balance);
-addDetailRow(profile,"Account Status",customer.disabled?"Blocked":"Active");
-
-const bankBox=document.createElement("div");
-bankBox.className="detail-box";
-
-const bankHeading=document.createElement("h3");
-bankHeading.textContent="Customer Bank / UPI / Telegram Details";
-bankBox.appendChild(bankHeading);
-
-try{
-const payoutSnap=await getDoc(doc(db,"payoutProfiles",uid));
-
-if(payoutSnap.exists()){
-const payout=payoutSnap.data();
-addDetailRow(bankBox,"Account Holder",payout.accountHolderName);
-addDetailRow(bankBox,"Bank Name",payout.bankName);
-addDetailRow(bankBox,"Account Number",payout.accountNumber);
-addDetailRow(bankBox,"IFSC",payout.ifsc);
-addDetailRow(bankBox,"UPI ID",payout.upiId);
-addDetailRow(bankBox,"Telegram Username",payout.telegramUsername);
-}else{
-addDetailRow(bankBox,"Details","Not saved");
-}
-}catch(error){
-addDetailRow(bankBox,"Permission Error",error.message);
+    $("customerDetails").style.display="block";
+  }catch(error){
+    alert(error.message || "Customer details load failed");
+  }
 }
 
-content.append(profile,bankBox);
+// CUSTOMER CREDIT UPDATE
+async function updateCustomerCredits(uid){
+  const amount=Number(prompt("Enter credits amount (+ add / - deduct):"));
 
-const orderHeading=document.createElement("h3");
-orderHeading.textContent="Purchase / Order History ("+(result.orders||[]).length+")";
-content.appendChild(orderHeading);
+  if(!Number.isFinite(amount) || amount===0){
+    alert("Valid amount enter madi");
+    return;
+  }
 
-if(!(result.orders||[]).length){
-const empty=document.createElement("p");
-empty.textContent="No orders found.";
-content.appendChild(empty);
-}else{
-result.orders.forEach(order=>{
-const item=document.createElement("div");
-item.className="history-item";
+  if(!confirm(`${amount>0?"Add":"Deduct"} ${Math.abs(amount)} credits?`)){
+    return;
+  }
 
-const title=document.createElement("strong");
-title.textContent=order.productName||"Product";
-item.appendChild(title);
+  try{
+    const result=await adminApi({
+      action:"updateCredits",
+      uid,
+      amount
+    });
 
-addDetailRow(item,"Order ID",order.id);
-addDetailRow(item,"Amount","₹"+(order.amount??0));
-addDetailRow(item,"Credits",order.credits);
-addDetailRow(item,"Credit Out",
-Number.isSafeInteger(order.creditOut)
-?order.creditOut+" Credits"
-:"Not recorded for this old order");
-addDetailRow(item,"Status",order.status);
-addDetailRow(item,"Ordered At",order.createdAt?new Date(order.createdAt).toLocaleString():"Not available");
+    if(!result || result.success!==true){
+      throw new Error(result?.error || "Credit update failed");
+    }
 
-if(order.completedAt){
-addDetailRow(item,"Completed At",new Date(order.completedAt).toLocaleString());
-}
-content.appendChild(item);
-});
+    alert("Credits updated successfully");
+    renderCustomerList();
+  }catch(error){
+    alert(error.message || "Credit update failed");
+  }
 }
 
-const txHeading=document.createElement("h3");
-txHeading.textContent="Credit / Deposit History ("+(result.transactions||[]).length+")";
-content.appendChild(txHeading);
+// CUSTOMER BLOCK / UNBLOCK
+async function toggleCustomerBlock(uid,blocked){
+  const action=blocked ? "unblockCustomer" : "blockCustomer";
 
-if(!(result.transactions||[]).length){
-const empty=document.createElement("p");
-empty.textContent="No credit transactions found.";
-content.appendChild(empty);
-}else{
-result.transactions.forEach(tx=>{
-const item=document.createElement("div");
-item.className="history-item";
+  if(!confirm(blocked ? "Unblock this customer?" : "Block this customer?")){
+    return;
+  }
 
-const title=document.createElement("strong");
-title.textContent=tx.type||"Credit Transaction";
-item.appendChild(title);
+  try{
+    const result=await adminApi({
+      action,
+      uid
+    });
 
-addDetailRow(item,"Transaction ID",tx.id);
-addDetailRow(item,"Amount","₹"+(tx.amount??0));
-addDetailRow(item,"Credits",tx.credits);
-addDetailRow(item,"Status",tx.status);
-addDetailRow(item,"UTR",tx.utr);
-addDetailRow(item,"Reason",tx.reason);
-addDetailRow(item,"Date",tx.createdAt?new Date(tx.createdAt).toLocaleString():"Not available");
+    if(!result || result.success!==true){
+      throw new Error(result?.error || "Customer status update failed");
+    }
 
-content.appendChild(item);
-});
+    alert(blocked ? "Customer unblocked" : "Customer blocked");
+    renderCustomerList();
+  }catch(error){
+    alert(error.message || "Customer status update failed");
+  }
 }
 
-const actions=document.createElement("div");
-actions.className="detail-box";
+// ORDER HELPERS
+function orderMillis(value){
+  if(!value) return 0;
+  if(typeof value.toMillis==="function") return value.toMillis();
+  if(typeof value.seconds==="number") return value.seconds*1000;
 
-const addButton=document.createElement("button");
-addButton.textContent="Add Credits";
-addButton.onclick=()=>adjustCustomerCredits(uid,"add");
-
-const deductButton=document.createElement("button");
-deductButton.textContent="Deduct Credits";
-deductButton.className="danger";
-deductButton.onclick=()=>adjustCustomerCredits(uid,"deduct");
-
-const blockButton=document.createElement("button");
-blockButton.textContent=customer.disabled?"Unblock Customer":"Block Customer";
-blockButton.className=customer.disabled?"secondary":"danger";
-blockButton.onclick=()=>changeCustomerBlock(uid,!customer.disabled,blockButton);
-
-actions.append(addButton,deductButton,blockButton);
-content.appendChild(actions);
-
-$("customerDetails").scrollIntoView({behavior:"smooth",block:"start"});
-
-}catch(error){
-$("customerDetailsContent").textContent="Could not load details: "+error.message;
-}
+  const date=new Date(value);
+  return Number.isNaN(date.getTime()) ? 0 : date.getTime();
 }
 
-$("closeCustomerDetailsBtn").onclick=()=>{
-$("customerDetails").style.display="none";
-};
+function formatOrderDate(value){
+  const ms=orderMillis(value);
+  if(!ms) return "-";
 
-/* CREDIT ADJUSTMENT */
-
-async function adjustCustomerCredits(uid,operation){
-const amountText=prompt(operation==="add"?"Enter credits to ADD:":"Enter credits to DEDUCT:");
-if(amountText===null)return;
-
-const amount=Number(amountText);
-if(!Number.isSafeInteger(amount)||amount<=0){
-alert("Enter a valid positive whole number.");
-return;
+  return new Date(ms).toLocaleString("en-IN",{
+    dateStyle:"medium",
+    timeStyle:"short"
+  });
 }
 
-const reason=prompt("Enter reason for this adjustment:");
-if(reason===null||reason.trim().length<3){
-alert("Enter a reason with at least 3 characters.");
-return;
+function orderRemaining(order){
+  const end=orderMillis(order.completesAt);
+  if(!end) return 0;
+  return Math.max(0,end-Date.now());
 }
 
-if(!confirm((operation==="add"?"Add ":"Deduct ")+amount+" credits?"))return;
+function formatRemaining(ms){
+  const total=Math.ceil(ms/1000);
+  const hours=Math.floor(total/3600);
+  const minutes=Math.floor((total%3600)/60);
+  const seconds=total%60;
 
-try{
-const result=await adminApi({
-action:"adjustCredits",
-customerUid:uid,
-operation,
-amount,
-reason:reason.trim()
-});
-
-alert("Credits updated successfully.\nOld Balance: "+result.oldBalance+"\nNew Balance: "+result.newBalance);
-
-await loadCustomers(true);
-await viewCustomerDetails(uid);
-
-}catch(error){
-alert("Credit adjustment failed: "+error.message);
-}
+  return [hours,minutes,seconds]
+    .map(value=>String(value).padStart(2,"0"))
+    .join(":");
 }
 
-/* BLOCK / UNBLOCK CUSTOMER */
-
-async function changeCustomerBlock(uid,blocked,button){
-if(!confirm("Are you sure you want to "+(blocked?"BLOCK":"UNBLOCK")+" this customer?"))return;
-
-if(button){
-button.disabled=true;
-button.textContent="Processing...";
+function orderIsCompleted(order){
+  return String(order.status || "").toLowerCase()==="completed";
 }
 
-try{
-const result=await adminApi({
-action:"setBlocked",
-customerUid:uid,
-blocked
-});
-
-if(!result.success){
-throw new Error(result.message||"Status update failed.");
-}
-
-await loadCustomers(true);
-
-if($("customerDetails").style.display!=="none"){
-await viewCustomerDetails(uid);
-}
-
-alert(blocked?"Customer blocked successfully.":"Customer unblocked successfully.");
-
-}catch(error){
-alert("Customer status update failed: "+error.message);
-}finally{
-if(button){
-button.disabled=false;
-button.textContent=blocked?"Unblock Customer":"Block Customer";
-button.className=blocked?"secondary":"danger";
-}
-}
-}
-
-/* ORDER HELPERS */
-
-function getMillis(value){
-if(!value)return 0;
-if(typeof value==="number")return value;
-if(typeof value.toDate==="function")return value.toDate().getTime();
-const date=new Date(value);
-return Number.isNaN(date.getTime())?0:date.getTime();
-}
-
-function formatDate(value){
-const millis=getMillis(value);
-return millis?new Date(millis).toLocaleString():"Not available";
-}
-
-function formatRemaining(milliseconds){
-if(milliseconds<=0)return "Time Over";
-
-const seconds=Math.floor(milliseconds/1000);
-const hours=Math.floor(seconds/3600);
-const minutes=Math.floor((seconds%3600)/60);
-const remaining=seconds%60;
-
-return [hours,minutes,remaining]
-.map(value=>String(value).padStart(2,"0"))
-.join(":");
+function orderIsFailed(order){
+  return String(order.status || "").toLowerCase()==="failed";
 }
 
 function getOrderColumn(order){
-const status=String(order.status||"").toLowerCase();
+  if(orderIsCompleted(order)) return "ordersCompleted";
+  if(orderIsFailed(order)) return "ordersExpired";
 
-if(status==="completed")return "completed";
-if(status==="failed"||status==="cancelled")return "failed";
+  const remaining=orderRemaining(order);
 
-const minutes=Number(
-order.durationMinutes||
-order.timerMinutes||
-order.timeLimit||
-order.minutes||60
-);
+  if(remaining<=0) return "ordersExpired";
+  if(remaining<=10*60*1000) return "orders10";
+  if(remaining<=20*60*1000) return "orders20";
+  if(remaining<=40*60*1000) return "orders40";
 
-const created=getMillis(order.createdAt);
-if(!created)return "60";
-
-const deadline=created+minutes*60000;
-const remaining=deadline-Date.now();
-
-if(remaining<=0)return "over";
-if(remaining<=10*60000)return "10";
-if(remaining<=20*60000)return "20";
-if(remaining<=40*60000)return "40";
-return "60";
+  return "orders60";
 }
-
-/* ORDER BANK DETAILS */
-
-function addCustomerBankDetails(parent,customerId){
-const profile=liveBankProfiles[customerId];
-const box=document.createElement("div");
-box.className="bank-section";
-
-const heading=document.createElement("h3");
-heading.textContent="Customer Bank / UPI Details";
-box.appendChild(heading);
-
-const fields=[
-["Account Holder",profile?.accountHolderName],
-["Bank",profile?.bankName],
-["Account Number",profile?.accountNumber],
-["IFSC",profile?.ifsc],
-["UPI ID",profile?.upiId],
-["UPI Provider",profile?.provider],
-["Telegram",profile?.telegramUsername]
-];
-
-fields.forEach(([label,value])=>{
-const p=document.createElement("p");
-p.textContent=label+": "+(value||"Not available");
-box.appendChild(p);
-});
-
-parent.appendChild(box);
-}
-
-/* COMPLETE ORDER */
-
-async function completeOrder(orderId,button){
-if(!confirm("Mark this order as completed?"))return;
-
-button.disabled=true;
-button.textContent="Processing...";
-
-try{
-const token=await currentAdmin.getIdToken(true);
-
-const response=await fetch(ORDERS_API,{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer "+token
-},
-body:JSON.stringify({
-action:"complete",
-orderId
-})
-});
-
-const result=await response.json().catch(()=>({}));
-
-if(!response.ok||!result.success){
-throw new Error(result.error||result.message||"Order completion failed.");
-}
-
-alert("Order completed successfully.");
-
-}catch(error){
-alert("Could not complete order: "+error.message);
-}finally{
-button.disabled=false;
-button.textContent="Complete Order";
-}
-}
-
-/* ORDER CARD */
 
 function createOrderCard(order){
-const card=document.createElement("div");
-card.className="order";
+  const card=document.createElement("div");
+  card.className="order-card";
 
-const title=document.createElement("h3");
-title.textContent=order.productName||"Product";
+  const id=order.id || order.orderId || "-";
+  const status=String(order.status || "pending").toUpperCase();
+  const remaining=orderRemaining(order);
 
-const customer=document.createElement("p");
-customer.textContent="Customer: "+(order.customerEmail||order.customerId||"Unknown");
+  const title=document.createElement("h3");
+  title.textContent=order.productName || order.name || "Product Order";
 
-const amount=document.createElement("p");
-amount.textContent="Amount: ₹"+(order.amount??order.credits??0);
+  const details=document.createElement("div");
+  details.className="order-details";
 
-const creditOut=document.createElement("p");
-creditOut.textContent="Credit Out: "+
-(Number.isSafeInteger(order.creditOut)?order.creditOut+" Credits":"Not recorded for this old order");
-creditOut.style.fontWeight="bold";
-creditOut.style.color="#15966C";
+  const fields=[
+    ["Order ID",id],
+    ["Customer",order.customerName || order.name || "-"],
+    ["Email",order.email || "-"],
+    ["Amount",`${order.amount ?? order.price ?? 0} Credits`],
+    ["Credit Out",`${order.creditOut ?? order.creditsOut ?? 0} Credits`],
+    ["Date",formatOrderDate(order.createdAt)],
+    ["Status",status]
+  ];
 
-const id=document.createElement("p");
-id.textContent="Order ID: "+order.id;
+  fields.forEach(([label,value])=>{
+    const line=document.createElement("p");
+    const strong=document.createElement("strong");
+    strong.textContent=label+": ";
+    line.append(strong,document.createTextNode(String(value)));
+    details.appendChild(line);
+  });
 
-const created=document.createElement("p");
-created.textContent="Ordered: "+formatDate(order.createdAt);
+  if(!orderIsCompleted(order) && !orderIsFailed(order)){
+    const timer=document.createElement("p");
+    timer.className="order-timer";
+    timer.textContent=remaining>0
+      ? "Time Left: "+formatRemaining(remaining)
+      : "Time Over";
+    details.appendChild(timer);
 
-const status=document.createElement("p");
-status.className=String(order.status).toLowerCase()==="completed"?"completed":"pending";
-status.textContent="Status: "+(order.status||"Unknown");
+    const completeBtn=document.createElement("button");
+    completeBtn.className="primary-btn";
+    completeBtn.textContent="Complete Order";
+    completeBtn.addEventListener("click",()=>{
+      completeOrder(id,completeBtn);
+    });
+    details.appendChild(completeBtn);
+  }
 
-card.append(title,customer,amount,creditOut,id,created,status);
-
-addCustomerBankDetails(card,order.customerId||"");
-
-const column=getOrderColumn(order);
-const minutes=Number(order.durationMinutes||order.timerMinutes||order.timeLimit||order.minutes||60);
-const deadline=getMillis(order.createdAt)+minutes*60000;
-
-if(column!=="completed"&&column!=="failed"){
-const timer=document.createElement("p");
-timer.className="timer";
-timer.dataset.deadline=String(deadline);
-timer.textContent="Time Remaining: "+formatRemaining(deadline-Date.now());
-card.appendChild(timer);
+  card.append(title,details);
+  return card;
 }
 
-if(column!=="completed"&&column!=="failed"){
-const button=document.createElement("button");
-button.textContent="Complete Order";
-button.onclick=()=>completeOrder(order.id,button);
-card.appendChild(button);
-}
-
-return card;
-}
-
-/* RENDER ORDERS */
-
-const orderColumns={
-"10":"orders10",
-"20":"orders20",
-"40":"orders40",
-"60":"orders60",
-over:"ordersExpired",
-completed:"ordersCompleted"
-};
-
-const orderCounts={
-"10":"count10",
-"20":"count20",
-"40":"count40",
-"60":"count60",
-over:"countExpired",
-completed:"countCompleted"
-};
-
+// RENDER ORDERS
 function renderOrders(){
-Object.values(orderColumns).forEach(id=>$(id).replaceChildren());
+  const columns=[
+    "orders10",
+    "orders20",
+    "orders40",
+    "orders60",
+    "ordersExpired",
+    "ordersCompleted"
+  ];
 
-const groups={
-"10":[],
-"20":[],
-"40":[],
-"60":[],
-over:[],
-completed:[]
-};
+  columns.forEach(id=>{
+    const element=$(id);
+    if(element) element.innerHTML="";
+  });
 
-allOrders.forEach(order=>{
-const column=getOrderColumn(order);
-if(groups[column])groups[column].push(order);
-});
+  const counts={
+    orders10:0,
+    orders20:0,
+    orders40:0,
+    orders60:0,
+    ordersExpired:0,
+    ordersCompleted:0
+  };
 
-Object.keys(groups).forEach(key=>{
-const container=$(orderColumns[key]);
-const count=$(orderCounts[key]);
+  allOrders.forEach(order=>{
+    const column=getOrderColumn(order);
+    const target=$(column);
 
-count.textContent=groups[key].length+" Orders";
+    if(target){
+      target.appendChild(createOrderCard(order));
+      counts[column]++;
+    }
+  });
 
-if(!groups[key].length){
-const empty=document.createElement("p");
-empty.className="column-empty";
-empty.textContent="No orders.";
-container.appendChild(empty);
-return;
+  $("count10").textContent=counts.orders10;
+  $("count20").textContent=counts.orders20;
+  $("count40").textContent=counts.orders40;
+  $("count60").textContent=counts.orders60;
+  $("countExpired").textContent=counts.ordersExpired;
+  $("countCompleted").textContent=counts.ordersCompleted;
+
+  $("ordersLiveStatus").textContent=
+    `Live orders: ${allOrders.length}`;
 }
 
-groups[key].forEach(order=>{
-container.appendChild(createOrderCard(order));
-});
-});
-}
-
-/* LIVE FIRESTORE LISTENERS */
-
+// LOAD ORDERS
 function stopOrderListeners(){
-if(ordersUnsubscribe){
-ordersUnsubscribe();
-ordersUnsubscribe=null;
-}
+  if(ordersUnsubscribe){
+    ordersUnsubscribe();
+    ordersUnsubscribe=null;
+  }
 
-if(bankProfilesUnsubscribe){
-bankProfilesUnsubscribe();
-bankProfilesUnsubscribe=null;
-}
+  if(bankProfilesUnsubscribe){
+    bankProfilesUnsubscribe();
+    bankProfilesUnsubscribe=null;
+  }
+
+  allOrders=[];
+  liveBankProfiles={};
 }
 
 function startOrderListeners(){
-if(!currentAdmin)return;
+  stopOrderListeners();
 
-stopOrderListeners();
+  $("ordersMessage").textContent="Loading orders...";
 
-$("ordersLiveStatus").textContent="Connecting to live updates...";
+  ordersUnsubscribe=onSnapshot(
+    collection(db,"orders"),
+    snapshot=>{
+      allOrders=snapshot.docs.map(item=>({
+        id:item.id,
+        ...item.data()
+      }));
 
-ordersUnsubscribe=onSnapshot(
-collection(db,"orders"),
-snapshot=>{
-allOrders=snapshot.docs.map(item=>({
-id:item.id,
-...item.data()
-}));
+      renderOrders();
+      $("ordersMessage").textContent="";
+    },
+    error=>{
+      console.error("Orders listener:",error);
+      $("ordersMessage").textContent=
+        "Orders load failed: "+error.message;
+    }
+  );
 
-renderOrders();
-$("ordersLiveStatus").textContent="Live order updates active.";
-},
-error=>{
-$("ordersMessage").textContent="Orders loading error: "+error.message;
-$("ordersLiveStatus").textContent="Live updates unavailable.";
+  bankProfilesUnsubscribe=onSnapshot(
+    collection(db,"payoutProfiles"),
+    snapshot=>{
+      liveBankProfiles={};
+
+      snapshot.docs.forEach(item=>{
+        liveBankProfiles[item.id]=item.data();
+      });
+    },
+    error=>{
+      console.error("Bank profiles listener:",error);
+    }
+  );
 }
-);
 
-bankProfilesUnsubscribe=onSnapshot(
-collection(db,"payoutProfiles"),
-snapshot=>{
-liveBankProfiles={};
+// COMPLETE ORDER
+async function completeOrder(orderId,button){
+  if(!confirm("Complete this order?")){
+    return;
+  }
 
-snapshot.forEach(item=>{
-liveBankProfiles[item.id]=item.data();
+  button.disabled=true;
+  button.textContent="Processing...";
+
+  try{
+    const result=await fetch(ORDERS_API,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+await currentAdmin.getIdToken()
+      },
+      body:JSON.stringify({
+        action:"complete",
+        orderId
+      })
+    });
+
+    const data=await result.json();
+
+    if(!result.ok || data.success!==true){
+      throw new Error(data.error || "Order completion failed");
+    }
+
+    alert("Order completed successfully");
+  }catch(error){
+    alert(error.message || "Order completion failed");
+  }finally{
+    button.disabled=false;
+    button.textContent="Complete Order";
+  }
+}
+
+// REFRESH ORDERS
+$("refreshOrdersBtn").addEventListener("click",()=>{
+  if(currentAdmin){
+    startOrderListeners();
+  }
 });
 
-renderOrders();
-},
-error=>{
-console.error("Bank profiles listener error:",error);
-}
-);
-}
-
-$("refreshOrdersBtn").onclick=startOrderListeners;
-
-/* ORDER TIMERS */
-
-function updateOrderTimers(){
-document.querySelectorAll(".timer").forEach(timer=>{
-const deadline=Number(timer.dataset.deadline||0);
-timer.textContent="Time Remaining: "+formatRemaining(deadline-Date.now());
-});
-}
-
+// TIMER REFRESH
 setInterval(()=>{
-if(currentAdmin)updateOrderTimers();
+  if(allOrders.length){
+    renderOrders();
+  }
 },1000);
 
-/* ANDROID PAYMENT NOTIFICATIONS */
+// NOTIFICATIONS
+$("enableNotificationsBtn").addEventListener("click",async()=>{
+  try{
+    if(!messaging){
+      throw new Error("Firebase Messaging not supported in this browser");
+    }
 
-function setNotificationStatus(message,isError=false){
-const element=$("notificationStatus");
-if(!element)return;
+    const permission=await Notification.requestPermission();
 
-element.textContent=message;
-element.style.color=isError?"#D93025":"#15966C";
-}
+    if(permission!=="granted"){
+      throw new Error("Notification permission denied");
+    }
 
-async function enablePaymentNotifications(){
-if(!currentAdmin){
-setNotificationStatus("Please login first.",true);
-return;
-}
+    const registration=await navigator.serviceWorker.register(
+      "/firebase-messaging-sw.js"
+    );
 
-if(!messaging){
-setNotificationStatus("Firebase Messaging unavailable.",true);
-return;
-}
+    const token=await getToken(messaging,{
+      vapidKey:VAPID_KEY,
+      serviceWorkerRegistration:registration
+    });
 
-if(!("Notification" in window)){
-setNotificationStatus("This browser does not support notifications.",true);
-return;
-}
+    if(!token){
+      throw new Error("Notification token not received");
+    }
 
-if(!("serviceWorker" in navigator)){
-setNotificationStatus("Service Worker not supported.",true);
-return;
-}
+    const response=await fetch(NOTIFICATION_TOKEN_API,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+await currentAdmin.getIdToken()
+      },
+      body:JSON.stringify({token})
+    });
 
-try{
-const permission=await Notification.requestPermission();
+    const result=await response.json();
 
-if(permission!=="granted"){
-setNotificationStatus("Allow notifications in Chrome site settings.",true);
-return;
-}
+    if(!response.ok || result.success!==true){
+      throw new Error(result.error || "Token save failed");
+    }
 
-setNotificationStatus("Registering notification service...");
+    $("notificationStatus").textContent=
+      "Notifications enabled successfully";
 
-const registration=await navigator.serviceWorker.register("/firebase-messaging-sw.js");
-
-await navigator.serviceWorker.ready;
-
-const token=await getToken(messaging,{
-vapidKey:VAPID_KEY,
-serviceWorkerRegistration:registration
+    alert("Notifications enabled");
+  }catch(error){
+    console.error(error);
+    $("notificationStatus").textContent=error.message;
+    alert(error.message);
+  }
 });
-
-if(!token)throw new Error("Could not generate FCM token.");
-
-const idToken=await currentAdmin.getIdToken(true);
-
-const response=await fetch(NOTIFICATION_TOKEN_API,{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer "+idToken
-},
-body:JSON.stringify({
-token,
-device:"admin-android"
-})
-});
-
-const result=await response.json().catch(()=>({}));
-
-if(!response.ok||!result.success){
-throw new Error(result.error||result.message||"Could not save notification token.");
-}
-
-setNotificationStatus("Payment notifications enabled successfully.");
-
-}catch(error){
-console.error("Notification error:",error);
-setNotificationStatus("Notification setup error: "+error.message,true);
-}
-}
-
-$("enableNotificationsBtn").onclick=enablePaymentNotifications;
 
 if(messaging){
-onMessage(messaging,payload=>{
-const title=payload.notification?.title||"SHURAKSHA LIFE";
-const body=payload.notification?.body||"Payment update received.";
+  onMessage(messaging,payload=>{
+    const title=payload.notification?.title || "SHURAKSHA LIFE";
+    const body=payload.notification?.body || "New notification";
 
-if("Notification" in window&&Notification.permission==="granted"){
-new Notification(title,{
-body,
-icon:"/icon-192.png"
-});
+    $("notificationStatus").textContent=title+": "+body;
+  });
 }
 
-setNotificationStatus(body);
-});
-}
+// INITIAL SETUP
+$("ordersMessage").textContent="Login to view orders.";
+$("notificationStatus").textContent="Notifications not enabled.";
 
-if("Notification" in window){
-if(Notification.permission==="granted"){
-setNotificationStatus("Notifications are allowed on this device.");
-}else if(Notification.permission==="denied"){
-setNotificationStatus("Notifications are blocked in Chrome settings.",true);
-}else{
-setNotificationStatus("Enable notifications to receive payment alerts.");
-}
-}
 </script>
 </body>
 </html>
