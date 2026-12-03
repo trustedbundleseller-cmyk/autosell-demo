@@ -225,14 +225,7 @@ Bank details are required before you can purchase a product. Please complete and
 <h3>Telegram Profile Details</h3>
 
 <label>Telegram Username / Profile ID *</label>
-<input
-id="telegramUsername"
-type="text"
-maxlength="33"
-placeholder="@yourusername"
-autocomplete="off"
-required
->
+<input id="telegramUsername" type="text" maxlength="33" placeholder="@yourusername" autocomplete="off" required>
 
 <p class="muted">
 Enter your Telegram username starting with @. This field is mandatory.
@@ -357,7 +350,7 @@ Enter your Telegram username starting with @. This field is mandatory.
 <p><a href="https://t.me/withdrawsuport" target="_blank" rel="noopener noreferrer">Contact Customer Support</a></p>
 </div>
 </div>
-<script type="module">
+  <script type="module">
 
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -726,6 +719,8 @@ el("homeProducts").innerHTML='<div class="empty">Unable to load products: '+esca
 });
 }
 
+/* PRODUCT DISPLAY - IMAGE PATH FIXED */
+
 function renderProducts(){
 if(!currentProducts.length){
 el("homeProducts").innerHTML='<div class="empty">No active products available.</div>';
@@ -737,7 +732,9 @@ const sold=p.stock<=0;
 
 return `
 <div class="card">
-<div class="photo"><img src="trading-graph.webp" alt="Trading Graph" loading="lazy"></div>
+<div class="photo">
+<img src="/trading-graph.webp.png" alt="Trading Graph" loading="lazy">
+</div>
 <div class="name">${escapeHTML(p.name)}</div>
 <div class="info">${sold?"Out of stock":"Available stock: "+p.stock.toLocaleString("en-IN")}</div>
 <div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
@@ -884,7 +881,9 @@ el("historyList").innerHTML='<div class="empty">Unable to load product history: 
 if(orderTimerInterval)clearInterval(orderTimerInterval);
 orderTimerInterval=setInterval(renderOrderTimers,1000);
 }
-  function countdown(ms){
+ /* COUNTDOWN */
+
+function countdown(ms){
 if(ms<=0)return "00:00:00";
 const t=Math.floor(ms/1000);
 return [Math.floor(t/3600),Math.floor((t%3600)/60),t%60].map(x=>String(x).padStart(2,"0")).join(":");
