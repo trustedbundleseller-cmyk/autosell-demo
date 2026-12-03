@@ -1,8 +1,6 @@
 
 const admin = require("firebase-admin");
 
-/* FIREBASE ADMIN SETUP */
-
 function getDB() {
   if (!admin.apps.length) {
     const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -11,46 +9,39 @@ function getDB() {
       throw new Error("Firebase service account missing");
     }
 
+    const serviceAccount = JSON.parse(raw);
+
+    if (serviceAccount.project_id !== "shuraksha-life") {
+      throw new Error("Firebase project ID mismatch");
+    }
+
     admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(raw))
+      credential: admin.credential.cert(serviceAccount)
     });
   }
 
   return admin.firestore();
 }
 
-/* RESPONSE */
-
 function send(res, status, data) {
   return res.status(status).json(data);
 }
 
-/* DATE FORMAT */
-
 function dateISO(value) {
   if (!value) return null;
-
   if (typeof value.toDate === "function") {
     return value.toDate().toISOString();
   }
-
-  if (value instanceof Date) {
-    return value.toISOString();
-  }
-
+  if (value instanceof Date) return value.toISOString();
   if (typeof value === "string") {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? null : date.toISOString();
   }
-
   if (typeof value.seconds === "number") {
     return new Date(value.seconds * 1000).toISOString();
   }
-
   return null;
 }
-
-/* MAIN API */
 
 module.exports = async (req, res) => {
   const origin = req.headers.origin || "";
@@ -87,8 +78,6 @@ module.exports = async (req, res) => {
   try {
     const db = getDB();
 
-    /* AUTHENTICATION */
-
     const authorization = req.headers.authorization || "";
 
     if (!authorization.startsWith("Bearer ")) {
@@ -105,8 +94,6 @@ module.exports = async (req, res) => {
 
     const adminUid = decoded.uid;
 
-    /* SUPER ADMIN VERIFICATION */
-
     const adminSnap = await db.collection("adminUsers")
       .doc(adminUid)
       .get();
@@ -122,8 +109,6 @@ module.exports = async (req, res) => {
       });
     }
 
-    /* REQUEST BODY */
-
     let body = req.body || {};
 
     if (typeof body === "string") {
@@ -131,8 +116,6 @@ module.exports = async (req, res) => {
     }
 
     let action = body.action;
-
-    /* COMPATIBILITY WITH ADMIN HTML */
 
     if (action === "getCustomer") {
       body.customerUid = body.uid;
@@ -145,9 +128,8 @@ module.exports = async (req, res) => {
       body.customerUid = body.uid;
       body.operation = signedAmount > 0 ? "add" : "deduct";
       body.amount = Math.abs(signedAmount);
-
-      body.reason =
-        body.reason || "Super Admin manual credit adjustment";
+      body.reason = body.reason ||
+        "Super Admin manual credit adjustment";
 
       action = "adjustCredits";
     }
@@ -161,18 +143,14 @@ module.exports = async (req, res) => {
       action = "setBlocked";
     }
 
-    /* CUSTOMER LIST */
-
+    // CUSTOMER LIST
     if (action === "list") {
-      const pageToken = body.pageToken || undefined;
-
       const result = await admin.auth().listUsers(
         1000,
-        pageToken
+        body.pageToken || undefined
       );
 
       const walletSnap = await db.collection("wallets").get();
-
       const wallets = {};
 
       walletSnap.forEach(item => {
@@ -197,12 +175,9 @@ module.exports = async (req, res) => {
       });
     }
 
-    /* CUSTOMER DETAILS + ORDER HISTORY + WALLET HISTORY */
-
+    // CUSTOMER DETAILS
     if (action === "details") {
-      const customerUid = String(
-        body.customerUid || ""
-      ).trim();
+      const customerUid = String(body.customerUid || "").trim();
 
       if (!customerUid) {
         return send(res, 400, {
@@ -238,11 +213,8 @@ module.exports = async (req, res) => {
           amount: Number(d.amount ?? d.price ?? 0),
           credits: Number(d.credits || 0),
           creditOut: Number(
-            d.creditOut ??
-            d.creditout ??
-            d.credit_out ??
-            d.creditsOut ??
-            0
+            d.creditOut ?? d.creditout ??
+            d.credit_out ?? d.creditsOut ?? 0
           ),
           status: d.status || "Unknown",
           createdAt: dateISO(d.createdAt),
@@ -266,23 +238,12 @@ module.exports = async (req, res) => {
         };
       });
 
-      orders.sort((a, b) =>
-        new Date(b.createdAt || 0) -
-        new Date(a.createdAt || 0)
-      );
-
-      transactions.sort((a, b) =>
-        new Date(b.createdAt || 0) -
-        new Date(a.createdAt || 0)
-      );
-
       const balance = walletSnap.exists
         ? Number(walletSnap.data().balance || 0)
         : 0;
 
       return send(res, 200, {
         success: true,
-
         customer: {
           uid: user.uid,
           name: user.displayName || "",
@@ -292,25 +253,26 @@ module.exports = async (req, res) => {
           blocked: user.disabled,
           balance
         },
-
         orders,
         transactions
       });
     }
 
-    /* ADD OR DEDUCT CREDITS */
-
+    // ADD OR DEDUCT CREDITS
     if (action === "adjustCredits") {
-      const customerUid = String(
-        body.customerUid || ""
-      ).trim();
-
+      const customerUid = String(body.customerUid || "").trim();
       const amount = Number(body.amount);
       const operation = body.operation;
       const reason = String(body.reason || "").trim();
 
+      if (!customerUid) {
+        return send(res, 400, {
+          success: false,
+          message: "Customer UID required"
+        });
+      }
+
       if (
-        !customerUid ||
         !Number.isSafeInteger(amount) ||
         amount <= 0 ||
         amount > 1000000 ||
@@ -320,14 +282,15 @@ module.exports = async (req, res) => {
       ) {
         return send(res, 400, {
           success: false,
-          message: "Invalid customer, amount, operation or reason"
+          message: "Invalid amount, operation or reason"
         });
       }
 
+      // Protect Super Admin wallet
       if (customerUid === adminUid) {
-        return send(res, 400, {
+        return send(res, 403, {
           success: false,
-          message: "Cannot adjust your own admin wallet"
+          message: "Cannot adjust your own admin wallet. Select a customer account."
         });
       }
 
@@ -351,30 +314,18 @@ module.exports = async (req, res) => {
           ? Number(walletSnap.data().balance || 0)
           : 0;
 
-        if (
-          !Number.isSafeInteger(oldBalance) ||
-          oldBalance < 0
-        ) {
+        if (!Number.isSafeInteger(oldBalance) || oldBalance < 0) {
           throw new Error("INVALID_WALLET_BALANCE");
         }
 
-        if (
-          operation === "deduct" &&
-          oldBalance < amount
-        ) {
+        if (operation === "deduct" && oldBalance < amount) {
           throw new Error("INSUFFICIENT_BALANCE");
         }
 
-        const delta = operation === "add"
-          ? amount
-          : -amount;
-
+        const delta = operation === "add" ? amount : -amount;
         const newBalance = oldBalance + delta;
 
-        if (
-          !Number.isSafeInteger(newBalance) ||
-          newBalance < 0
-        ) {
+        if (!Number.isSafeInteger(newBalance) || newBalance < 0) {
           throw new Error("INVALID_NEW_BALANCE");
         }
 
@@ -382,15 +333,11 @@ module.exports = async (req, res) => {
           uid: customerUid,
           balance: newBalance,
           updatedAt: admin.firestore.FieldValue.serverTimestamp()
-        }, {
-          merge: true
-        });
+        }, { merge: true });
 
         tx.create(transactionRef, {
           uid: customerUid,
-          type: operation === "add"
-            ? "admin_credit"
-            : "admin_debit",
+          type: operation === "add" ? "admin_credit" : "admin_debit",
           amount,
           credits: delta,
           status: "completed",
@@ -410,32 +357,23 @@ module.exports = async (req, res) => {
           createdAt: admin.firestore.FieldValue.serverTimestamp()
         });
 
-        return {
-          oldBalance,
-          newBalance
-        };
+        return { oldBalance, newBalance };
       });
 
       return send(res, 200, {
         success: true,
         message: "Credits updated successfully",
+        customerUid,
         ...result
       });
     }
 
-    /* BLOCK OR UNBLOCK CUSTOMER */
-
+    // BLOCK / UNBLOCK
     if (action === "setBlocked") {
-      const customerUid = String(
-        body.customerUid || ""
-      ).trim();
-
+      const customerUid = String(body.customerUid || "").trim();
       const blocked = body.blocked;
 
-      if (
-        !customerUid ||
-        typeof blocked !== "boolean"
-      ) {
+      if (!customerUid || typeof blocked !== "boolean") {
         return send(res, 400, {
           success: false,
           message: "Customer UID and blocked status required"
@@ -453,17 +391,13 @@ module.exports = async (req, res) => {
         disabled: blocked
       });
 
-      await db.collection("customers")
-        .doc(customerUid)
-        .set({
-          uid: customerUid,
-          blocked,
-          status: blocked ? "blocked" : "active",
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedBy: adminUid
-        }, {
-          merge: true
-        });
+      await db.collection("customers").doc(customerUid).set({
+        uid: customerUid,
+        blocked,
+        status: blocked ? "blocked" : "active",
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedBy: adminUid
+      }, { merge: true });
 
       await db.collection("adminCustomerActions").add({
         customerUid,
@@ -474,23 +408,15 @@ module.exports = async (req, res) => {
 
       return send(res, 200, {
         success: true,
-        message: blocked
-          ? "Customer blocked"
-          : "Customer unblocked"
+        message: blocked ? "Customer blocked" : "Customer unblocked"
       });
     }
 
-    /* ADMIN AUDIT RECORDS */
-
+    // ADMIN AUDIT
     if (action === "audit") {
       const [walletAuditSnap, customerAuditSnap] = await Promise.all([
-        db.collection("adminWalletAdjustments")
-          .limit(200)
-          .get(),
-
-        db.collection("adminCustomerActions")
-          .limit(200)
-          .get()
+        db.collection("adminWalletAdjustments").limit(200).get(),
+        db.collection("adminCustomerActions").limit(200).get()
       ]);
 
       const walletRecords = walletAuditSnap.docs.map(item => {
@@ -527,14 +453,10 @@ module.exports = async (req, res) => {
         };
       });
 
-      const records = [
-        ...walletRecords,
-        ...customerRecords
-      ];
+      const records = [...walletRecords, ...customerRecords];
 
       records.sort((a, b) =>
-        new Date(b.createdAt || 0) -
-        new Date(a.createdAt || 0)
+        new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
       );
 
       return send(res, 200, {
@@ -542,8 +464,6 @@ module.exports = async (req, res) => {
         records
       });
     }
-
-    /* INVALID ACTION */
 
     return send(res, 400, {
       success: false,
