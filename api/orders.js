@@ -68,6 +68,28 @@ function parseBody(body) {
   return body;
 }
 
+/* CREDIT OUT VALUE */
+
+function getCreditOut(product) {
+  const values = [
+    product.creditOut,
+    product.creditout,
+    product.credit_out,
+    product.creditsOut
+  ];
+
+  for (const value of values) {
+    if (
+      Number.isSafeInteger(value) &&
+      value > 0
+    ) {
+      return value;
+    }
+  }
+
+  return null;
+}
+
 /* TIMESTAMP FORMAT */
 
 function toISOString(value) {
@@ -150,6 +172,8 @@ module.exports = async (req, res) => {
       const orders = snapshot.docs.map(doc => {
         const data = doc.data();
 
+        const creditOut = getCreditOut(data);
+
         return {
           orderId: doc.id,
           productId: data.productId || "",
@@ -157,10 +181,8 @@ module.exports = async (req, res) => {
           amount: data.amount || 0,
           credits: data.credits || 0,
 
-          // CREDIT OUT
-          creditOut: Number.isSafeInteger(data.creditOut)
-            ? data.creditOut
-            : null,
+          // CREDIT OUT HISTORY
+          creditOut: creditOut,
 
           status: data.status || "Pending",
           createdAt: toISOString(data.createdAt),
@@ -235,10 +257,11 @@ module.exports = async (req, res) => {
 
         const price = product.price;
         const stock = product.stock;
-        const balance = wallet.balance;
 
-        // CREDIT OUT FROM ADMIN PRODUCT
-        const creditOut = product.creditOut;
+        // GET CREDIT OUT FROM ADMIN PRODUCT
+        const creditOut = getCreditOut(product);
+
+        const balance = wallet.balance;
 
         /* PRODUCT VALIDATION */
 
@@ -248,8 +271,7 @@ module.exports = async (req, res) => {
           price <= 0 ||
           !Number.isSafeInteger(stock) ||
           stock <= 0 ||
-          !Number.isSafeInteger(creditOut) ||
-          creditOut <= 0
+          creditOut === null
         ) {
           throw new Error("Product unavailable");
         }
@@ -305,6 +327,7 @@ module.exports = async (req, res) => {
 
         return {
           orderId: orderRef.id,
+          productId: productId,
           productName: product.name || "Product",
           amount: price,
           credits: price,
