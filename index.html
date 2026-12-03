@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -66,14 +67,32 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .depositPreview{background:#eef6ff;border:1px solid #dce8f5;border-radius:12px;padding:14px;margin:12px 0}
 .depositPreview strong{font-size:25px;color:#16834a;display:block;margin-top:8px}
 .bankRequired{background:#fff3dc;border:1px solid #f0d49c;color:#76530b;padding:12px;border-radius:9px;font-size:13px;margin:12px 0}
+
 .legal-footer{background:#fff;padding:18px 12px;text-align:center;border-top:1px solid #e1e6ed;margin-top:20px}
 .legal-footer a{display:inline-block;color:#1768b5;text-decoration:none;font-size:12px;font-weight:bold;padding:7px}
+
+/* RBI AND SEBI FOOTER IMAGES */
+.footer-images{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:16px;
+padding:5px 0 10px;
+}
+.footer-images img{
+width:38px;
+height:32px;
+object-fit:contain;
+display:block;
+}
+
 #legalPages{display:none;max-width:700px;margin:20px auto;padding:14px}
 .legal-content{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0001;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
 .legal-content h2{color:#102b49}
 .legal-content h3{color:#1768b5}
 .legal-content a{color:#1768b5}
 .legal-back{margin-bottom:15px}
+
 @media(max-width:360px){
 .top-support-links{gap:4px;padding:7px 5px}
 .top-support-links a{font-size:10px;gap:3px;padding:8px 2px}
@@ -268,13 +287,23 @@ Enter your Telegram username starting with @. This field is mandatory.
 <button onclick="tab('profile',this)"><span>👤</span>Profile</button>
 </nav>
 </div>
+</body>
+</html>
+<!-- FOOTER WITH RBI AND SEBI IMAGES -->
 
 <div class="legal-footer" id="legalFooter">
+
+<div class="footer-images">
+<img src="/rbi.png" alt="RBI">
+<img src="/sebi.png" alt="SEBI">
+</div>
+
 <a href="#" onclick="openLegalPage('about');return false;">About Us</a>
 <a href="#" onclick="openLegalPage('contact');return false;">Contact Us</a>
 <a href="#" onclick="openLegalPage('privacy');return false;">Privacy Policy</a>
 <a href="#" onclick="openLegalPage('terms');return false;">Terms & Conditions</a>
 <a href="#" onclick="openLegalPage('refund');return false;">Refund & Cancellation Policy</a>
+
 </div>
 
 <div id="legalPages">
@@ -350,7 +379,8 @@ Enter your Telegram username starting with @. This field is mandatory.
 <p><a href="https://t.me/withdrawsuport" target="_blank" rel="noopener noreferrer">Contact Customer Support</a></p>
 </div>
 </div>
-  <script type="module">
+
+<script type="module">
 
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -685,7 +715,7 @@ console.error(e);
 el("bankMessage").textContent="Unable to load details: "+e.message;
 }
 }
-
+</script>
 /* PRODUCTS */
 
 function loadProducts(){
@@ -719,7 +749,7 @@ el("homeProducts").innerHTML='<div class="empty">Unable to load products: '+esca
 });
 }
 
-/* PRODUCT DISPLAY - IMAGE PATH FIXED */
+/* PRODUCT DISPLAY */
 
 function renderProducts(){
 if(!currentProducts.length){
@@ -738,7 +768,7 @@ return `
 <div class="name">${escapeHTML(p.name)}</div>
 <div class="info">${sold?"Out of stock":"Available stock: "+p.stock.toLocaleString("en-IN")}</div>
 <div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
-<div class="creditOut">Credit Out: ${p.creditOut.toLocaleString("en-IN")} Credits</div>
+<div class="creditOut">${p.creditOut.toLocaleString("en-IN")} Credits</div>
 <div class="creditOutTime">Within 1 hour</div>
 <button class="buy" ${sold?"disabled":""} onclick="buyProduct('${escapeHTML(p.id)}',this)">
 ${sold?"OUT OF STOCK":"BUY PRODUCT"}
@@ -881,7 +911,8 @@ el("historyList").innerHTML='<div class="empty">Unable to load product history: 
 if(orderTimerInterval)clearInterval(orderTimerInterval);
 orderTimerInterval=setInterval(renderOrderTimers,1000);
 }
- /* COUNTDOWN */
+
+/* COUNTDOWN */
 
 function countdown(ms){
 if(ms<=0)return "00:00:00";
