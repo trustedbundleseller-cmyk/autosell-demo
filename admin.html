@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -75,6 +74,8 @@ label{display:block;margin-top:10px;color:var(--navy);font-weight:bold}
 .history-item{background:white;border:1px solid var(--border);border-radius:9px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
 .blocked-text{color:var(--red);font-weight:bold}
 .active-text{color:var(--green);font-weight:bold}
+.notification-card{background:#FFFBEA;border:1px solid var(--gold);border-radius:11px;padding:14px;margin-top:15px}
+.notification-status{font-weight:bold;color:var(--navy);overflow-wrap:anywhere}
 hr{border:0;border-top:1px solid var(--border);margin:18px 0}
 @media(max-width:700px){
 main{padding:10px}
@@ -119,6 +120,13 @@ nav button{flex:1 1 auto}
 <p>Welcome to SHURAKSHA LIFE Admin.</p>
 <p>Admin Panel is active.</p>
 <div class="notice">QR / UPI settings are demonstration-only. No real payment is accepted.</div>
+
+<div class="notification-card">
+<h3>Android Payment Notifications</h3>
+<p>Enable notifications to receive an alert on this device when a customer payment is successfully credited.</p>
+<p id="notificationStatus" class="notification-status">Notifications not enabled on this device.</p>
+<button id="enableNotificationsBtn">Enable Payment Notifications</button>
+</div>
 </section>
 
 <section id="staff" class="panel card">
@@ -261,6 +269,10 @@ getFirestore,doc,getDoc,collection,getDocs,setDoc,updateDoc,
 addDoc,deleteDoc,onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+import {
+getMessaging,getToken,onMessage
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
+
 const firebaseConfig={
 apiKey:"AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
 authDomain:"shuraksha-life.firebaseapp.com",
@@ -274,10 +286,14 @@ measurementId:"G-WH5K4XLEKN"
 const firebaseApp=initializeApp(firebaseConfig);
 const auth=getAuth(firebaseApp);
 const db=getFirestore(firebaseApp);
+const messaging=getMessaging(firebaseApp);
 const $=id=>document.getElementById(id);
 
 const ADMIN_CUSTOMERS_API="https://autosell-demo.vercel.app/api/admin-customers";
 const ORDERS_API="https://autosell-demo.vercel.app/api/orders";
+const NOTIFICATION_TOKEN_API="https://autosell-demo.vercel.app/api/admin-notification-token";
+
+const VAPID_KEY="BBjDtyuyOS8h3-lh5Pcjt6UIiZN7EqyKVHKBcxIfrsUUoALsoQOzim-z3Z4Rza8K68PqiDxvId8sbFSnjfvrmBw";
 
 let currentAdmin=null;
 let editingProductId=null;
@@ -409,8 +425,7 @@ $("qrPreview").src=qrData;
 $("qrPreview").style.display="block";
 }
 }catch(e){}
-
-/* STAFF */
+  /* STAFF */
 async function loadStaff(){
 if(!currentAdmin)return;
 $("staffList").textContent="Loading...";
@@ -500,6 +515,7 @@ if(!name||!Number.isSafeInteger(price)||price<=0||
 $("productMessage").textContent="Enter valid Product Name, Price, Credit Out and Stock.";
 return;
 }
+const isEditing=Boolean(editingProductId);
 const data={name,price,creditOut,stock,active:$("productActive").checked,updatedAt:new Date()};
 const button=$("saveProductBtn");
 button.disabled=true;
@@ -513,7 +529,7 @@ await loadProducts();
 }catch(e){$("productMessage").textContent="Save failed: "+e.message;}
 finally{
 button.disabled=false;
-button.textContent=editingProductId?"Update Product":"Add Product";
+button.textContent=isEditing?"Add Product":"Add Product";
 }
 };
 
@@ -665,7 +681,6 @@ const customer=result.customer;
 const content=$("customerDetailsContent");
 content.replaceChildren();
 
-/* Load customer's saved bank and Telegram profile */
 let payoutProfile=null;
 let payoutProfileError="";
 
@@ -689,7 +704,6 @@ addDetailRow(profile,"Phone",customer.phone);
 addDetailRow(profile,"Wallet Credits",customer.balance);
 addDetailRow(profile,"Account Status",customer.disabled?"Blocked":"Active");
 
-/* Telegram and Bank Information */
 const bankBox=document.createElement("div");
 bankBox.className="detail-box";
 const bankHeading=document.createElement("h3");
@@ -848,12 +862,6 @@ return {...customer,disabled:blocked};
 return customer;
 });
 
-if(button){
-button.disabled=false;
-button.textContent=blocked?"Unblock Customer":"Block Customer";
-button.className=blocked?"secondary":"danger";
-}
-
 await loadCustomers(true);
 
 if($("customerDetails").style.display!=="none"){
@@ -864,10 +872,11 @@ alert(blocked?"Customer blocked successfully.":"Customer unblocked successfully.
 
 }catch(e){
 alert("Customer status update failed: "+e.message);
+}finally{
 if(button){
 button.disabled=false;
-button.textContent=blocked?"Block Customer":"Unblock Customer";
-button.className=blocked?"danger":"secondary";
+button.textContent=blocked?"Unblock Customer":"Block Customer";
+button.className=blocked?"secondary":"danger";
 }
 }
 }
@@ -937,7 +946,6 @@ addBankField(section,"Account Number",bank.accountNumber);
 addBankField(section,"IFSC Code",bank.ifsc);
 addBankField(section,"UPI ID",bank.upiId);
 
-/* NEW: Telegram username shown in every order */
 const telegram=document.createElement("p");
 const telegramLabel=document.createElement("span");
 telegramLabel.className="bank-label";
@@ -1165,6 +1173,134 @@ renderOrders();
 $("ordersMessage").textContent="Orders refreshed.";
 }
 };
+
+/* ANDROID PAYMENT PUSH NOTIFICATIONS */
+
+function setNotificationStatus(message){
+$("notificationStatus").textContent=message;
+}
+
+async function enablePaymentNotifications(){
+const button=$("enableNotificationsBtn");
+
+if(!currentAdmin){
+setNotificationStatus("Please login as Super Admin first.");
+return;
+}
+
+if(!("Notification" in window)){
+setNotificationStatus("This browser does not support notifications.");
+return;
+}
+
+if(!("serviceWorker" in navigator)){
+setNotificationStatus("Service Worker is not supported.");
+return;
+}
+
+if(!("PushManager" in window)){
+setNotificationStatus("Push notifications are not supported in this browser.");
+return;
+}
+
+button.disabled=true;
+button.textContent="Enabling Notifications...";
+setNotificationStatus("Requesting notification permission...");
+
+try{
+if(!window.isSecureContext){
+throw new Error("HTTPS connection is required. Open https://shurakshalife.in/admin.html");
+}
+
+const permission=await Notification.requestPermission();
+
+if(permission!=="granted"){
+throw new Error("Notification permission was not granted. Allow notifications in Chrome site settings.");
+}
+
+setNotificationStatus("Registering notification service...");
+
+const registration=await navigator.serviceWorker.register(
+"/firebase-messaging-sw.js",
+{scope:"/"}
+);
+
+await navigator.serviceWorker.ready;
+
+setNotificationStatus("Generating notification token...");
+
+const token=await getToken(messaging,{
+vapidKey:VAPID_KEY,
+serviceWorkerRegistration:registration
+});
+
+if(!token){
+throw new Error("FCM token could not be generated.");
+}
+
+setNotificationStatus("Saving this device...");
+
+const idToken=await currentAdmin.getIdToken(true);
+
+const response=await fetch(NOTIFICATION_TOKEN_API,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+idToken
+},
+body:JSON.stringify({token})
+});
+
+const result=await response.json().catch(()=>({}));
+
+if(!response.ok||result.success!==true){
+throw new Error(result.message||result.error||"Notification token registration failed.");
+}
+
+setNotificationStatus("Payment notifications enabled successfully on this device.");
+button.textContent="Notifications Enabled";
+
+}catch(error){
+console.error("Notification setup error:",error);
+setNotificationStatus("Notification setup error: "+error.message);
+button.textContent="Enable Payment Notifications";
+button.disabled=false;
+}
+}
+
+$("enableNotificationsBtn").onclick=enablePaymentNotifications;
+
+/* FOREGROUND NOTIFICATION */
+onMessage(messaging,payload=>{
+console.log("Foreground payment notification:",payload);
+
+const title=payload.notification?.title||"SHURAKSHA LIFE";
+const body=payload.notification?.body||"Customer payment notification received.";
+
+setNotificationStatus("New notification: "+body);
+
+if(Notification.permission==="granted"){
+try{
+new Notification(title,{
+body,
+icon:"/favicon.ico",
+tag:"shuraksha-payment"
+});
+}catch(error){
+console.error("Foreground notification display error:",error);
+}
+}
+});
+
+/* SHOW CURRENT PERMISSION STATUS */
+if("Notification" in window){
+if(Notification.permission==="granted"){
+setNotificationStatus("Browser permission is allowed. Tap Enable Payment Notifications to register this device.");
+}else if(Notification.permission==="denied"){
+setNotificationStatus("Notifications are blocked. Allow them in Chrome site settings.");
+}
+}
+
 </script>
 </body>
 </html>
