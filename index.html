@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -158,9 +159,8 @@ Withdraw Support
 <div class="wallet">
 <div>Available Credits</div>
 <strong id="walletBalance">0 Credits</strong>
-<div id="walletStatus" class="muted" style="color:#dceafa">
-Wallet Balance
-</div>
+<div id="walletStatus" class="muted" style="color:#dceafa">Wallet Balance</div>
+<button class="depositBtn" onclick="toggleCreditsArea()">＋ Deposit Credits</button>
 </div>
 
 <div id="creditsArea">
@@ -180,12 +180,10 @@ You will receive
 <input id="depositName" type="text" placeholder="Enter your name">
 
 <label>Mobile Number</label>
-<input id="depositPhone" type="tel" maxlength="10"
-placeholder="10 digit mobile number">
+<input id="depositPhone" type="tel" maxlength="10" placeholder="10 digit mobile number">
 
-<button id="customDepositButton" class="buy"
-onclick="startCustomDeposit()">Continue to Payment</button>
-
+<button id="customDepositButton" class="buy" onclick="startCustomDeposit()">Continue to Payment</button>
+<button class="menu" onclick="toggleCreditsArea()">Cancel</button>
 <p id="depositMessage" class="muted"></p>
 </div>
 </div>
@@ -199,10 +197,8 @@ onclick="startCustomDeposit()">Continue to Payment</button>
 <section id="history" class="page">
 <h2>My History</h2>
 <div class="historyTabs">
-<button id="productHistoryBtn" class="active"
-onclick="showHistory('products')">Product Orders</button>
-<button id="creditHistoryBtn"
-onclick="showHistory('credits')">Credit History</button>
+<button id="productHistoryBtn" class="active" onclick="showHistory('products')">Product Orders</button>
+<button id="creditHistoryBtn" onclick="showHistory('credits')">Credit History</button>
 </div>
 <div id="historyList">
 <div class="empty">Loading history...</div>
@@ -229,37 +225,22 @@ Please complete your bank details before purchasing products.
 <input id="bankIFSC" type="text" placeholder="Enter IFSC code">
 
 <hr>
-
 <h3>UPI Details (Optional)</h3>
 <label>UPI Provider</label>
 
-<label class="radioOption">
-<input type="radio" name="upiProvider" value="Paytm">
-Paytm
-</label>
-<label class="radioOption">
-<input type="radio" name="upiProvider" value="PhonePe">
-PhonePe
-</label>
-<label class="radioOption">
-<input type="radio" name="upiProvider" value="GooglePay">
-Google Pay
-</label>
-<label class="radioOption">
-<input type="radio" name="upiProvider" value="BharatPe">
-BharatPe
-</label>
+<label class="radioOption"><input type="radio" name="upiProvider" value="Paytm">Paytm</label>
+<label class="radioOption"><input type="radio" name="upiProvider" value="PhonePe">PhonePe</label>
+<label class="radioOption"><input type="radio" name="upiProvider" value="GooglePay">Google Pay</label>
+<label class="radioOption"><input type="radio" name="upiProvider" value="BharatPe">BharatPe</label>
 
 <label>UPI ID</label>
 <input id="bankUPI" type="text" placeholder="Enter UPI ID">
 
 <hr>
-
 <label>Telegram Username / Profile ID</label>
 <input id="telegramUsername" type="text" placeholder="@yourusername">
 
-<button id="saveBankButton" class="buy"
-onclick="saveBankDetails()">Save Bank Details</button>
+<button id="saveBankButton" class="buy" onclick="saveBankDetails()">Save Bank Details</button>
 <p id="bankMessage" class="muted"></p>
 </div>
 </section>
@@ -298,18 +279,10 @@ onclick="saveBankDetails()">Save Bank Details</button>
 </div>
 
 <nav id="bottomNav" style="display:none">
-<button class="active" onclick="tab('home',this)">
-<span>⌂</span>Home
-</button>
-<button onclick="tab('history',this)">
-<span>▤</span>History
-</button>
-<button onclick="tab('bank',this)">
-<span>▣</span>Bank / UPI
-</button>
-<button onclick="tab('profile',this)">
-<span>♙</span>Profile
-</button>
+<button class="active" onclick="tab('home',this)"><span>⌂</span>Home</button>
+<button onclick="tab('history',this)"><span>▤</span>History</button>
+<button onclick="tab('bank',this)"><span>▣</span>Bank / UPI</button>
+<button onclick="tab('profile',this)"><span>♙</span>Profile</button>
 </nav>
 
 <div id="legalPages">
@@ -318,8 +291,7 @@ onclick="saveBankDetails()">Save Bank Details</button>
 </div>
 
 <script type="module">
-  import { initializeApp }
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
   getAuth,
@@ -335,13 +307,11 @@ import {
   doc,
   getDoc,
   setDoc,
-  updateDoc,
   collection,
   query,
   where,
   onSnapshot,
   getDocs,
-  orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -447,10 +417,7 @@ window.signupUser = async function() {
       auth,email,password
     );
 
-    await updateProfile(result.user,{
-      displayName:name
-    });
-
+    await updateProfile(result.user,{displayName:name});
     showMessage("authMessage","Account created successfully.");
   } catch(error) {
     showMessage("authMessage",error.message);
@@ -480,6 +447,18 @@ window.tab = function(page,button) {
   });
 
   if(button) button.classList.add("active");
+};
+
+window.toggleCreditsArea = function() {
+  const area = document.getElementById("creditsArea");
+  const isHidden = getComputedStyle(area).display === "none";
+
+  area.style.display = isHidden ? "block" : "none";
+
+  if(isHidden) {
+    document.getElementById("depositMessage").textContent = "";
+    area.scrollIntoView({behavior:"smooth",block:"start"});
+  }
 };
 
 function millis(v) {
@@ -621,9 +600,7 @@ function renderProducts() {
 
         <div class="creditOutTime">Within 1 hour</div>
 
-        <div class="info">
-          Stock: ${product.stock}
-        </div>
+        <div class="info">Stock: ${product.stock}</div>
 
         <button class="buy"
           onclick="buyProduct('${id}')"
@@ -876,8 +853,9 @@ window.saveBankDetails = async function() {
     return;
   }
 
+  const button = document.getElementById("saveBankButton");
+
   try {
-    const button = document.getElementById("saveBankButton");
     button.disabled = true;
     button.textContent = "Saving...";
 
@@ -902,19 +880,289 @@ window.saveBankDetails = async function() {
     document.getElementById("bankRequiredNotice").style.display =
       checkBankDetails() ? "none" : "block";
 
-    button.disabled = false;
-    button.textContent = "Save Bank Details";
-
   } catch(error) {
     console.error("Save bank error:",error);
     showMessage("bankMessage",error.message || "Unable to save bank details.");
-
-    const button = document.getElementById("saveBankButton");
-    button.disabled = false;
-    button.textContent = "Save Bank Details";
   }
+
+  button.disabled = false;
+  button.textContent = "Save Bank Details";
 };
-  const legalContent = {
+function listenMyOrders() {
+  const ordersQuery = query(
+    collection(db,"orders"),
+    where("customerId","==",currentUser.uid)
+  );
+
+  stopOrdersListener = onSnapshot(ordersQuery,snapshot => {
+    myOrders = [];
+
+    snapshot.forEach(item => {
+      myOrders.push({
+        id:item.id,
+        ...item.data()
+      });
+    });
+
+    myOrders.sort((a,b) =>
+      (millis(b.createdAt) || 0) - (millis(a.createdAt) || 0)
+    );
+
+    renderHistory();
+    startOrderTimers();
+  },error => {
+    console.error("Orders history error:",error);
+    document.getElementById("historyList").innerHTML =
+      '<div class="empty">Unable to load product orders.</div>';
+  });
+}
+
+function listenTransactions() {
+  const transactionsQuery = query(
+    collection(db,"creditTransactions"),
+    where("uid","==",currentUser.uid)
+  );
+
+  stopTransactionsListener = onSnapshot(transactionsQuery,snapshot => {
+    creditTransactions = [];
+
+    snapshot.forEach(item => {
+      creditTransactions.push({
+        id:item.id,
+        ...item.data()
+      });
+    });
+
+    creditTransactions.sort((a,b) =>
+      (millis(b.createdAt) || 0) - (millis(a.createdAt) || 0)
+    );
+
+    renderHistory();
+  },error => {
+    console.error("Credit history error:",error);
+    if(currentHistory === "credits") {
+      document.getElementById("historyList").innerHTML =
+        '<div class="empty">Unable to load credit history.</div>';
+    }
+  });
+}
+
+window.showHistory = function(type) {
+  currentHistory = type;
+
+  document.getElementById("productHistoryBtn").classList.toggle(
+    "active",type === "products"
+  );
+
+  document.getElementById("creditHistoryBtn").classList.toggle(
+    "active",type === "credits"
+  );
+
+  renderHistory();
+};
+
+function formatDate(value) {
+  const time = millis(value);
+  if(!time) return "Date unavailable";
+
+  return new Date(time).toLocaleString("en-IN");
+}
+
+function renderHistory() {
+  const container = document.getElementById("historyList");
+
+  if(currentHistory === "products") {
+    if(!myOrders.length) {
+      container.innerHTML =
+        '<div class="empty">No product orders found.</div>';
+      return;
+    }
+
+    container.innerHTML = myOrders.map(order => {
+      const name = escapeHTML(
+        order.productName || order.name || "Product Order"
+      );
+
+      const status = String(order.status || "pending").toLowerCase();
+      const statusClass =
+        status === "completed" ? "completed" :
+        status === "failed" ? "failed" : "";
+
+      const amount = Number(order.price || order.amount || 0);
+      const created = millis(order.createdAt);
+      const endTime = created ? created + 60 * 60 * 1000 : null;
+      const remaining = endTime ? Math.max(0,endTime - Date.now()) : 0;
+
+      const minutes = Math.floor(remaining / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+
+      let timerHTML = "";
+
+      if(status === "pending" && endTime) {
+        timerHTML = `
+          <div class="orderTimer ${remaining <= 0 ? "finished" : ""}"
+               data-order-timer="${escapeHTML(order.id)}">
+            ${remaining > 0
+              ? String(minutes).padStart(2,"0") + ":" +
+                String(seconds).padStart(2,"0")
+              : "Time Over"}
+          </div>`;
+      }
+
+      return `
+        <div class="historyItem">
+          <strong>${name}</strong>
+          <p class="orderMeta">Order ID: ${escapeHTML(order.id)}</p>
+          <p class="info">Amount: ${amount.toLocaleString("en-IN")} Credits</p>
+          <span class="status ${statusClass}">
+            ${escapeHTML(status.toUpperCase())}
+          </span>
+          ${timerHTML}
+          <p class="orderMeta">Date: ${formatDate(order.createdAt)}</p>
+        </div>
+      `;
+    }).join("");
+
+    return;
+  }
+
+  if(!creditTransactions.length) {
+    container.innerHTML =
+      '<div class="empty">No credit transactions found.</div>';
+    return;
+  }
+
+  container.innerHTML = creditTransactions.map(transaction => {
+    const description = escapeHTML(
+      transaction.description ||
+      transaction.type ||
+      transaction.note ||
+      "Credit Transaction"
+    );
+
+    const credits = Number(
+      transaction.credits ??
+      transaction.amount ??
+      transaction.credit ??
+      0
+    );
+
+    const status = String(transaction.status || "completed").toLowerCase();
+    const statusClass =
+      status === "completed" ? "completed" :
+      status === "failed" ? "failed" : "";
+
+    return `
+      <div class="historyItem">
+        <strong>${description}</strong>
+        <p class="info">Credits: ${credits.toLocaleString("en-IN")}</p>
+        <span class="status ${statusClass}">
+          ${escapeHTML(status.toUpperCase())}
+        </span>
+        <p class="orderMeta">Date: ${formatDate(transaction.createdAt)}</p>
+      </div>
+    `;
+  }).join("");
+}
+
+function startOrderTimers() {
+  if(orderTimerInterval) clearInterval(orderTimerInterval);
+
+  orderTimerInterval = setInterval(() => {
+    document.querySelectorAll("[data-order-timer]").forEach(element => {
+      const orderId = element.getAttribute("data-order-timer");
+      const order = myOrders.find(item => item.id === orderId);
+
+      if(!order || String(order.status || "pending").toLowerCase() !== "pending") {
+        return;
+      }
+
+      const created = millis(order.createdAt);
+      if(!created) return;
+
+      const remaining = Math.max(0,created + 60 * 60 * 1000 - Date.now());
+
+      if(remaining <= 0) {
+        element.textContent = "Time Over";
+        element.classList.add("finished");
+        return;
+      }
+
+      const minutes = Math.floor(remaining / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+
+      element.textContent =
+        String(minutes).padStart(2,"0") + ":" +
+        String(seconds).padStart(2,"0");
+    });
+  },1000);
+}
+
+window.openProfileMenu = function(type) {
+  const content = document.getElementById("profileMenuContent");
+
+  const pages = {
+    personal:`
+      <div class="card">
+        <h3>Personal Information</h3>
+        <p class="info">Name: ${escapeHTML(currentUser?.displayName || "-")}</p>
+        <p class="info">Email: ${escapeHTML(currentUser?.email || "-")}</p>
+        <p class="muted">Your account information is shown above.</p>
+      </div>
+    `,
+
+    kyc:`
+      <div class="card">
+        <h3>KYC Verification</h3>
+        <p class="info">KYC verification details are not available yet.</p>
+        <p class="muted">Contact support for assistance.</p>
+      </div>
+    `,
+
+    government:`
+      <div class="card">
+        <h3>Government Information</h3>
+        <p class="info">Please refer to the official government websites for verified information.</p>
+      </div>
+    `,
+
+    referral:`
+      <div class="card">
+        <h3>Refer & Earn</h3>
+        <p class="info">Referral rewards are subject to the platform referral conditions.</p>
+        <p class="muted">Contact support for referral assistance.</p>
+      </div>
+    `,
+
+    team:`
+      <div class="card">
+        <h3>My Team</h3>
+        <p class="info">Your team information will appear here when available.</p>
+      </div>
+    `,
+
+    settings:`
+      <div class="card">
+        <h3>Settings</h3>
+        <p class="info">Account settings</p>
+        <button class="menu" onclick="logoutUser()">Logout</button>
+      </div>
+    `,
+
+    support:`
+      <div class="card">
+        <h3>Support</h3>
+        <p class="info">Need help? Contact our support team.</p>
+        <p><a href="https://t.me/withdrawsuport" target="_blank">Withdraw Support</a></p>
+        <p>Email: shurakshalifeparttimejobb@gmail.com</p>
+      </div>
+    `
+  };
+
+  content.innerHTML = pages[type] || "";
+};
+
+const legalContent = {
   about:`
     <h2>About Us</h2>
     <p>Welcome to SHURAKSHA LIFE. Our platform provides an online account and product order experience for registered users.</p>
@@ -953,14 +1201,10 @@ window.saveBankDetails = async function() {
     <p>Credits are added only after successful payment confirmation.</p>
 
     <h3>RBI Information</h3>
-    <img src="rbi.png.jpg"
-         alt="RBI Information"
-         style="width:100%;max-width:350px;height:auto;display:block;margin:12px auto;border-radius:10px;">
+    <img src="rbi.png.jpg" alt="RBI Information">
 
     <h3>SEBI Information</h3>
-    <img src="sebi.png.jpg"
-         alt="SEBI Information"
-         style="width:100%;max-width:350px;height:auto;display:block;margin:12px auto;border-radius:10px;">
+    <img src="sebi.png.jpg" alt="SEBI Information">
 
     <p class="muted">These images are provided for general information only. Their display does not mean SHURAKSHA LIFE is approved, registered or endorsed by RBI or SEBI.</p>
 
