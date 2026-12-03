@@ -56,6 +56,9 @@ small{color:var(--muted)}
 .history-item{background:white;border:1px solid var(--border);border-radius:9px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
 .notification-card{background:#FFFBEA;border:1px solid var(--gold);border-radius:11px;padding:14px;margin-top:15px}
 .notification-status{font-weight:bold;color:var(--navy);overflow-wrap:anywhere}
+.audit-item{border:1px solid var(--border);padding:12px;border-radius:9px;margin:8px 0;background:#F8FAFC;overflow-wrap:anywhere}
+.security-box{padding:13px;border:1px solid var(--gold);border-radius:9px;background:#FFFBEA;margin:12px 0}
+.detail-row strong{display:inline-block;min-width:120px}
 hr{border:0;border-top:1px solid var(--border);margin:18px 0}
 @media(max-width:700px){
 main{padding:10px}.card{padding:14px}
@@ -158,6 +161,7 @@ nav button{flex:1 1 auto}
 <div class="time-column"><h3>40 Minutes</h3><div id="count40" class="column-count">0 Orders</div><div id="orders40"><p>No orders</p></div></div>
 <div class="time-column"><h3>60 Minutes</h3><div id="count60" class="column-count">0 Orders</div><div id="orders60"><p>No orders</p></div></div>
 </div>
+
 <div class="time-column expired-column" style="margin-top:15px">
 <h3>Time Over</h3><div id="countExpired" class="column-count">0 Orders</div><div id="ordersExpired"><p>No orders</p></div>
 </div>
@@ -168,17 +172,36 @@ nav button{flex:1 1 auto}
 
 <section id="customers" class="panel card">
 <h2>Customer Management</h2>
-<div class="notice">Customer accounts, wallet balances, credit adjustments and block/unblock controls.</div>
+<div class="notice">Customer accounts, wallet balances, credit adjustments, block/unblock controls, transaction history and admin audit records.</div>
+
+<div class="security-box">
+<h3>Super Admin Security Verification</h3>
+<p id="securityStatus">Checking Super Admin access...</p>
+<p class="customer-meta">Credit changes and customer account actions are verified by the server using your Firebase login token and Super Admin role.</p>
+</div>
+
 <input id="customerSearch" placeholder="Search by Customer Email, Name or UID">
 <button id="refreshCustomersBtn">Refresh Customers</button>
 <p id="customerMessage"></p>
 <div id="customerList">Click Refresh Customers to load customers.</div>
 <button id="loadMoreCustomersBtn" class="secondary" style="display:none">Load More Customers</button>
+
 <hr>
+
 <div id="customerDetails" style="display:none">
 <h2>Customer Details</h2>
 <button id="closeCustomerDetailsBtn" class="secondary">Close Details</button>
 <div id="customerDetailsContent"></div>
+</div>
+
+<hr>
+
+<div id="adminAuditSection">
+<h2>Admin Audit Records</h2>
+<p class="customer-meta">Records of Super Admin wallet adjustments and customer account actions.</p>
+<button id="refreshAuditBtn">Refresh Admin Audit Records</button>
+<p id="auditMessage"></p>
+<div id="adminAuditList">Click Refresh to load audit records.</div>
 </div>
 </section>
 
@@ -197,31 +220,17 @@ nav button{flex:1 1 auto}
 </section>
 </div>
 </main>
-
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-getAuth,
-signInWithEmailAndPassword,
-onAuthStateChanged,
-signOut
+getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-getFirestore,
-doc,
-getDoc,
-collection,
-getDocs,
-setDoc,
-updateDoc,
-addDoc,
-deleteDoc,
-onSnapshot
+getFirestore,doc,getDoc,collection,getDocs,setDoc,
+updateDoc,addDoc,deleteDoc,onSnapshot,query,orderBy,limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {
-getMessaging,
-getToken,
-onMessage
+getMessaging,getToken,onMessage
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
 const firebaseConfig={
@@ -239,10 +248,8 @@ const auth=getAuth(firebaseApp);
 const db=getFirestore(firebaseApp);
 
 let messaging=null;
-try{
-messaging=getMessaging(firebaseApp);
-}catch(error){
-console.warn("Firebase Messaging unavailable:",error);
+try{messaging=getMessaging(firebaseApp)}catch(e){
+console.warn("Messaging unavailable",e);
 }
 
 const $=id=>document.getElementById(id);
@@ -263,6 +270,7 @@ let allOrders=[];
 let customerCache=[];
 let customerPageToken=null;
 let customerSearchTimer=null;
+let selectedCustomerUid=null;
 
 function showLoginMessage(message){
 $("message").textContent=message;
@@ -284,14 +292,9 @@ body:JSON.stringify(payload)
 
 const result=await response.json().catch(()=>({}));
 
-if(!response.ok){
+if(!response.ok||result.success===false){
 throw new Error(result.message||result.error||"API request failed: "+response.status);
 }
-
-if(result.success===false){
-throw new Error(result.message||"Request failed");
-}
-
 return result;
 }
 
@@ -309,20 +312,16 @@ showLoginMessage("Checking administrator access...");
 
 try{
 const snap=await getDoc(doc(db,"adminUsers",user.uid));
-
-if(!snap.exists()){
-throw new Error("Admin record not found. Contact administrator.");
-}
+if(!snap.exists())throw new Error("Admin record not found.");
 
 const data=snap.data();
-
 if(data.role!=="super_admin"||data.active!==true){
-throw new Error("Super Admin access denied. Check adminUsers role and active fields.");
+throw new Error("Super Admin access denied.");
 }
 
 currentAdmin=user;
-
 $("adminEmail").textContent="Logged in: "+(user.email||"");
+$("securityStatus").textContent="Verified: Super Admin access active.";
 $("app").style.display="block";
 $("login").style.display="none";
 showLoginMessage("");
@@ -332,11 +331,7 @@ currentAdmin=null;
 $("app").style.display="none";
 $("login").style.display="block";
 showLoginMessage(error.message);
-try{
-await signOut(auth);
-}catch(signOutError){
-console.error(signOutError);
-}
+try{await signOut(auth)}catch(e){console.error(e)}
 }finally{
 authCheckInProgress=false;
 }
@@ -345,22 +340,16 @@ authCheckInProgress=false;
 $("loginBtn").addEventListener("click",async()=>{
 const email=$("email").value.trim();
 const password=$("password").value;
-
-showLoginMessage("");
-
 if(!email||!password){
 showLoginMessage("Enter Admin Email and Password.");
 return;
 }
-
 const button=$("loginBtn");
 button.disabled=true;
 button.textContent="Logging in...";
-
 try{
 await signInWithEmailAndPassword(auth,email,password);
 }catch(error){
-console.error("Admin login error:",error);
 showLoginMessage("Login failed: "+error.message);
 }finally{
 button.disabled=false;
@@ -368,16 +357,12 @@ button.textContent="Login";
 }
 });
 
-$("password").addEventListener("keydown",event=>{
-if(event.key==="Enter")$("loginBtn").click();
+$("password").addEventListener("keydown",e=>{
+if(e.key==="Enter")$("loginBtn").click();
 });
 
 $("logoutBtn").onclick=async()=>{
-try{
-await signOut(auth);
-}catch(error){
-alert("Logout failed: "+error.message);
-}
+try{await signOut(auth)}catch(e){alert(e.message)}
 };
 
 onAuthStateChanged(auth,user=>{
@@ -392,43 +377,38 @@ showLoginMessage("");
 }
 });
 
-/* NAVIGATION — FIXED */
+/* NAVIGATION */
 
 document.querySelectorAll("nav button").forEach(button=>{
 button.onclick=()=>{
-document.querySelectorAll(".panel").forEach(panel=>{
-panel.classList.remove("active");
-});
-
-document.querySelectorAll("nav button").forEach(item=>{
-item.classList.remove("active");
-});
-
+document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
 $(button.dataset.page).classList.add("active");
 button.classList.add("active");
 
 if(button.dataset.page==="staff")loadStaff();
 if(button.dataset.page==="products")loadProducts();
 if(button.dataset.page==="orders")startOrderListeners();
-if(button.dataset.page==="customers")loadCustomers(true);
+if(button.dataset.page==="customers"){
+loadCustomers(true);
+loadAdminAudit();
+}
 };
 });
+
 /* QR DEMO SETTINGS */
 
 $("qrFile").onchange=()=>{
 const file=$("qrFile").files[0];
 if(!file)return;
-
 if(!file.type.startsWith("image/")){
 $("settingsMessage").textContent="Choose an image file.";
 return;
 }
-
 if(file.size>2*1024*1024){
 $("settingsMessage").textContent="Image must be under 2 MB.";
 return;
 }
-
 const reader=new FileReader();
 reader.onload=()=>{
 qrData=reader.result;
@@ -449,17 +429,15 @@ $("settingsMessage").textContent="Preview cleared.";
 
 $("saveDemoSettings").onclick=()=>{
 const upi=$("upiId").value.trim();
-
 if(upi&&!/^[\w.-]+@[\w.-]+$/.test(upi)){
 $("settingsMessage").textContent="Enter a valid demo UPI ID format.";
 return;
 }
-
 try{
 localStorage.setItem("shuraksha_demo_upi",upi);
 localStorage.setItem("shuraksha_demo_qr",qrData);
 $("settingsMessage").textContent="Demo settings saved on this browser only.";
-}catch(error){
+}catch(e){
 $("settingsMessage").textContent="Could not save. Try a smaller image.";
 }
 };
@@ -467,41 +445,32 @@ $("settingsMessage").textContent="Could not save. Try a smaller image.";
 try{
 $("upiId").value=localStorage.getItem("shuraksha_demo_upi")||"";
 qrData=localStorage.getItem("shuraksha_demo_qr")||"";
-
 if(qrData){
 $("qrPreview").src=qrData;
 $("qrPreview").style.display="block";
 }
-}catch(error){
-console.warn(error);
-}
+}catch(e){console.warn(e)}
 
 /* STAFF */
 
 async function loadStaff(){
 if(!currentAdmin)return;
-
 $("staffList").textContent="Loading...";
-
 try{
 const result=await getDocs(collection(db,"staffUsers"));
 $("staffList").replaceChildren();
-
 if(result.empty){
 $("staffList").textContent="No staff added.";
 return;
 }
-
 result.forEach(item=>{
 const data=item.data();
 const card=document.createElement("div");
 card.className="staff";
-
 const info=document.createElement("p");
 info.textContent=(data.email||"")+" | "+item.id+" | "+(data.role||"")+" | "+(data.active?"Active":"Blocked");
 
 const role=document.createElement("select");
-
 [
 ["withdrawal_manager","Withdrawal Manager"],
 ["support_manager","Customer Support"],
@@ -523,9 +492,7 @@ save.onclick=async()=>{
 try{
 await updateDoc(doc(db,"staffUsers",item.id),{role:role.value});
 loadStaff();
-}catch(error){
-$("staffMessage").textContent=error.message;
-}
+}catch(e){$("staffMessage").textContent=e.message}
 };
 
 const toggle=document.createElement("button");
@@ -535,51 +502,35 @@ toggle.onclick=async()=>{
 try{
 await updateDoc(doc(db,"staffUsers",item.id),{active:!data.active});
 loadStaff();
-}catch(error){
-$("staffMessage").textContent=error.message;
-}
+}catch(e){$("staffMessage").textContent=e.message}
 };
-
 card.append(info,role,save,toggle);
 $("staffList").appendChild(card);
 });
-
-}catch(error){
-$("staffList").textContent=error.message;
-}
+}catch(e){$("staffList").textContent=e.message}
 }
 
 $("addStaffBtn").onclick=async()=>{
 const uid=$("staffUid").value.trim();
 const email=$("staffEmail").value.trim();
-
 if(!uid||!email){
 $("staffMessage").textContent="Enter UID and email.";
 return;
 }
-
 if(!currentAdmin||uid===currentAdmin.uid){
 $("staffMessage").textContent="Invalid staff UID.";
 return;
 }
-
 try{
 await setDoc(doc(db,"staffUsers",uid),{
-email,
-role:$("staffRole").value,
-active:true
+email,role:$("staffRole").value,active:true
 });
-
 $("staffMessage").textContent="Staff added.";
 $("staffUid").value="";
 $("staffEmail").value="";
 loadStaff();
-
-}catch(error){
-$("staffMessage").textContent=error.message;
-}
+}catch(e){$("staffMessage").textContent=e.message}
 };
-
 $("refreshStaffBtn").onclick=loadStaff;
 
 /* PRODUCTS */
@@ -594,12 +545,10 @@ $("productActive").checked=true;
 $("saveProductBtn").textContent="Add Product";
 $("cancelEditBtn").style.display="none";
 }
-
 $("cancelEditBtn").onclick=resetProductForm;
 
 $("saveProductBtn").onclick=async()=>{
 if(!currentAdmin)return;
-
 const name=$("productName").value.trim();
 const price=Number($("productPrice").value);
 const creditOut=Number($("productCreditOut").value);
@@ -615,13 +564,11 @@ return;
 const button=$("saveProductBtn");
 button.disabled=true;
 button.textContent="Saving...";
-
 const data={
 name,price,creditOut,stock,
 active:$("productActive").checked,
 updatedAt:new Date()
 };
-
 try{
 if(editingProductId){
 await updateDoc(doc(db,"products",editingProductId),data);
@@ -629,13 +576,11 @@ await updateDoc(doc(db,"products",editingProductId),data);
 data.createdAt=new Date();
 await addDoc(collection(db,"products"),data);
 }
-
 $("productMessage").textContent="Product saved successfully.";
 resetProductForm();
 await loadProducts();
-
-}catch(error){
-$("productMessage").textContent="Save failed: "+error.message;
+}catch(e){
+$("productMessage").textContent="Save failed: "+e.message;
 }finally{
 button.disabled=false;
 button.textContent=editingProductId?"Update Product":"Add Product";
@@ -644,26 +589,20 @@ button.textContent=editingProductId?"Update Product":"Add Product";
 
 async function loadProducts(){
 if(!currentAdmin)return;
-
 $("productList").textContent="Loading...";
-
 try{
 const result=await getDocs(collection(db,"products"));
 $("productList").replaceChildren();
-
 if(result.empty){
 $("productList").textContent="No products.";
 return;
 }
-
 result.forEach(item=>{
 const data=item.data();
 const card=document.createElement("div");
 card.className="product";
-
 const title=document.createElement("h3");
 title.textContent=data.name||"Unnamed";
-
 const details=document.createElement("p");
 details.textContent=`Price: ₹${data.price||0} | Credit Out: ${data.creditOut??data.creditout??data.credit_out??data.creditsOut??0} | Stock: ${data.stock||0} | ${data.active?"Active":"Inactive"}`;
 
@@ -686,13 +625,10 @@ toggle.className="secondary";
 toggle.onclick=async()=>{
 try{
 await updateDoc(doc(db,"products",item.id),{
-active:!data.active,
-updatedAt:new Date()
+active:!data.active,updatedAt:new Date()
 });
 loadProducts();
-}catch(error){
-$("productMessage").textContent=error.message;
-}
+}catch(e){$("productMessage").textContent=e.message}
 };
 
 const remove=document.createElement("button");
@@ -703,20 +639,14 @@ if(!confirm("Delete this product?"))return;
 try{
 await deleteDoc(doc(db,"products",item.id));
 loadProducts();
-}catch(error){
-$("productMessage").textContent=error.message;
-}
+}catch(e){$("productMessage").textContent=e.message}
 };
 
 card.append(title,details,edit,toggle,remove);
 $("productList").appendChild(card);
 });
-
-}catch(error){
-$("productList").textContent=error.message;
+}catch(e){$("productList").textContent=e.message}
 }
-}
-
 $("refreshProductsBtn").onclick=loadProducts;
 
 /* CUSTOMER MANAGEMENT */
@@ -724,13 +654,10 @@ $("refreshProductsBtn").onclick=loadProducts;
 function addDetailRow(parent,label,value){
 const row=document.createElement("div");
 row.className="detail-row";
-
 const strong=document.createElement("strong");
 strong.textContent=label+": ";
-
 const span=document.createElement("span");
 span.textContent=value===null||value===undefined||value===""?"Not available":String(value);
-
 row.append(strong,span);
 parent.appendChild(row);
 }
@@ -741,19 +668,15 @@ card.className="customer-card";
 
 const name=document.createElement("h3");
 name.textContent=customer.name||"Customer";
-
 const email=document.createElement("p");
 email.className="customer-meta";
 email.textContent=customer.email||"No email";
-
 const uid=document.createElement("p");
 uid.className="customer-meta";
 uid.textContent="UID: "+customer.uid;
-
 const balance=document.createElement("p");
 balance.className="customer-balance";
 balance.textContent="Credits: "+Number(customer.balance||0);
-
 const status=document.createElement("p");
 status.className=customer.disabled?"blocked-text":"active-text";
 status.textContent=customer.disabled?"BLOCKED":"ACTIVE";
@@ -765,12 +688,21 @@ const details=document.createElement("button");
 details.textContent="View Details";
 details.onclick=()=>viewCustomerDetails(customer.uid);
 
+const add=document.createElement("button");
+add.textContent="Add Credits";
+add.onclick=()=>updateCustomerCredits(customer.uid,"add");
+
+const deduct=document.createElement("button");
+deduct.textContent="Deduct Credits";
+deduct.className="danger";
+deduct.onclick=()=>updateCustomerCredits(customer.uid,"deduct");
+
 const block=document.createElement("button");
 block.textContent=customer.disabled?"Unblock":"Block";
 block.className=customer.disabled?"secondary":"danger";
 block.onclick=()=>changeCustomerBlock(customer.uid,!customer.disabled,block);
 
-actions.append(details,block);
+actions.append(details,add,deduct,block);
 card.append(name,email,uid,balance,status,actions);
 return card;
 }
@@ -778,165 +710,400 @@ return card;
 function renderCustomerList(){
 const list=$("customerList");
 list.replaceChildren();
+const queryText=$("customerSearch").value.trim().toLowerCase();
 
-const query=$("customerSearch").value.trim().toLowerCase();
-
-const filtered=customerCache.filter(customer=>
-!query||
-(customer.name||"").toLowerCase().includes(query)||
-(customer.email||"").toLowerCase().includes(query)||
-(customer.uid||"").toLowerCase().includes(query)
+const filtered=customerCache.filter(c=>
+!queryText||
+(c.name||"").toLowerCase().includes(queryText)||
+(c.email||"").toLowerCase().includes(queryText)||
+(c.uid||"").toLowerCase().includes(queryText)
 );
 
 if(!filtered.length){
-list.textContent=query?"No matching customers on loaded pages.":"No customers found.";
+list.textContent=queryText?"No matching customers on loaded pages.":"No customers found.";
 return;
 }
-
-filtered.forEach(customer=>list.appendChild(createCustomerCard(customer)));
+filtered.forEach(c=>list.appendChild(createCustomerCard(c)));
 }
 
 async function loadCustomers(reset=false){
 if(!currentAdmin)return;
-
 if(reset){
 customerCache=[];
 customerPageToken=null;
 $("customerList").textContent="Loading customers...";
 $("loadMoreCustomersBtn").style.display="none";
 }
-
 $("customerMessage").textContent="Loading...";
-
 try{
 const result=await adminApi({
 action:"list",
 pageToken:customerPageToken
 });
-
 const incoming=result.customers||[];
 customerCache=reset?incoming:customerCache.concat(incoming);
 customerPageToken=result.nextPageToken||null;
-
 renderCustomerList();
 $("loadMoreCustomersBtn").style.display=customerPageToken?"inline-block":"none";
 $("customerMessage").textContent=customerCache.length+" customer(s) loaded.";
-
-}catch(error){
-$("customerMessage").textContent="Customer loading error: "+error.message;
+}catch(e){
+$("customerMessage").textContent="Customer loading error: "+e.message;
 $("customerList").textContent="Could not load customers.";
 }
 }
 
 $("refreshCustomersBtn").onclick=()=>loadCustomers(true);
 $("loadMoreCustomersBtn").onclick=()=>loadCustomers(false);
-
 $("customerSearch").addEventListener("input",()=>{
 clearTimeout(customerSearchTimer);
 customerSearchTimer=setTimeout(renderCustomerList,200);
 });
-// CUSTOMER DETAILS
-$("closeCustomerDetailsBtn").addEventListener("click",()=>{
-  $("customerDetails").style.display="none";
-});
+/* SUPER ADMIN SECURITY VERIFICATION */
 
-async function viewCustomer(uid){
+import {
+  EmailAuthProvider,
+  reauthenticateWithCredential
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+async function verifySuperAdmin(){
+  if(!currentAdmin || !currentAdmin.email){
+    throw new Error("Super Admin login required.");
+  }
+
+  const password=prompt("Security Verification: Enter your Super Admin password.");
+
+  if(!password){
+    throw new Error("Security verification cancelled.");
+  }
+
+  const credential=EmailAuthProvider.credential(
+    currentAdmin.email,
+    password
+  );
+
+  await reauthenticateWithCredential(currentAdmin,credential);
+  await currentAdmin.getIdToken(true);
+
+  $("securityStatus").textContent=
+    "Verified: Super Admin password confirmed.";
+}
+
+/* CUSTOMER DETAILS */
+
+$("closeCustomerDetailsBtn").onclick=()=>{
+  $("customerDetails").style.display="none";
+  selectedCustomerUid=null;
+};
+
+async function viewCustomerDetails(uid){
+  if(!uid)return;
+
+  selectedCustomerUid=uid;
+  const content=$("customerDetailsContent");
+  content.textContent="Loading customer details...";
+  $("customerDetails").style.display="block";
+
   try{
     const result=await adminApi({
       action:"getCustomer",
       uid
     });
 
-    if(!result || !result.customer){
-      throw new Error(result?.error || "Customer details not found");
+    if(!result.customer){
+      throw new Error("Customer details not found.");
     }
 
     const customer=result.customer;
-    const content=$("customerDetailsContent");
-    content.innerHTML="";
+    content.replaceChildren();
 
-    addDetailRow(content,"Name",customer.name || "-");
-    addDetailRow(content,"Email",customer.email || "-");
-    addDetailRow(content,"UID",uid);
-    addDetailRow(content,"Credits",customer.balance ?? 0);
-    addDetailRow(content,"Status",customer.blocked ? "Blocked" : "Active");
+    const profile=document.createElement("div");
+    profile.className="detail-box";
 
-    $("customerDetails").style.display="block";
+    const heading=document.createElement("h3");
+    heading.textContent="Customer Profile";
+    profile.appendChild(heading);
+
+    addDetailRow(profile,"Name",customer.name);
+    addDetailRow(profile,"Email",customer.email);
+    addDetailRow(profile,"Phone",customer.phone);
+    addDetailRow(profile,"UID",customer.uid);
+    addDetailRow(profile,"Credits",customer.balance);
+    addDetailRow(
+      profile,
+      "Status",
+      customer.disabled || customer.blocked ? "Blocked":"Active"
+    );
+
+    content.appendChild(profile);
+
+    const ordersHeading=document.createElement("h3");
+    ordersHeading.textContent="Order History";
+    content.appendChild(ordersHeading);
+
+    const orders=result.orders||[];
+
+    if(!orders.length){
+      const empty=document.createElement("p");
+      empty.textContent="No orders found.";
+      content.appendChild(empty);
+    }
+
+    orders.forEach(order=>{
+      const item=document.createElement("div");
+      item.className="history-item";
+
+      const title=document.createElement("strong");
+      title.textContent=order.productName||"Product Order";
+
+      const info=document.createElement("p");
+      info.textContent=
+        "Order ID: "+order.id+
+        " | Amount: "+order.amount+
+        " | Status: "+order.status;
+
+      const date=document.createElement("p");
+      date.textContent="Date: "+(order.createdAt||"-");
+
+      item.append(title,info,date);
+      content.appendChild(item);
+    });
+
+    const transactionHeading=document.createElement("h3");
+    transactionHeading.textContent="Wallet Transaction History";
+    content.appendChild(transactionHeading);
+
+    const transactions=result.transactions||[];
+
+    if(!transactions.length){
+      const empty=document.createElement("p");
+      empty.textContent="No wallet transactions found.";
+      content.appendChild(empty);
+    }
+
+    transactions.forEach(transaction=>{
+      const item=document.createElement("div");
+      item.className="history-item";
+
+      const title=document.createElement("strong");
+      title.textContent=String(transaction.type||"Transaction").toUpperCase();
+
+      const info=document.createElement("p");
+      info.textContent=
+        "Amount: "+transaction.amount+
+        " | Credits: "+transaction.credits+
+        " | Status: "+transaction.status;
+
+      const reason=document.createElement("p");
+      reason.textContent="Reason: "+(transaction.reason||"-");
+
+      const date=document.createElement("p");
+      date.textContent="Date: "+(transaction.createdAt||"-");
+
+      item.append(title,info,reason,date);
+      content.appendChild(item);
+    });
+
+    const refresh=document.createElement("button");
+    refresh.textContent="Refresh Customer Details";
+    refresh.onclick=()=>viewCustomerDetails(uid);
+    content.appendChild(refresh);
+
   }catch(error){
-    alert(error.message || "Customer details load failed");
+    content.textContent="Details error: "+error.message;
   }
 }
 
-// CUSTOMER CREDIT UPDATE
-async function updateCustomerCredits(uid){
-  const amount=Number(prompt("Enter credits amount (+ add / - deduct):"));
+/* ADD / DEDUCT CREDITS */
 
-  if(!Number.isFinite(amount) || amount===0){
-    alert("Valid amount enter madi");
+async function updateCustomerCredits(uid,operation){
+  if(!uid)return;
+
+  const amount=Number(
+    prompt(
+      operation==="add"
+      ? "Enter credits to ADD:"
+      : "Enter credits to DEDUCT:"
+    )
+  );
+
+  if(!Number.isSafeInteger(amount)||amount<=0){
+    alert("Enter a valid positive whole number.");
     return;
   }
 
-  if(!confirm(`${amount>0?"Add":"Deduct"} ${Math.abs(amount)} credits?`)){
+  const reason=prompt(
+    "Enter reason for this wallet adjustment:"
+  );
+
+  if(!reason || reason.trim().length<3){
+    alert("Please enter a reason (minimum 3 characters).");
+    return;
+  }
+
+  if(!confirm(
+    (operation==="add"?"ADD ":"DEDUCT ")+
+    amount+" credits for this customer?"
+  )){
     return;
   }
 
   try{
+    await verifySuperAdmin();
+
+    const signedAmount=operation==="add"?amount:-amount;
+
     const result=await adminApi({
       action:"updateCredits",
       uid,
-      amount
+      amount:signedAmount,
+      reason:reason.trim()
     });
 
-    if(!result || result.success!==true){
-      throw new Error(result?.error || "Credit update failed");
+    if(result.success!==true){
+      throw new Error(result.message||"Credit update failed.");
     }
 
-    alert("Credits updated successfully");
-    renderCustomerList();
+    alert(
+      "Credits updated successfully.\n"+
+      "Old Balance: "+result.oldBalance+
+      "\nNew Balance: "+result.newBalance
+    );
+
+    await loadCustomers(true);
+
+    if(selectedCustomerUid===uid){
+      await viewCustomerDetails(uid);
+    }
+
+    await loadAdminAudit();
+
   }catch(error){
-    alert(error.message || "Credit update failed");
+    alert("Credit update failed: "+error.message);
   }
 }
 
-// CUSTOMER BLOCK / UNBLOCK
-async function toggleCustomerBlock(uid,blocked){
-  const action=blocked ? "unblockCustomer" : "blockCustomer";
+/* BLOCK / UNBLOCK */
 
-  if(!confirm(blocked ? "Unblock this customer?" : "Block this customer?")){
-    return;
-  }
+async function changeCustomerBlock(uid,blocked,button){
+  if(!uid)return;
+
+  const action=blocked?"BLOCK":"UNBLOCK";
+
+  if(!confirm(action+" this customer?"))return;
 
   try{
+    await verifySuperAdmin();
+
+    if(button){
+      button.disabled=true;
+      button.textContent="Processing...";
+    }
+
     const result=await adminApi({
-      action,
+      action:blocked?"blockCustomer":"unblockCustomer",
       uid
     });
 
-    if(!result || result.success!==true){
-      throw new Error(result?.error || "Customer status update failed");
+    if(result.success!==true){
+      throw new Error(result.message||"Customer status update failed.");
     }
 
-    alert(blocked ? "Customer unblocked" : "Customer blocked");
-    renderCustomerList();
+    alert(blocked?"Customer blocked successfully.":"Customer unblocked successfully.");
+
+    await loadCustomers(true);
+
+    if(selectedCustomerUid===uid){
+      await viewCustomerDetails(uid);
+    }
+
+    await loadAdminAudit();
+
   }catch(error){
-    alert(error.message || "Customer status update failed");
+    alert("Customer status update failed: "+error.message);
+  }finally{
+    if(button){
+      button.disabled=false;
+      button.textContent=blocked?"Unblock":"Block";
+    }
   }
 }
 
-// ORDER HELPERS
+/* ADMIN AUDIT RECORDS */
+
+async function loadAdminAudit(){
+  if(!currentAdmin)return;
+
+  $("auditMessage").textContent="Loading audit records...";
+  $("adminAuditList").replaceChildren();
+
+  try{
+    const result=await adminApi({
+      action:"audit"
+    });
+
+    const records=result.records||[];
+
+    if(!records.length){
+      $("adminAuditList").textContent="No audit records found.";
+      $("auditMessage").textContent="";
+      return;
+    }
+
+    records.forEach(record=>{
+      const item=document.createElement("div");
+      item.className="audit-item";
+
+      const title=document.createElement("strong");
+      title.textContent=
+        String(record.operation||record.action||"Admin Action").toUpperCase();
+
+      const details=document.createElement("p");
+      details.textContent=
+        "Customer UID: "+(record.customerUid||"-")+
+        " | Admin UID: "+(record.adminUid||"-");
+
+      const amount=document.createElement("p");
+      amount.textContent=
+        "Amount: "+(record.amount??"-")+
+        " | Old Balance: "+(record.oldBalance??"-")+
+        " | New Balance: "+(record.newBalance??"-");
+
+      const reason=document.createElement("p");
+      reason.textContent="Reason: "+(record.reason||"-");
+
+      const date=document.createElement("p");
+      date.textContent="Date: "+(record.createdAt||"-");
+
+      item.append(title,details,amount,reason,date);
+      $("adminAuditList").appendChild(item);
+    });
+
+    $("auditMessage").textContent=records.length+" audit record(s).";
+
+  }catch(error){
+    $("auditMessage").textContent=
+      "Audit records unavailable: "+error.message;
+    $("adminAuditList").textContent=
+      "The API must support the audit action before records can be displayed.";
+  }
+}
+
+$("refreshAuditBtn").onclick=loadAdminAudit;
+
+/* ORDER HELPERS */
+
 function orderMillis(value){
-  if(!value) return 0;
-  if(typeof value.toMillis==="function") return value.toMillis();
-  if(typeof value.seconds==="number") return value.seconds*1000;
+  if(!value)return 0;
+  if(typeof value.toMillis==="function")return value.toMillis();
+  if(typeof value.seconds==="number")return value.seconds*1000;
 
   const date=new Date(value);
-  return Number.isNaN(date.getTime()) ? 0 : date.getTime();
+  return Number.isNaN(date.getTime())?0:date.getTime();
 }
 
 function formatOrderDate(value){
   const ms=orderMillis(value);
-  if(!ms) return "-";
-
+  if(!ms)return "-";
   return new Date(ms).toLocaleString("en-IN",{
     dateStyle:"medium",
     timeStyle:"short"
@@ -945,7 +1112,7 @@ function formatOrderDate(value){
 
 function orderRemaining(order){
   const end=orderMillis(order.completesAt);
-  if(!end) return 0;
+  if(!end)return 0;
   return Math.max(0,end-Date.now());
 }
 
@@ -956,148 +1123,160 @@ function formatRemaining(ms){
   const seconds=total%60;
 
   return [hours,minutes,seconds]
-    .map(value=>String(value).padStart(2,"0"))
+    .map(v=>String(v).padStart(2,"0"))
     .join(":");
 }
 
 function orderIsCompleted(order){
-  return String(order.status || "").toLowerCase()==="completed";
+  return String(order.status||"").toLowerCase()==="completed";
 }
 
 function orderIsFailed(order){
-  return String(order.status || "").toLowerCase()==="failed";
+  return String(order.status||"").toLowerCase()==="failed";
 }
 
 function getOrderColumn(order){
-  if(orderIsCompleted(order)) return "ordersCompleted";
-  if(orderIsFailed(order)) return "ordersExpired";
+  if(orderIsCompleted(order))return "ordersCompleted";
+  if(orderIsFailed(order))return "ordersExpired";
 
   const remaining=orderRemaining(order);
 
-  if(remaining<=0) return "ordersExpired";
-  if(remaining<=10*60*1000) return "orders10";
-  if(remaining<=20*60*1000) return "orders20";
-  if(remaining<=40*60*1000) return "orders40";
+  if(remaining<=0)return "ordersExpired";
+  if(remaining<=10*60*1000)return "orders10";
+  if(remaining<=20*60*1000)return "orders20";
+  if(remaining<=40*60*1000)return "orders40";
 
   return "orders60";
 }
 
 function createOrderCard(order){
   const card=document.createElement("div");
-  card.className="order-card";
-
-  const id=order.id || order.orderId || "-";
-  const status=String(order.status || "pending").toUpperCase();
-  const remaining=orderRemaining(order);
+  card.className="order";
 
   const title=document.createElement("h3");
-  title.textContent=order.productName || order.name || "Product Order";
+  title.textContent=order.productName||order.name||"Product Order";
 
   const details=document.createElement("div");
-  details.className="order-details";
 
   const fields=[
-    ["Order ID",id],
-    ["Customer",order.customerName || order.name || "-"],
-    ["Email",order.email || "-"],
-    ["Amount",`${order.amount ?? order.price ?? 0} Credits`],
-    ["Credit Out",`${order.creditOut ?? order.creditsOut ?? 0} Credits`],
+    ["Order ID",order.id||"-"],
+    ["Customer",order.customerName||order.name||"-"],
+    ["Email",order.email||"-"],
+    ["Amount",order.amount??order.price??0],
+    ["Credit Out",order.creditOut??order.creditsOut??0],
     ["Date",formatOrderDate(order.createdAt)],
-    ["Status",status]
+    ["Status",String(order.status||"pending").toUpperCase()]
   ];
 
   fields.forEach(([label,value])=>{
     const line=document.createElement("p");
-    const strong=document.createElement("strong");
-    strong.textContent=label+": ";
-    line.append(strong,document.createTextNode(String(value)));
+    line.textContent=label+": "+value;
     details.appendChild(line);
   });
 
-  if(!orderIsCompleted(order) && !orderIsFailed(order)){
+  const remaining=orderRemaining(order);
+
+  if(!orderIsCompleted(order)&&!orderIsFailed(order)){
     const timer=document.createElement("p");
-    timer.className="order-timer";
+    timer.className="timer";
     timer.textContent=remaining>0
-      ? "Time Left: "+formatRemaining(remaining)
-      : "Time Over";
+      ?"Time Left: "+formatRemaining(remaining)
+      :"Time Over";
     details.appendChild(timer);
 
     const completeBtn=document.createElement("button");
-    completeBtn.className="primary-btn";
     completeBtn.textContent="Complete Order";
-    completeBtn.addEventListener("click",()=>{
-      completeOrder(id,completeBtn);
-    });
+    completeBtn.onclick=()=>completeOrder(order.id,completeBtn);
     details.appendChild(completeBtn);
+  }
+
+  const bank=liveBankProfiles[order.uid||order.customerUid||""];
+
+  if(bank){
+    const bankBox=document.createElement("div");
+    bankBox.className="bank-section";
+
+    const heading=document.createElement("strong");
+    heading.textContent="Customer Bank / UPI Details";
+    bankBox.appendChild(heading);
+
+    [
+      ["Account Holder",bank.accountHolderName],
+      ["Bank",bank.bankName],
+      ["Account Number",bank.accountNumber],
+      ["IFSC",bank.ifsc],
+      ["UPI ID",bank.upiId||bank.Provider],
+      ["Telegram",bank.telegramUsername]
+    ].forEach(([label,value])=>{
+      if(value){
+        const p=document.createElement("p");
+        p.textContent=label+": "+value;
+        bankBox.appendChild(p);
+      }
+    });
+
+    details.appendChild(bankBox);
   }
 
   card.append(title,details);
   return card;
 }
 
-// RENDER ORDERS
+/* RENDER ORDERS */
+
 function renderOrders(){
   const columns=[
-    "orders10",
-    "orders20",
-    "orders40",
-    "orders60",
-    "ordersExpired",
-    "ordersCompleted"
+    "orders10","orders20","orders40","orders60",
+    "ordersExpired","ordersCompleted"
   ];
 
-  columns.forEach(id=>{
-    const element=$(id);
-    if(element) element.innerHTML="";
-  });
+  columns.forEach(id=>$(id).replaceChildren());
 
   const counts={
-    orders10:0,
-    orders20:0,
-    orders40:0,
-    orders60:0,
-    ordersExpired:0,
-    ordersCompleted:0
+    orders10:0,orders20:0,orders40:0,orders60:0,
+    ordersExpired:0,ordersCompleted:0
   };
 
   allOrders.forEach(order=>{
     const column=getOrderColumn(order);
-    const target=$(column);
-
-    if(target){
-      target.appendChild(createOrderCard(order));
-      counts[column]++;
-    }
+    $(column).appendChild(createOrderCard(order));
+    counts[column]++;
   });
 
-  $("count10").textContent=counts.orders10;
-  $("count20").textContent=counts.orders20;
-  $("count40").textContent=counts.orders40;
-  $("count60").textContent=counts.orders60;
-  $("countExpired").textContent=counts.ordersExpired;
-  $("countCompleted").textContent=counts.ordersCompleted;
+  Object.entries(counts).forEach(([id,count])=>{
+    const countId={
+      orders10:"count10",
+      orders20:"count20",
+      orders40:"count40",
+      orders60:"count60",
+      ordersExpired:"countExpired",
+      ordersCompleted:"countCompleted"
+    }[id];
+
+    $(countId).textContent=count+" Orders";
+  });
 
   $("ordersLiveStatus").textContent=
-    `Live orders: ${allOrders.length}`;
+    "Live orders: "+allOrders.length;
 }
 
-// LOAD ORDERS
+/* ORDER LISTENERS */
+
 function stopOrderListeners(){
   if(ordersUnsubscribe){
     ordersUnsubscribe();
     ordersUnsubscribe=null;
   }
-
   if(bankProfilesUnsubscribe){
     bankProfilesUnsubscribe();
     bankProfilesUnsubscribe=null;
   }
-
   allOrders=[];
   liveBankProfiles={};
 }
 
 function startOrderListeners(){
+  if(!currentAdmin)return;
   stopOrderListeners();
 
   $("ordersMessage").textContent="Loading orders...";
@@ -1109,12 +1288,10 @@ function startOrderListeners(){
         id:item.id,
         ...item.data()
       }));
-
       renderOrders();
       $("ordersMessage").textContent="";
     },
     error=>{
-      console.error("Orders listener:",error);
       $("ordersMessage").textContent=
         "Orders load failed: "+error.message;
     }
@@ -1124,28 +1301,25 @@ function startOrderListeners(){
     collection(db,"payoutProfiles"),
     snapshot=>{
       liveBankProfiles={};
-
       snapshot.docs.forEach(item=>{
         liveBankProfiles[item.id]=item.data();
       });
+      renderOrders();
     },
-    error=>{
-      console.error("Bank profiles listener:",error);
-    }
+    error=>console.error("Bank profiles:",error)
   );
 }
 
-// COMPLETE ORDER
+/* COMPLETE ORDER */
+
 async function completeOrder(orderId,button){
-  if(!confirm("Complete this order?")){
-    return;
-  }
+  if(!confirm("Complete this order?"))return;
 
   button.disabled=true;
   button.textContent="Processing...";
 
   try{
-    const result=await fetch(ORDERS_API,{
+    const response=await fetch(ORDERS_API,{
       method:"POST",
       headers:{
         "Content-Type":"application/json",
@@ -1157,46 +1331,42 @@ async function completeOrder(orderId,button){
       })
     });
 
-    const data=await result.json();
+    const result=await response.json();
 
-    if(!result.ok || data.success!==true){
-      throw new Error(data.error || "Order completion failed");
+    if(!response.ok||result.success!==true){
+      throw new Error(result.message||result.error||"Order completion failed.");
     }
 
-    alert("Order completed successfully");
+    alert("Order completed successfully.");
   }catch(error){
-    alert(error.message || "Order completion failed");
+    alert(error.message);
   }finally{
     button.disabled=false;
     button.textContent="Complete Order";
   }
 }
 
-// REFRESH ORDERS
-$("refreshOrdersBtn").addEventListener("click",()=>{
-  if(currentAdmin){
-    startOrderListeners();
-  }
-});
+$("refreshOrdersBtn").onclick=()=>{
+  if(currentAdmin)startOrderListeners();
+};
 
-// TIMER REFRESH
+/* TIMER REFRESH */
+
 setInterval(()=>{
-  if(allOrders.length){
-    renderOrders();
-  }
+  if(allOrders.length)renderOrders();
 },1000);
 
-// NOTIFICATIONS
-$("enableNotificationsBtn").addEventListener("click",async()=>{
+/* NOTIFICATIONS */
+
+$("enableNotificationsBtn").onclick=async()=>{
   try{
     if(!messaging){
-      throw new Error("Firebase Messaging not supported in this browser");
+      throw new Error("Firebase Messaging not supported.");
     }
 
     const permission=await Notification.requestPermission();
-
     if(permission!=="granted"){
-      throw new Error("Notification permission denied");
+      throw new Error("Notification permission denied.");
     }
 
     const registration=await navigator.serviceWorker.register(
@@ -1208,9 +1378,7 @@ $("enableNotificationsBtn").addEventListener("click",async()=>{
       serviceWorkerRegistration:registration
     });
 
-    if(!token){
-      throw new Error("Notification token not received");
-    }
+    if(!token)throw new Error("Notification token not received.");
 
     const response=await fetch(NOTIFICATION_TOKEN_API,{
       method:"POST",
@@ -1223,31 +1391,30 @@ $("enableNotificationsBtn").addEventListener("click",async()=>{
 
     const result=await response.json();
 
-    if(!response.ok || result.success!==true){
-      throw new Error(result.error || "Token save failed");
+    if(!response.ok||result.success!==true){
+      throw new Error(result.message||result.error||"Token save failed.");
     }
 
     $("notificationStatus").textContent=
-      "Notifications enabled successfully";
+      "Notifications enabled successfully.";
+    alert("Notifications enabled.");
 
-    alert("Notifications enabled");
   }catch(error){
-    console.error(error);
     $("notificationStatus").textContent=error.message;
     alert(error.message);
   }
-});
+};
 
 if(messaging){
   onMessage(messaging,payload=>{
-    const title=payload.notification?.title || "SHURAKSHA LIFE";
-    const body=payload.notification?.body || "New notification";
-
+    const title=payload.notification?.title||"SHURAKSHA LIFE";
+    const body=payload.notification?.body||"New notification";
     $("notificationStatus").textContent=title+": "+body;
   });
 }
 
-// INITIAL SETUP
+/* INITIAL SETUP */
+
 $("ordersMessage").textContent="Login to view orders.";
 $("notificationStatus").textContent="Notifications not enabled.";
 
