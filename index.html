@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -67,32 +66,16 @@ hr{border:0;border-top:1px solid #edf0f4;margin:12px 0}
 .depositPreview{background:#eef6ff;border:1px solid #dce8f5;border-radius:12px;padding:14px;margin:12px 0}
 .depositPreview strong{font-size:25px;color:#16834a;display:block;margin-top:8px}
 .bankRequired{background:#fff3dc;border:1px solid #f0d49c;color:#76530b;padding:12px;border-radius:9px;font-size:13px;margin:12px 0}
-
 .legal-footer{background:#fff;padding:18px 12px;text-align:center;border-top:1px solid #e1e6ed;margin-top:20px}
 .legal-footer a{display:inline-block;color:#1768b5;text-decoration:none;font-size:12px;font-weight:bold;padding:7px}
-
-/* RBI AND SEBI FOOTER IMAGES */
-.footer-images{
-display:flex;
-justify-content:center;
-align-items:center;
-gap:16px;
-padding:5px 0 10px;
-}
-.footer-images img{
-width:38px;
-height:32px;
-object-fit:contain;
-display:block;
-}
-
+.footer-images{display:flex;justify-content:center;align-items:center;gap:16px;padding:5px 0 10px}
+.footer-images img{width:38px;height:32px;object-fit:contain;display:block}
 #legalPages{display:none;max-width:700px;margin:20px auto;padding:14px}
 .legal-content{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0001;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
 .legal-content h2{color:#102b49}
 .legal-content h3{color:#1768b5}
 .legal-content a{color:#1768b5}
 .legal-back{margin-bottom:15px}
-
 @media(max-width:360px){
 .top-support-links{gap:4px;padding:7px 5px}
 .top-support-links a{font-size:10px;gap:3px;padding:8px 2px}
@@ -110,12 +93,10 @@ SHURAKSHA LIFE
 
 <div class="top-support-links">
 <a href="https://t.me/+RF-lY0qX5VlmOTBl" target="_blank" rel="noopener noreferrer">
-<span class="link-icon">✈️</span>
-<span>Suraksha Life Group</span>
+<span class="link-icon">✈️</span><span>Suraksha Life Group</span>
 </a>
 <a href="https://t.me/withdrawsuport" target="_blank" rel="noopener noreferrer">
-<span class="link-icon">💬</span>
-<span>Withdraw Support</span>
+<span class="link-icon">💬</span><span>Withdraw Support</span>
 </a>
 </div>
 
@@ -123,16 +104,12 @@ SHURAKSHA LIFE
 <div class="authbox">
 <h2>Welcome to SHURAKSHA LIFE</h2>
 <p class="muted">Create an account or login to continue.</p>
-
 <label>Your Name</label>
 <input id="signupName" placeholder="Enter your name">
-
 <label>Email Address</label>
 <input id="authEmail" type="email" placeholder="Enter email">
-
 <label>Password</label>
 <input id="authPassword" type="password" placeholder="Enter password">
-
 <button type="button" id="loginBtn">LOGIN</button>
 <button type="button" onclick="signupUser()" style="background:#16834a">CREATE ACCOUNT</button>
 <p id="authMessage" class="muted"></p>
@@ -141,115 +118,80 @@ SHURAKSHA LIFE
 
 <div id="appArea">
 <main>
-
 <section id="home" class="page active">
-
 <div class="wallet">
 MY CREDITS WALLET
 <strong id="walletBalance">0 Credits</strong>
 <small id="walletStatus">Your available credits balance</small>
 <button class="depositBtn" onclick="openCredits()">＋ DEPOSIT CREDITS</button>
 </div>
-
 <h2>Company Products</h2>
-<div id="homeProducts" class="grid">
-<p class="muted">Loading products...</p>
-</div>
-
+<div id="homeProducts" class="grid"><p class="muted">Loading products...</p></div>
 <div class="notice">
 Select a product and press BUY PRODUCT to place an order using your available wallet credits. Deposits are added only after successful payment confirmation.
 </div>
-
 <div id="creditsArea" class="item">
 <button class="smallbtn" onclick="closeCredits()">← Back</button>
 <h2>DEPOSIT CREDITS</h2>
 <p class="muted">Enter the amount you want to deposit.</p>
-
 <label>Deposit Amount (₹)</label>
 <input id="customDepositAmount" type="number" inputmode="numeric" min="100" max="50000" step="1" placeholder="Minimum ₹100" oninput="calculateDepositCredits()">
-
 <div class="depositPreview">
 <span class="muted">YOU WILL RECEIVE</span>
 <strong id="customCreditPreview">0 Credits</strong>
 <p class="muted">Conversion: ₹1 = 1 Credit</p>
 </div>
-
 <label>Your Full Name</label>
 <input id="depositName" maxlength="80" placeholder="Enter your full name">
-
 <label>10 Digit Mobile Number</label>
 <input id="depositPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter mobile number">
-
 <button id="customDepositButton" class="buy" onclick="startCustomDeposit()">CONTINUE TO PAYMENT</button>
 <p id="depositMessage" class="muted"></p>
-
-<div class="notice">
-Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after successful payment confirmation.
+<div class="notice">Minimum deposit ₹100. Maximum deposit ₹50,000. Credits are added only after successful payment confirmation.</div>
 </div>
-</div>
-
 </section>
 
 <section id="history" class="page">
 <h2>My History</h2>
 <p class="muted">Your product orders and credit purchase records.</p>
-
 <div class="historyTabs">
 <button id="productHistoryBtn" class="active" onclick="showHistory('products')">Product Orders</button>
 <button id="creditHistoryBtn" onclick="showHistory('credits')">Credit Purchases</button>
 </div>
-
 <div id="historyList"><p class="muted">Loading history...</p></div>
 </section>
 
 <section id="bank" class="page">
 <h2>My Bank / UPI Details</h2>
-
 <div class="notice">
 Enter your own bank details, UPI ID and Telegram username. These details are saved for company records and can be viewed by Super Admin. Telegram username is mandatory for withdrawal-related contact. This form does not transfer money. Never enter your UPI PIN, OTP or password.
 </div>
-
 <div class="bankRequired" id="bankRequiredNotice" style="display:none">
 Bank details are required before you can purchase a product. Please complete and save the form below.
 </div>
-
 <div class="item">
 <h3>Bank Account Details</h3>
-
 <label>Account Holder Name</label>
 <input id="bankHolder" maxlength="100" placeholder="Enter account holder name">
-
 <label>Bank Name</label>
 <input id="bankName" maxlength="100" placeholder="Enter bank name">
-
 <label>Account Number</label>
 <input id="bankAccount" inputmode="numeric" maxlength="34" placeholder="Enter account number">
-
 <label>IFSC Code</label>
 <input id="bankIFSC" maxlength="11" placeholder="Example: SBIN0001234" style="text-transform:uppercase">
-
 <hr>
-
 <h3>Select Your UPI App</h3>
 <label class="radioOption"><input type="radio" name="upiProvider" value="Paytm Business UPI">Paytm Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="PhonePe Business UPI">PhonePe Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="Google Pay Business UPI">Google Pay Business UPI</label>
 <label class="radioOption"><input type="radio" name="upiProvider" value="BharatPe Business UPI">BharatPe Business UPI</label>
-
 <label>Your UPI ID</label>
 <input id="bankUPI" maxlength="100" placeholder="example@upi">
-
 <hr>
-
 <h3>Telegram Profile Details</h3>
-
 <label>Telegram Username / Profile ID *</label>
 <input id="telegramUsername" type="text" maxlength="33" placeholder="@yourusername" autocomplete="off" required>
-
-<p class="muted">
-Enter your Telegram username starting with @. This field is mandatory.
-</p>
-
+<p class="muted">Enter your Telegram username starting with @. This field is mandatory.</p>
 <button id="saveBankButton" class="buy" onclick="saveBankDetails()">SAVE BANK / UPI DETAILS</button>
 <p id="bankMessage" class="muted">Your details are not loaded yet.</p>
 </div>
@@ -257,12 +199,10 @@ Enter your Telegram username starting with @. This field is mandatory.
 
 <section id="profile" class="page">
 <h2>My Profile</h2>
-
 <div class="item">
 <b id="memberEmail">Customer Account</b>
 <p class="muted">Signed in to SHURAKSHA LIFE</p>
 </div>
-
 <button class="menu" onclick="openDetail('personal')">Personal Details　›</button>
 <button class="menu" onclick="openDetail('kyc')">KYC Verification　›</button>
 <button class="menu" onclick="openDetail('government')">Government Registration & Approval　›</button>
@@ -271,13 +211,11 @@ Enter your Telegram username starting with @. This field is mandatory.
 <button class="menu" onclick="openDetail('settings')">Settings　›</button>
 <button class="menu" onclick="openDetail('support')">Contact Support　›</button>
 <button class="menu" onclick="openDetail('logout')">Logout　›</button>
-
 <div id="detail" class="item" style="display:none">
 <button class="smallbtn" onclick="backProfile()">← Back</button>
 <div id="detailContent"></div>
 </div>
 </section>
-
 </main>
 
 <nav>
@@ -287,23 +225,18 @@ Enter your Telegram username starting with @. This field is mandatory.
 <button onclick="tab('profile',this)"><span>👤</span>Profile</button>
 </nav>
 </div>
-</body>
-</html>
+
 <!-- FOOTER WITH RBI AND SEBI IMAGES -->
-
 <div class="legal-footer" id="legalFooter">
-
 <div class="footer-images">
 <img src="/rbi.png.jpg" alt="RBI">
 <img src="/sebi.png.jpg" alt="SEBI">
 </div>
-
 <a href="#" onclick="openLegalPage('about');return false;">About Us</a>
 <a href="#" onclick="openLegalPage('contact');return false;">Contact Us</a>
 <a href="#" onclick="openLegalPage('privacy');return false;">Privacy Policy</a>
 <a href="#" onclick="openLegalPage('terms');return false;">Terms & Conditions</a>
 <a href="#" onclick="openLegalPage('refund');return false;">Refund & Cancellation Policy</a>
-
 </div>
 
 <div id="legalPages">
@@ -427,11 +360,7 @@ const el=id=>document.getElementById(id);
 
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 }
 
@@ -466,7 +395,6 @@ return '<span class="status">PENDING</span>';
 window.loginUser=async function(){
 const message=el("authMessage");
 const button=el("loginBtn");
-
 const email=el("authEmail").value.trim();
 const password=el("authPassword").value;
 
@@ -491,13 +419,8 @@ button.textContent="LOGIN";
 }
 };
 
-/* LOGIN BUTTON DIRECT CONNECTION */
-
 const loginButton=document.getElementById("loginBtn");
-
-if(loginButton){
-loginButton.addEventListener("click",window.loginUser);
-}
+if(loginButton)loginButton.addEventListener("click",window.loginUser);
 
 /* CREATE ACCOUNT */
 
@@ -506,20 +429,9 @@ const name=el("signupName").value.trim();
 const email=el("authEmail").value.trim();
 const password=el("authPassword").value;
 
-if(!name){
-el("authMessage").textContent="Please enter your name.";
-return;
-}
-
-if(!email){
-el("authMessage").textContent="Please enter your email address.";
-return;
-}
-
-if(password.length<6){
-el("authMessage").textContent="Password must be at least 6 characters.";
-return;
-}
+if(!name){el("authMessage").textContent="Please enter your name.";return;}
+if(!email){el("authMessage").textContent="Please enter your email address.";return;}
+if(password.length<6){el("authMessage").textContent="Password must be at least 6 characters.";return;}
 
 try{
 const result=await createUserWithEmailAndPassword(auth,email,password);
@@ -538,25 +450,17 @@ if(user){
 el("authScreen").style.display="none";
 el("appArea").style.display="block";
 el("memberEmail").textContent=user.email||"Customer";
-
 loadProducts();
 listenWallet();
 listenMyOrders();
 listenTransactions();
 loadBankDetails();
-
 }else{
 el("authScreen").style.display="block";
 el("appArea").style.display="none";
-
-[stopWallet,stopProducts,stopOrders,stopTransactions].forEach(fn=>{
-if(fn)fn();
-});
-
+[stopWallet,stopProducts,stopOrders,stopTransactions].forEach(fn=>{if(fn)fn();});
 stopWallet=stopProducts=stopOrders=stopTransactions=null;
-
 if(orderTimerInterval)clearInterval(orderTimerInterval);
-
 currentProducts=[];
 currentOrders=[];
 currentTransactions=[];
@@ -568,9 +472,7 @@ currentTransactions=[];
 async function checkBankDetails(user){
 const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
 if(!snap.exists())return false;
-
 const d=snap.data();
-
 return !!(
 d.accountHolderName &&
 d.bankName &&
@@ -592,10 +494,7 @@ const user=auth.currentUser;
 const message=el("bankMessage");
 const button=el("saveBankButton");
 
-if(!user){
-message.textContent="Please login first.";
-return;
-}
+if(!user){message.textContent="Please login first.";return;}
 
 const accountHolderName=el("bankHolder").value.trim();
 const bankName=el("bankName").value.trim();
@@ -603,39 +502,16 @@ const accountNumber=el("bankAccount").value.trim();
 const ifsc=el("bankIFSC").value.trim().toUpperCase();
 const rawUPI=el("bankUPI").value.trim();
 const telegramUsername=el("telegramUsername").value.trim();
-
 const selected=document.querySelector('input[name="upiProvider"]:checked');
 const provider=selected?selected.value:"";
 
-if(!accountHolderName||accountHolderName.length>100){
-message.textContent="Enter a valid account holder name.";
-return;
-}
-if(!bankName||bankName.length>100){
-message.textContent="Enter a valid bank name.";
-return;
-}
-if(!/^[0-9]{6,34}$/.test(accountNumber)){
-message.textContent="Account number must contain 6 to 34 digits.";
-return;
-}
-if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){
-message.textContent="Enter a valid 11-character IFSC code.";
-return;
-}
-if(rawUPI&&!provider){
-message.textContent="Please select your UPI app.";
-return;
-}
-if(provider&&!rawUPI){
-message.textContent="Please enter your UPI ID.";
-return;
-}
-if(rawUPI&&!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
-message.textContent="Enter a valid UPI ID.";
-return;
-}
-
+if(!accountHolderName||accountHolderName.length>100){message.textContent="Enter a valid account holder name.";return;}
+if(!bankName||bankName.length>100){message.textContent="Enter a valid bank name.";return;}
+if(!/^[0-9]{6,34}$/.test(accountNumber)){message.textContent="Account number must contain 6 to 34 digits.";return;}
+if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){message.textContent="Enter a valid 11-character IFSC code.";return;}
+if(rawUPI&&!provider){message.textContent="Please select your UPI app.";return;}
+if(provider&&!rawUPI){message.textContent="Please enter your UPI ID.";return;}
+if(rawUPI&&!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){message.textContent="Enter a valid UPI ID.";return;}
 if(!validTelegramUsername(telegramUsername)){
 message.textContent="Telegram username is mandatory. Enter a valid username starting with @.";
 el("telegramUsername").focus();
@@ -643,24 +519,16 @@ return;
 }
 
 const storedUPI=rawUPI?(provider+" | "+rawUPI):"";
-
 button.disabled=true;
 button.textContent="SAVING...";
 
 try{
 await setDoc(doc(db,"payoutProfiles",user.uid),{
-accountHolderName,
-bankName,
-accountNumber,
-ifsc,
-upiId:storedUPI,
-telegramUsername,
-updatedAt:serverTimestamp()
+accountHolderName,bankName,accountNumber,ifsc,
+upiId:storedUPI,telegramUsername,updatedAt:serverTimestamp()
 },{merge:true});
-
 message.textContent="Bank, UPI and Telegram details saved successfully.";
 el("bankRequiredNotice").style.display="none";
-
 }catch(e){
 console.error(e);
 message.textContent="Unable to save: "+e.message;
@@ -678,14 +546,12 @@ if(!user)return;
 
 try{
 const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
-
 if(!snap.exists()){
 el("bankMessage").textContent="No saved bank details. Please enter your details including Telegram username.";
 return;
 }
 
 const d=snap.data();
-
 el("bankHolder").value=d.accountHolderName||"";
 el("bankName").value=d.bankName||"";
 el("bankAccount").value=d.accountNumber||"";
@@ -694,7 +560,6 @@ el("telegramUsername").value=d.telegramUsername||"";
 
 const stored=d.upiId||"";
 const split=stored.indexOf(" | ");
-
 if(split>=0){
 const provider=stored.slice(0,split);
 el("bankUPI").value=stored.slice(split+3);
@@ -709,540 +574,979 @@ el("bankMessage").textContent="Please add your Telegram username and save your d
 }else{
 el("bankMessage").textContent="Saved details loaded. You can update them.";
 }
-
 }catch(e){
 console.error(e);
 el("bankMessage").textContent="Unable to load details: "+e.message;
 }
 }
-</script>
+<!-- FOOTER WITH RBI AND SEBI IMAGES -->
+<div class="legal-footer" id="legalFooter">
+
+  <div class="footer-images">
+    <img src="/rbi.png.jpg" alt="RBI">
+    <img src="/sebi.png.jpg" alt="SEBI">
+  </div>
+
+  <a href="#" onclick="openLegalPage('about');return false;">About Us</a>
+  <a href="#" onclick="openLegalPage('contact');return false;">Contact Us</a>
+  <a href="#" onclick="openLegalPage('privacy');return false;">Privacy Policy</a>
+  <a href="#" onclick="openLegalPage('terms');return false;">Terms & Conditions</a>
+  <a href="#" onclick="openLegalPage('refund');return false;">Refund & Cancellation Policy</a>
+
+</div>
+
+<div id="legalPages">
+  <button class="legal-back" onclick="closeLegalPage()">← Back to Website</button>
+
+  <div id="legal-about" class="legal-content legal-section">
+    <h2>About Us</h2>
+    <h3>Welcome to SHURAKSHA LIFE</h3>
+    <p>SHURAKSHA LIFE is an online platform designed to provide customers with access to our available products and related services.</p>
+    <p>Customers can create an account, view available products, purchase credits and place orders through our website.</p>
+    <p>Our aim is to provide a simple and user-friendly online experience with clear information about products, orders and transactions.</p>
+    <p>Website: SHURAKSHA LIFE</p>
+  </div>
+
+  <div id="legal-contact" class="legal-content legal-section" style="display:none">
+    <h2>Contact Us</h2>
+    <p>For questions, order-related assistance or website support, please contact our support team.</p>
+    <h3>Customer Support</h3>
+    <p>Telegram Support:</p>
+    <p><a href="https://t.me/withdrawsuport" target="_blank" rel="noopener noreferrer">Contact SHURAKSHA LIFE Support</a></p>
+    <p>Community Group:</p>
+    <p><a href="https://t.me/+RF-lY0qX5VlmOTBl" target="_blank" rel="noopener noreferrer">Join SHURAKSHA LIFE Group</a></p>
+    <p>Please include your registered email and order ID when contacting support. Never share your password, OTP or UPI PIN.</p>
+  </div>
+
+  <div id="legal-privacy" class="legal-content legal-section" style="display:none">
+    <h2>Privacy Policy</h2>
+    <p>SHURAKSHA LIFE respects customer privacy and handles information according to applicable requirements.</p>
+    <h3>Information We Collect</h3>
+    <p>We may collect information such as your name, email address, account details, transaction records, order details and information you voluntarily submit.</p>
+    <h3>How We Use Information</h3>
+    <p>Information may be used to create and manage customer accounts, process payments, manage orders, provide support and protect the website.</p>
+    <h3>Payments</h3>
+    <p>Payments may be processed through third-party payment service providers. Their own privacy policies and terms may also apply.</p>
+    <h3>Information Sharing</h3>
+    <p>We do not publish customer passwords or private account information. Information may be shared with service providers where necessary to operate the platform or when legally required.</p>
+    <h3>Security</h3>
+    <p>We use available security measures to protect customer information. However, no online system can guarantee absolute security.</p>
+    <h3>Contact</h3>
+    <p>For privacy-related questions, contact our customer support team through the Contact Us page.</p>
+  </div>
+
+  <div id="legal-terms" class="legal-content legal-section" style="display:none">
+    <h2>Terms & Conditions</h2>
+    <p>By accessing or using SHURAKSHA LIFE, you agree to these Terms & Conditions.</p>
+    <h3>Account</h3>
+    <p>Customers must provide accurate registration information and keep their login credentials confidential.</p>
+    <h3>Credits</h3>
+    <p>Credits displayed in a customer wallet are platform credits. Their use is subject to the applicable product and transaction rules displayed on the website.</p>
+    <h3>Orders</h3>
+    <p>Orders are subject to product availability, sufficient wallet balance and confirmation by the platform.</p>
+    <h3>Prohibited Use</h3>
+    <p>Customers must not misuse the website, attempt unauthorized access, submit false information or interfere with its operation.</p>
+    <h3>Changes</h3>
+    <p>We may update these terms when necessary. Updated terms will be published on this page.</p>
+    <h3>Contact</h3>
+    <p>For questions about these terms, contact customer support.</p>
+  </div>
+
+  <div id="legal-refund" class="legal-content legal-section" style="display:none">
+    <h2>Refund & Cancellation Policy</h2>
+    <h3>Credit Purchases</h3>
+    <p>Credits are added to a customer wallet only after successful payment confirmation from the payment provider.</p>
+    <h3>Failed Payments</h3>
+    <p>If a payment is debited but credits are not added, contact support with your transaction reference and payment details. The transaction will need to be checked.</p>
+    <h3>Product Orders</h3>
+    <p>Product orders are subject to availability and the order status displayed in your account. Contact support if you need assistance with an order.</p>
+    <h3>Refund Requests</h3>
+    <p>Refund requests will be reviewed based on the transaction status, order status and applicable terms. Approved refunds will be handled through the appropriate payment method or process.</p>
+    <h3>Cancellation</h3>
+    <p>Contact customer support as soon as possible if you want to request cancellation. A cancellation or refund is not guaranteed once an order has been processed or completed.</p>
+    <h3>Support</h3>
+    <p><a href="https://t.me/withdrawsuport" target="_blank" rel="noopener noreferrer">Contact Customer Support</a></p>
+  </div>
+</div>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,signOut,updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  getFirestore,collection,query,where,
+  onSnapshot,doc,getDoc,setDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const PAYMENT_API="https://autosell-demo.vercel.app/api/payin";
+const ORDERS_API="https://autosell-demo.vercel.app/api/orders";
+
+const firebaseConfig={
+  apiKey:"AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
+  authDomain:"shuraksha-life.firebaseapp.com",
+  projectId:"shuraksha-life",
+  storageBucket:"shuraksha-life.firebasestorage.app",
+  messagingSenderId:"162801541016",
+  appId:"1:162801541016:web:d0f632dd87fca85ec795ed",
+  measurementId:"G-WH5K4XLEKN"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+let stopWallet=null;
+let stopProducts=null;
+let stopOrders=null;
+let stopTransactions=null;
+let orderTimerInterval=null;
+
+let currentProducts=[];
+let currentOrders=[];
+let currentTransactions=[];
+let historyMode="products";
+
+const el=id=>document.getElementById(id);
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function millis(v){
+  if(!v)return null;
+  if(typeof v.toMillis==="function")return v.toMillis();
+  if(typeof v.seconds==="number")return v.seconds*1000;
+  if(typeof v==="string"){
+    const parsed=Date.parse(v);
+    return Number.isNaN(parsed)?null:parsed;
+  }
+  if(v instanceof Date)return v.getTime();
+  return null;
+}
+
+function dateText(v){
+  const n=millis(v);
+  return n?new Date(n).toLocaleString("en-IN"):"Time unavailable";
+}
+
+function statusHTML(status){
+  const s=String(status||"Pending").toLowerCase();
+  if(["completed","success","successful","paid"].includes(s))
+    return '<span class="status completed">COMPLETED</span>';
+  if(["failed","cancelled","rejected"].includes(s))
+    return '<span class="status failed">'+escapeHTML(s.toUpperCase())+'</span>';
+  return '<span class="status">PENDING</span>';
+}
+
+/* AUTH */
+
+window.loginUser=async function(){
+  const message=el("authMessage");
+  const button=el("loginBtn");
+
+  const email=el("authEmail").value.trim();
+  const password=el("authPassword").value;
+
+  if(!email||!password){
+    message.textContent="Please enter your email and password.";
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="LOGGING IN...";
+  message.textContent="Checking your account...";
+
+  try{
+    await signInWithEmailAndPassword(auth,email,password);
+    message.textContent="Login successful.";
+  }catch(e){
+    console.error("LOGIN ERROR:",e);
+    message.textContent=e.message||"Login failed. Please try again.";
+  }finally{
+    button.disabled=false;
+    button.textContent="LOGIN";
+  }
+};
+
+/* LOGIN BUTTON DIRECT CONNECTION */
+
+const loginButton=document.getElementById("loginBtn");
+
+if(loginButton){
+  loginButton.addEventListener("click",window.loginUser);
+}
+
+/* CREATE ACCOUNT */
+
+window.signupUser=async function(){
+  const name=el("signupName").value.trim();
+  const email=el("authEmail").value.trim();
+  const password=el("authPassword").value;
+
+  if(!name){
+    el("authMessage").textContent="Please enter your name.";
+    return;
+  }
+
+  if(!email){
+    el("authMessage").textContent="Please enter your email address.";
+    return;
+  }
+
+  if(password.length<6){
+    el("authMessage").textContent="Password must be at least 6 characters.";
+    return;
+  }
+
+  try{
+    const result=await createUserWithEmailAndPassword(auth,email,password);
+    await updateProfile(result.user,{displayName:name});
+    el("authMessage").textContent="Account created successfully.";
+  }catch(e){
+    console.error(e);
+    el("authMessage").textContent=e.message;
+  }
+};
+
+/* AUTH STATE */
+
+onAuthStateChanged(auth,user=>{
+  if(user){
+    el("authScreen").style.display="none";
+    el("appArea").style.display="block";
+    el("memberEmail").textContent=user.email||"Customer";
+
+    loadProducts();
+    listenWallet();
+    listenMyOrders();
+    listenTransactions();
+    loadBankDetails();
+
+  }else{
+    el("authScreen").style.display="block";
+    el("appArea").style.display="none";
+
+    [stopWallet,stopProducts,stopOrders,stopTransactions].forEach(fn=>{
+      if(fn)fn();
+    });
+
+    stopWallet=stopProducts=stopOrders=stopTransactions=null;
+
+    if(orderTimerInterval)clearInterval(orderTimerInterval);
+
+    currentProducts=[];
+    currentOrders=[];
+    currentTransactions=[];
+  }
+});
+
+/* BANK DETAILS CHECK */
+
+async function checkBankDetails(user){
+  const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
+  if(!snap.exists())return false;
+
+  const d=snap.data();
+
+  return !!(
+    d.accountHolderName &&
+    d.bankName &&
+    /^[0-9]{6,34}$/.test(String(d.accountNumber||"")) &&
+    /^[A-Z]{4}0[A-Z0-9]{6}$/.test(String(d.ifsc||"").toUpperCase())
+  );
+}
+
+/* TELEGRAM USERNAME VALIDATION */
+
+function validTelegramUsername(value){
+  return /^@[A-Za-z0-9_]{5,32}$/.test(String(value||"").trim());
+}
+
+/* BANK / UPI / TELEGRAM SAVE */
+
+window.saveBankDetails=async function(){
+  const user=auth.currentUser;
+  const message=el("bankMessage");
+  const button=el("saveBankButton");
+
+  if(!user){
+    message.textContent="Please login first.";
+    return;
+  }
+
+  const accountHolderName=el("bankHolder").value.trim();
+  const bankName=el("bankName").value.trim();
+  const accountNumber=el("bankAccount").value.trim();
+  const ifsc=el("bankIFSC").value.trim().toUpperCase();
+  const rawUPI=el("bankUPI").value.trim();
+  const telegramUsername=el("telegramUsername").value.trim();
+
+  const selected=document.querySelector('input[name="upiProvider"]:checked');
+  const provider=selected?selected.value:"";
+
+  if(!accountHolderName||accountHolderName.length>100){
+    message.textContent="Enter a valid account holder name.";
+    return;
+  }
+  if(!bankName||bankName.length>100){
+    message.textContent="Enter a valid bank name.";
+    return;
+  }
+  if(!/^[0-9]{6,34}$/.test(accountNumber)){
+    message.textContent="Account number must contain 6 to 34 digits.";
+    return;
+  }
+  if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){
+    message.textContent="Enter a valid 11-character IFSC code.";
+    return;
+  }
+  if(rawUPI&&!provider){
+    message.textContent="Please select your UPI app.";
+    return;
+  }
+  if(provider&&!rawUPI){
+    message.textContent="Please enter your UPI ID.";
+    return;
+  }
+  if(rawUPI&&!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(rawUPI)){
+    message.textContent="Enter a valid UPI ID.";
+    return;
+  }
+
+  if(!validTelegramUsername(telegramUsername)){
+    message.textContent="Telegram username is mandatory. Enter a valid username starting with @.";
+    el("telegramUsername").focus();
+    return;
+  }
+
+  const storedUPI=rawUPI?(provider+" | "+rawUPI):"";
+
+  button.disabled=true;
+  button.textContent="SAVING...";
+
+  try{
+    await setDoc(doc(db,"payoutProfiles",user.uid),{
+      accountHolderName,
+      bankName,
+      accountNumber,
+      ifsc,
+      upiId:storedUPI,
+      telegramUsername,
+      updatedAt:serverTimestamp()
+    },{merge:true});
+
+    message.textContent="Bank, UPI and Telegram details saved successfully.";
+    el("bankRequiredNotice").style.display="none";
+
+  }catch(e){
+    console.error(e);
+    message.textContent="Unable to save: "+e.message;
+  }finally{
+    button.disabled=false;
+    button.textContent="SAVE BANK / UPI DETAILS";
+  }
+};
+
+/* LOAD BANK / UPI / TELEGRAM DETAILS */
+
+async function loadBankDetails(){
+  const user=auth.currentUser;
+  if(!user)return;
+
+  try{
+    const snap=await getDoc(doc(db,"payoutProfiles",user.uid));
+
+    if(!snap.exists()){
+      el("bankMessage").textContent="No saved bank details. Please enter your details including Telegram username.";
+      return;
+    }
+
+    const d=snap.data();
+
+    el("bankHolder").value=d.accountHolderName||"";
+    el("bankName").value=d.bankName||"";
+    el("bankAccount").value=d.accountNumber||"";
+    el("bankIFSC").value=d.ifsc||"";
+    el("telegramUsername").value=d.telegramUsername||"";
+
+    const stored=d.upiId||"";
+    const split=stored.indexOf(" | ");
+
+    if(split>=0){
+      const provider=stored.slice(0,split);
+      el("bankUPI").value=stored.slice(split+3);
+      const radio=document.querySelector('input[name="upiProvider"][value="'+CSS.escape(provider)+'"]');
+      if(radio)radio.checked=true;
+    }else{
+      el("bankUPI").value=stored;
+    }
+
+    if(!validTelegramUsername(d.telegramUsername)){
+      el("bankMessage").textContent="Please add your Telegram username and save your details before withdrawal.";
+    }else{
+      el("bankMessage").textContent="Saved details loaded. You can update them.";
+    }
+
+  }catch(e){
+    console.error(e);
+    el("bankMessage").textContent="Unable to load details: "+e.message;
+  }
+}
 /* PRODUCTS */
 
-function loadProducts(){
-if(stopProducts)stopProducts();
+async function loadProducts(){
+  const container=el("productsList")||el("productsGrid");
+  if(!container)return;
 
-const q=query(collection(db,"products"),where("active","==",true));
+  if(stopProducts)stopProducts();
 
-stopProducts=onSnapshot(q,snap=>{
-currentProducts=[];
+  stopProducts=onSnapshot(
+    collection(db,"products"),
+    snapshot=>{
+      currentProducts=snapshot.docs
+        .map(d=>({id:d.id,...d.data()}))
+        .filter(p=>p.active!==false);
 
-snap.forEach(item=>{
-const d=item.data();
-
-if(typeof d.name==="string"&&Number.isSafeInteger(d.price)&&d.price>0&&Number.isSafeInteger(d.stock)&&d.stock>=0){
-const creditOut=d.creditOut??d.creditout??d.credit_out??d.creditsOut??0;
-currentProducts.push({
-id:item.id,
-name:d.name,
-price:d.price,
-creditOut:Number(creditOut),
-stock:d.stock
-});
+      renderProducts();
+    },
+    error=>{
+      console.error("PRODUCT ERROR:",error);
+      container.innerHTML="<p>Unable to load products. Please refresh.</p>";
+    }
+  );
 }
-});
-
-renderProducts();
-
-},e=>{
-console.error(e);
-el("homeProducts").innerHTML='<div class="empty">Unable to load products: '+escapeHTML(e.message)+'</div>';
-});
-}
-
-/* PRODUCT DISPLAY */
 
 function renderProducts(){
-if(!currentProducts.length){
-el("homeProducts").innerHTML='<div class="empty">No active products available.</div>';
-return;
+  const container=el("productsList")||el("productsGrid");
+  if(!container)return;
+
+  if(!currentProducts.length){
+    container.innerHTML="<p>No products available right now.</p>";
+    return;
+  }
+
+  container.innerHTML=currentProducts.map(p=>{
+    const price=Number(p.price||0);
+    const stock=Number(p.stock||0);
+    const creditOut=Number(
+      p.creditOut??p.creditout??p.credit_out??p.creditsOut??0
+    );
+
+    return `
+      <div class="product-card">
+        <img src="/trading-graph.webp.png"
+             alt="Product"
+             class="product-image">
+
+        <h3>${escapeHTML(p.name||"Product")}</h3>
+
+        <p>Price: <b>${price.toLocaleString("en-IN")} Credits</b></p>
+
+        <p>Credit Out:
+          <b>${creditOut.toLocaleString("en-IN")} Credits</b>
+        </p>
+
+        <p>Completion: Within 1 hour</p>
+
+        <p>Available Stock: ${stock}</p>
+
+        <button
+          onclick="buyProduct('${escapeHTML(p.id)}')"
+          ${stock<=0?"disabled":""}>
+          ${stock<=0?"OUT OF STOCK":"BUY NOW"}
+        </button>
+      </div>
+    `;
+  }).join("");
 }
 
-el("homeProducts").innerHTML=currentProducts.map(p=>{
-const sold=p.stock<=0;
+/* BUY PRODUCT */
 
-return `
-<div class="card">
-<div class="photo">
-<img src="/trading-graph.webp.png" alt="Trading Graph" loading="lazy">
-</div>
-<div class="name">${escapeHTML(p.name)}</div>
-<div class="info">${sold?"Out of stock":"Available stock: "+p.stock.toLocaleString("en-IN")}</div>
-<div class="price">${p.price.toLocaleString("en-IN")} Credits</div>
-<div class="creditOut">${p.creditOut.toLocaleString("en-IN")} Credits</div>
-<div class="creditOutTime">Within 1 hour</div>
-<button class="buy" ${sold?"disabled":""} onclick="buyProduct('${escapeHTML(p.id)}',this)">
-${sold?"OUT OF STOCK":"BUY PRODUCT"}
-</button>
-</div>`;
-}).join("");
-}
+window.buyProduct=async function(productId){
+  const user=auth.currentUser;
+  if(!user){
+    alert("Please login first.");
+    return;
+  }
 
-/* PRODUCT ORDER - BANK DETAILS REQUIRED */
+  const product=currentProducts.find(p=>p.id===productId);
+  if(!product){
+    alert("Product not found. Please refresh.");
+    return;
+  }
 
-window.buyProduct=async function(productId,button){
-const user=auth.currentUser;
+  const price=Number(product.price||0);
 
-if(!user){
-alert("Please login first.");
-return;
-}
+  if(price<=0){
+    alert("Invalid product price.");
+    return;
+  }
 
-const p=currentProducts.find(x=>x.id===productId);
+  if(Number(product.stock||0)<=0){
+    alert("This product is out of stock.");
+    return;
+  }
 
-if(!p){
-alert("Product unavailable. Refresh and try again.");
-return;
-}
+  try{
+    const bankReady=await checkBankDetails(user);
 
-button.disabled=true;
-button.textContent="CHECKING BANK DETAILS...";
+    if(!bankReady){
+      alert("Please complete your bank details before buying.");
+      if(el("bankRequiredNotice")){
+        el("bankRequiredNotice").style.display="block";
+      }
+      if(typeof window.tab==="function")window.tab("bank");
+      return;
+    }
 
-try{
-let bankReady=false;
+    const walletSnap=await getDoc(doc(db,"wallets",user.uid));
+    const balance=walletSnap.exists()
+      ?Number(walletSnap.data().balance||0):0;
 
-try{
-bankReady=await checkBankDetails(user);
-}catch(error){
-throw new Error("Unable to verify bank details. Please try again.");
-}
+    if(balance<price){
+      alert("Insufficient credits. Please add credits to your wallet.");
+      if(typeof window.openCredits==="function")window.openCredits();
+      return;
+    }
 
-if(!bankReady){
-el("bankRequiredNotice").style.display="block";
-alert("Before buying your first product, please complete and save your Bank Account Details.");
-tab("bank",document.querySelectorAll("nav button")[2]);
-el("bankMessage").textContent="Bank details are required before purchasing a product.";
-el("bank").scrollIntoView({behavior:"smooth"});
-return;
-}
+    if(!confirm("Confirm purchase of "+product.name+" for "+price+" Credits?")){
+      return;
+    }
 
-if(!confirm("Buy "+p.name+" for "+p.price.toLocaleString("en-IN")+" Credits?")){
-return;
-}
+    const response=await fetch(ORDERS_API,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        action:"create",
+        productId:productId
+      })
+    });
 
-button.textContent="PLACING ORDER...";
+    const result=await response.json();
 
-const token=await user.getIdToken();
+    if(!response.ok||result.success===false){
+      throw new Error(result.message||"Order could not be created.");
+    }
 
-const response=await fetch(ORDERS_API,{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer "+token
-},
-body:JSON.stringify({
-action:"create",
-productId
-})
-});
+    alert("Buy request submitted successfully. Check your Sell History for order status.");
 
-const responseText=await response.text();
-let result;
+    if(typeof window.tab==="function")window.tab("history");
 
-try{
-result=JSON.parse(responseText);
-}catch{
-throw new Error("Invalid server response. Check Vercel API logs.");
-}
-
-if(!response.ok||!result.success){
-throw new Error(result.message||"Unable to place order.");
-}
-
-alert(
-"Order placed successfully!\n"+
-"Product: "+(result.order?.productName||p.name)+"\n"+
-"Order ID: "+(result.order?.orderId||"Created")+
-"\nYour countdown has started."
-);
-
-tab("history",document.querySelectorAll("nav button")[1]);
-showHistory("products");
-
-}catch(e){
-console.error("ORDER ERROR:",e);
-alert(e.message||"Order failed.");
-}finally{
-button.disabled=false;
-button.textContent="BUY PRODUCT";
-}
+  }catch(error){
+    console.error("BUY ERROR:",error);
+    alert(error.message||"Unable to process purchase. Please try again.");
+  }
 };
 
-/* WALLET */
+/* WALLET LISTENER */
 
 function listenWallet(){
-const user=auth.currentUser;
-if(!user)return;
-if(stopWallet)stopWallet();
+  const user=auth.currentUser;
+  if(!user)return;
 
-stopWallet=onSnapshot(doc(db,"wallets",user.uid),snap=>{
-const balance=snap.exists()?Number(snap.data().balance||0):0;
-el("walletBalance").textContent=balance.toLocaleString("en-IN")+" Credits";
-el("walletStatus").textContent="Your available credits balance";
-},e=>{
-console.error(e);
-el("walletStatus").textContent="Wallet error: "+e.message;
-});
+  if(stopWallet)stopWallet();
+
+  stopWallet=onSnapshot(
+    doc(db,"wallets",user.uid),
+    snapshot=>{
+      const balance=snapshot.exists()
+        ?Number(snapshot.data().balance||0):0;
+
+      const formatted=balance.toLocaleString("en-IN");
+
+      [
+        "walletBalance",
+        "balance",
+        "creditBalance"
+      ].forEach(id=>{
+        if(el(id))el(id).textContent=formatted;
+      });
+    },
+    error=>console.error("WALLET ERROR:",error)
+  );
 }
 
-/* ORDERS - HISTORY PAGE ONLY */
+/* CUSTOMER ORDERS */
 
 function listenMyOrders(){
-const user=auth.currentUser;
-if(!user)return;
-if(stopOrders)stopOrders();
+  const user=auth.currentUser;
+  if(!user)return;
 
-const q=query(collection(db,"orders"),where("customerId","==",user.uid));
+  if(stopOrders)stopOrders();
 
-stopOrders=onSnapshot(q,snap=>{
-currentOrders=[];
+  const q=query(
+    collection(db,"orders"),
+    where("uid","==",user.uid)
+  );
 
-snap.forEach(item=>currentOrders.push({id:item.id,...item.data()}));
+  stopOrders=onSnapshot(
+    q,
+    snapshot=>{
+      currentOrders=snapshot.docs
+        .map(d=>({id:d.id,...d.data()}))
+        .sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
 
-currentOrders.sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
-
-renderHistory();
-renderOrderTimers();
-
-},e=>{
-console.error("ORDER HISTORY ERROR:",e);
-el("historyList").innerHTML='<div class="empty">Unable to load product history: '+escapeHTML(e.message)+'</div>';
-});
-
-if(orderTimerInterval)clearInterval(orderTimerInterval);
-orderTimerInterval=setInterval(renderOrderTimers,1000);
+      renderOrders();
+      renderHistory();
+    },
+    error=>{
+      console.error("ORDERS ERROR:",error);
+      const target=el("ordersList")||el("historyList");
+      if(target)target.innerHTML="<p>Unable to load orders.</p>";
+    }
+  );
 }
 
-/* COUNTDOWN */
+/* ORDER CARD */
 
-function countdown(ms){
-if(ms<=0)return "00:00:00";
-const t=Math.floor(ms/1000);
-return [Math.floor(t/3600),Math.floor((t%3600)/60),t%60].map(x=>String(x).padStart(2,"0")).join(":");
+function renderOrders(){
+  const container=el("ordersList");
+  if(!container)return;
+
+  if(!currentOrders.length){
+    container.innerHTML="<p>No orders found.</p>";
+    return;
+  }
+
+  container.innerHTML=currentOrders.map(order=>{
+    const status=String(order.status||"pending").toLowerCase();
+    const amount=Number(order.amount||order.price||0);
+    const creditOut=Number(
+      order.creditOut??order.creditout??order.credit_out??order.creditsOut??0
+    );
+
+    const created=dateText(order.createdAt);
+
+    return `
+      <div class="order-card">
+        <h3>${escapeHTML(order.productName||order.name||"Product")}</h3>
+
+        <p>Order ID: ${escapeHTML(order.id)}</p>
+        <p>Amount: ${amount.toLocaleString("en-IN")} Credits</p>
+        <p>Credit Out: ${creditOut.toLocaleString("en-IN")} Credits</p>
+        <p>Date & Time: ${escapeHTML(created)}</p>
+        <p>${statusHTML(status)}</p>
+
+        ${
+          status==="pending"
+          ?"<p>Order completion requires Admin approval.</p>"
+          :""
+        }
+      </div>
+    `;
+  }).join("");
 }
 
-function orderCard(o){
-const completed=String(o.status||"").toLowerCase()==="completed";
-const end=millis(o.completesAt);
-const remaining=end===null?null:end-Date.now();
-const timer=end===null?"Timer unavailable":remaining>0?countdown(remaining):"01 Hour Completed - Waiting for Admin";
-
-const rawCreditOut=o.creditOut??o.creditout??o.credit_out??o.creditsOut??null;
-const creditOut=rawCreditOut===null?"Not recorded":Number(rawCreditOut).toLocaleString("en-IN")+" Credits";
-
-return `
-<div class="historyItem">
-<b>${escapeHTML(o.productName||"Product Order")}</b>
-<p class="orderMeta">Order ID: ${escapeHTML(o.id)}</p>
-<p><b>Amount:</b> ${Number(o.amount||0).toLocaleString("en-IN")} Credits</p>
-<p><b>Credit Out:</b> ${escapeHTML(creditOut)}</p>
-<p><b>Date & Time:</b> ${escapeHTML(dateText(o.createdAt))}</p>
-${statusHTML(o.status)}
-${completed?'<p class="muted">Your order has been completed by Admin.</p>':`
-<div class="orderTimer ${remaining!==null&&remaining<=0?"finished":""}" data-order-timer="${escapeHTML(o.id)}">${escapeHTML(timer)}</div>
-<p class="muted">Order completion requires Admin approval.</p>`}
-</div>`;
-}
-
-function renderOrderTimers(){
-currentOrders.forEach(o=>{
-if(String(o.status||"").toLowerCase()==="completed")return;
-
-const node=document.querySelector('[data-order-timer="'+CSS.escape(o.id)+'"]');
-if(!node)return;
-
-const end=millis(o.completesAt);
-
-if(end===null){
-node.textContent="Timer unavailable";
-return;
-}
-
-const remain=end-Date.now();
-node.textContent=remain>0?countdown(remain):"01 Hour Completed - Waiting for Admin";
-node.classList.toggle("finished",remain<=0);
-});
-}
-
-/* DEPOSIT */
-
-window.calculateDepositCredits=function(){
-const input=el("customDepositAmount");
-const amount=Number(input.value);
-
-if(input.value.trim()===""||!Number.isSafeInteger(amount)||amount<100||amount>50000){
-el("customCreditPreview").textContent="0 Credits";
-return;
-}
-
-el("customCreditPreview").textContent=amount.toLocaleString("en-IN")+" Credits";
-};
-
-window.openCredits=function(){
-el("creditsArea").style.display="block";
-const user=auth.currentUser;
-if(user)el("depositName").value=user.displayName||"";
-el("creditsArea").scrollIntoView({behavior:"smooth"});
-};
-
-window.closeCredits=function(){
-el("creditsArea").style.display="none";
-};
-
-window.startCustomDeposit=async function(){
-const user=auth.currentUser;
-const button=el("customDepositButton");
-const message=el("depositMessage");
-
-if(!user){
-message.textContent="Please login first.";
-return;
-}
-
-const rawAmount=el("customDepositAmount").value.trim();
-const amount=Number(rawAmount);
-const name=el("depositName").value.trim();
-const phone=el("depositPhone").value.replace(/\D/g,"");
-
-if(rawAmount===""||!Number.isSafeInteger(amount)||amount<100||amount>50000){
-message.textContent="Enter an amount between ₹100 and ₹50,000.";
-return;
-}
-
-if(!name||name.length<2||name.length>80){
-message.textContent="Enter a valid full name.";
-return;
-}
-
-if(!/^[6-9][0-9]{9}$/.test(phone)){
-message.textContent="Enter a valid 10 digit Indian mobile number.";
-return;
-}
-
-button.disabled=true;
-button.textContent="PLEASE WAIT...";
-message.textContent="Connecting to payment server...";
-
-try{
-const token=await user.getIdToken();
-
-const response=await fetch(PAYMENT_API,{
-method:"POST",
-mode:"cors",
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer "+token
-},
-body:JSON.stringify({
-amount:amount,
-payinName:name,
-payinPhone:phone
-})
-});
-
-const responseText=await response.text();
-let result;
-
-try{
-result=JSON.parse(responseText);
-}catch{
-console.error("PAYMENT SERVER RESPONSE:",responseText);
-throw new Error("Server returned an invalid response. Check Vercel Logs.");
-}
-
-if(!response.ok||!result.success){
-throw new Error(result.message||"Payment creation failed.");
-}
-
-if(typeof result.cashierUrl!=="string"||!/^https:\/\//i.test(result.cashierUrl)){
-throw new Error("Invalid payment gateway URL received.");
-}
-
-message.textContent="Opening secure payment gateway...";
-window.location.assign(result.cashierUrl);
-
-}catch(error){
-console.error("CUSTOM DEPOSIT ERROR:",error);
-
-message.textContent=error.message==="Failed to fetch"
-?"Cannot connect to payment server. Check API URL, Vercel deployment and CORS settings."
-:error.message||"Payment creation failed.";
-
-button.disabled=false;
-button.textContent="CONTINUE TO PAYMENT";
-}
-};
-
-/* CREDIT HISTORY */
+/* CREDIT TRANSACTION HISTORY */
 
 function listenTransactions(){
-const user=auth.currentUser;
-if(!user)return;
-if(stopTransactions)stopTransactions();
+  const user=auth.currentUser;
+  if(!user)return;
 
-const q=query(collection(db,"creditTransactions"),where("uid","==",user.uid));
+  if(stopTransactions)stopTransactions();
 
-stopTransactions=onSnapshot(q,snap=>{
-currentTransactions=[];
+  const q=query(
+    collection(db,"transactions"),
+    where("uid","==",user.uid)
+  );
 
-snap.forEach(item=>currentTransactions.push({id:item.id,...item.data()}));
+  stopTransactions=onSnapshot(
+    q,
+    snapshot=>{
+      currentTransactions=snapshot.docs
+        .map(d=>({id:d.id,...d.data()}))
+        .sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
 
-currentTransactions.sort((a,b)=>(millis(b.createdAt)||0)-(millis(a.createdAt)||0));
-
-renderHistory();
-
-},e=>{
-console.error("Credit history error:",e);
-
-if(historyMode==="credits"){
-el("historyList").innerHTML='<div class="empty">Unable to load credit history: '+escapeHTML(e.message)+'</div>';
+      renderHistory();
+    },
+    error=>{
+      console.error("TRANSACTION HISTORY ERROR:",error);
+    }
+  );
 }
-});
-}
 
-window.showHistory=function(mode){
-historyMode=mode;
-el("productHistoryBtn").classList.toggle("active",mode==="products");
-el("creditHistoryBtn").classList.toggle("active",mode==="credits");
-renderHistory();
+/* HISTORY DISPLAY */
+
+window.showHistory= function(type){
+  historyMode=type==="credits"?"credits":"products";
+  renderHistory();
 };
 
 function renderHistory(){
-if(!el("historyList"))return;
+  const container=el("historyList");
+  if(!container)return;
 
-if(historyMode==="products"){
-if(!currentOrders.length){
-el("historyList").innerHTML='<div class="empty">No product purchase history yet.</div>';
-return;
+  if(historyMode==="credits"){
+    if(!currentTransactions.length){
+      container.innerHTML="<p>No credit transactions found.</p>";
+      return;
+    }
+
+    container.innerHTML=currentTransactions.map(t=>{
+      const amount=Number(t.amount||0);
+
+      return `
+        <div class="order-card">
+          <h3>${escapeHTML(t.type||"Credit Transaction")}</h3>
+          <p>Amount: ${amount.toLocaleString("en-IN")} Credits</p>
+          <p>Date & Time: ${escapeHTML(dateText(t.createdAt))}</p>
+          <p>${statusHTML(t.status||"completed")}</p>
+        </div>
+      `;
+    }).join("");
+
+    return;
+  }
+
+  if(!currentOrders.length){
+    container.innerHTML="<p>No sell history found.</p>";
+    return;
+  }
+
+  container.innerHTML=currentOrders.map(order=>{
+    const amount=Number(order.amount||order.price||0);
+    const creditOut=Number(
+      order.creditOut??order.creditout??order.credit_out??order.creditsOut??0
+    );
+
+    return `
+      <div class="order-card">
+        <h3>${escapeHTML(order.productName||order.name||"Product")}</h3>
+        <p>Order ID: ${escapeHTML(order.id)}</p>
+        <p>Amount: ${amount.toLocaleString("en-IN")} Credits</p>
+        <p>Credit Out: ${creditOut.toLocaleString("en-IN")} Credits</p>
+        <p>Date & Time: ${escapeHTML(dateText(order.createdAt))}</p>
+        <p>${statusHTML(order.status)}</p>
+      </div>
+    `;
+  }).join("");
 }
 
-el("historyList").innerHTML=currentOrders.map(orderCard).join("");
-renderOrderTimers();
+/* CUSTOM DEPOSIT */
 
-}else{
-if(!currentTransactions.length){
-el("historyList").innerHTML='<div class="empty">No credit purchase history yet.</div>';
-return;
-}
+window.openCredits=function(){
+  const section=el("depositSection");
+  if(section){
+    section.style.display="block";
+    section.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+};
 
-el("historyList").innerHTML=currentTransactions.map(t=>`
-<div class="historyItem">
-<b>Credit Purchase</b>
-<p><b>Transaction ID:</b> ${escapeHTML(t.id)}</p>
-<p><b>Amount:</b> ₹${Number(t.amount||0).toLocaleString("en-IN")}</p>
-<p><b>Credits:</b> ${Number(t.credits||0).toLocaleString("en-IN")}</p>
-<p><b>Date & Time:</b> ${escapeHTML(dateText(t.createdAt))}</p>
-${statusHTML(t.status)}
-</div>`).join("");
-}
-}
+/* ₹1 = 1 CREDIT */
+
+window.calculateDepositCredits=function(){
+  const amount=Number(el("depositAmount")?.value||0);
+  const credits=Math.floor(amount);
+
+  if(el("depositCredits")){
+    el("depositCredits").textContent=
+      credits.toLocaleString("en-IN")+" Credits";
+  }
+};
+
+/* START CUSTOM DEPOSIT */
+
+window.startCustomDeposit=async function(){
+  const user=auth.currentUser;
+
+  if(!user){
+    alert("Please login first.");
+    return;
+  }
+
+  const amount=Number(el("depositAmount")?.value||0);
+  const name=el("depositName")?.value.trim()||"";
+  const phone=el("depositPhone")?.value.trim()||"";
+
+  if(!Number.isFinite(amount)||amount<100||amount>50000){
+    alert("Minimum deposit ₹100 and maximum deposit ₹50,000.");
+    return;
+  }
+
+  if(!name){
+    alert("Please enter your deposit name.");
+    return;
+  }
+
+  if(!/^[0-9]{10}$/.test(phone)){
+    alert("Please enter a valid 10-digit phone number.");
+    return;
+  }
+
+  const button=el("depositButton");
+  if(button){
+    button.disabled=true;
+    button.textContent="PROCESSING...";
+  }
+
+  try{
+    const response=await fetch(PAYMENT_API,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        amount:amount,
+        name:name,
+        phone:phone,
+        email:user.email
+      })
+    });
+
+    const result=await response.json();
+
+    if(!response.ok||result.success===false){
+      throw new Error(result.message||"Payment request failed.");
+    }
+
+    const paymentURL=
+      result.payment_url||
+      result.paymentUrl||
+      result.redirect_url||
+      result.url||
+      result.data?.payment_url||
+      result.data?.url;
+
+    if(!paymentURL){
+      throw new Error("Payment link was not returned by the payment server.");
+    }
+
+    window.location.href=paymentURL;
+
+  }catch(error){
+    console.error("DEPOSIT ERROR:",error);
+    alert(error.message||"Unable to connect to payment server.");
+  }finally{
+    if(button){
+      button.disabled=false;
+      button.textContent="ADD CREDITS";
+    }
+  }
+};
 
 /* NAVIGATION */
 
-window.tab=function(id,button){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-el(id).classList.add("active");
+window.tab=function(name){
+  const sections=[
+    "home",
+    "history",
+    "bank",
+    "profile"
+  ];
 
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-if(button)button.classList.add("active");
+  sections.forEach(section=>{
+    const page=el(section+"Page");
+    if(page)page.style.display=section===name?"block":"none";
+  });
 
-if(id==="bank")loadBankDetails();
-if(id==="history")renderHistory();
+  document.querySelectorAll(".nav-btn").forEach(btn=>{
+    btn.classList.toggle(
+      "active",
+      btn.dataset.tab===name
+    );
+  });
+
+  if(name==="history")renderHistory();
+
+  if(name==="bank")loadBankDetails();
+
+  if(name==="profile"){
+    const user=auth.currentUser;
+    if(user){
+      if(el("profileEmail"))el("profileEmail").textContent=user.email||"";
+      if(el("profileName"))el("profileName").textContent=user.displayName||"Customer";
+    }
+  }
 };
 
 /* PROFILE */
 
-window.openDetail=function(type){
-if(type==="logout"){
-logout();
-return;
-}
+window.showProfile=function(){
+  const user=auth.currentUser;
+  if(!user)return;
 
-document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="none");
+  if(el("profileName")){
+    el("profileName").textContent=user.displayName||"Customer";
+  }
 
-el("detail").style.display="block";
+  if(el("profileEmail")){
+    el("profileEmail").textContent=user.email||"";
+  }
 
-let html="";
-
-if(type==="personal"){
-html="<h3>Personal Details</h3><p>"+escapeHTML(auth.currentUser?.displayName||"Name not provided")+"</p><p>"+escapeHTML(auth.currentUser?.email||"")+"</p>";
-}
-
-if(type==="kyc"){
-html="<h3>KYC Verification</h3><p>KYC verification is not currently enabled. Do not share Aadhaar or PAN details here.</p>";
-}
-
-if(type==="government"){
-html="<h3>Government Registration & Approval</h3><p>Only genuine verified registrations and approvals can be displayed.</p>";
-}
-
-if(type==="referral"){
-html="<h3>Referral / Invite</h3><p>Referral service is not currently connected.</p>";
-}
-
-if(type==="team"){
-html="<h3>My Team</h3><p class='muted'>Member records are not currently connected.</p>";
-}
-
-if(type==="settings"){
-html="<h3>Settings</h3><p>Account email: "+escapeHTML(auth.currentUser?.email||"")+"</p>";
-}
-
-if(type==="support"){
-html="<h3>Contact Support</h3><p>Customer support details are available through our Telegram support link.</p><p><a href='https://t.me/withdrawsuport' target='_blank' rel='noopener noreferrer'>Open Support</a></p>";
-}
-
-el("detailContent").innerHTML=html;
-};
-
-window.backProfile=function(){
-el("detail").style.display="none";
-document.querySelectorAll("#profile > .menu").forEach(x=>x.style.display="block");
+  window.tab("profile");
 };
 
 /* LOGOUT */
 
-window.logout=async function(){
-try{
-await signOut(auth);
-}catch(e){
-alert(e.message);
-}
+window.logoutUser=async function(){
+  if(!confirm("Are you sure you want to logout?"))return;
+
+  try{
+    await signOut(auth);
+    window.location.reload();
+  }catch(error){
+    console.error("LOGOUT ERROR:",error);
+    alert("Unable to logout. Please try again.");
+  }
 };
 
-/* FIVE PUBLIC PAGE NAVIGATION */
+/* LEGAL PAGES */
 
 window.openLegalPage=function(page){
-el("authScreen").style.display="none";
-el("appArea").style.display="none";
-el("legalFooter").style.display="none";
-el("legalPages").style.display="block";
+  const footer=el("legalFooter");
+  const pages=el("legalPages");
+  const appArea=el("appArea");
 
-document.querySelectorAll(".legal-section").forEach(section=>{
-section.style.display="none";
-});
+  if(appArea)appArea.style.display="none";
+  if(footer)footer.style.display="none";
+  if(pages)pages.style.display="block";
 
-const selected=el("legal-"+page);
+  document.querySelectorAll(".legal-content").forEach(section=>{
+    section.style.display="none";
+  });
 
-if(selected){
-selected.style.display="block";
-window.scrollTo({top:0,behavior:"smooth"});
-}else{
-closeLegalPage();
-}
+  const selected=el("legal-"+page);
+  if(selected)selected.style.display="block";
+
+  window.scrollTo({top:0,behavior:"smooth"});
 };
 
 window.closeLegalPage=function(){
-el("legalPages").style.display="none";
-el("legalFooter").style.display="block";
+  if(el("legalPages"))el("legalPages").style.display="none";
 
-if(auth.currentUser){
-el("appArea").style.display="block";
-}else{
-el("authScreen").style.display="block";
+  if(el("authScreen")&&auth.currentUser===null){
+    el("authScreen").style.display="block";
+  }
+
+  if(el("appArea")&&auth.currentUser){
+    el("appArea").style.display="block";
+  }
+
+  if(el("legalFooter"))el("legalFooter").style.display="block";
+
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+
+/* DEPOSIT AMOUNT LISTENER */
+
+if(el("depositAmount")){
+  el("depositAmount").addEventListener(
+    "input",
+    window.calculateDepositCredits
+  );
 }
 
-window.scrollTo({top:0,behavior:"smooth"});
-};
+/* FINAL SCRIPT CLOSING */
 
 </script>
 </body>
