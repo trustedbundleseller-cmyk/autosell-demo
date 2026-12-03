@@ -4,12 +4,16 @@ const admin = require("firebase-admin");
 function getDB() {
   if (!admin.apps.length) {
     const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-    if (!raw) throw new Error("Firebase service account missing");
+
+    if (!raw) {
+      throw new Error("Firebase service account missing");
+    }
 
     admin.initializeApp({
       credential: admin.credential.cert(JSON.parse(raw))
     });
   }
+
   return admin.firestore();
 }
 
@@ -19,9 +23,16 @@ function send(res, status, data) {
 
 function dateISO(value) {
   if (!value) return null;
+
   if (typeof value.toDate === "function") {
     return value.toDate().toISOString();
   }
+
+  if (typeof value === "string") {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  }
+
   return null;
 }
 
@@ -46,7 +57,9 @@ module.exports = async (req, res) => {
     "Content-Type, Authorization"
   );
 
-  if (req.method === "OPTIONS") return res.status(200).end();
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
 
   if (req.method !== "POST") {
     return send(res, 405, {
@@ -89,21 +102,57 @@ module.exports = async (req, res) => {
     }
 
     let body = req.body || {};
-    if (typeof body === "string") body = JSON.parse(body);
 
-    const { action } = body;
+    if (typeof body === "string") {
+      body = JSON.parse(body);
+    }
+
+    let action = body.action;
+
+    // COMPATIBILITY WITH ADMIN HTML
+
+    if (action === "getCustomer") {
+      body.customerUid = body.uid;
+      action = "details";
+    }
+
+    if (action === "updateCredits") {
+      const signedAmount = Number(body.amount);
+
+      body.customerUid = body.uid;
+      body.operation = signedAmount > 0 ? "add" : "deduct";
+      body.amount = Math.abs(signedAmount);
+      body.reason =
+        body.reason || "Super Admin manual credit adjustment";
+
+      action = "adjustCredits";
+    }
+
+    if (
+      action === "blockCustomer" ||
+      action === "unblockCustomer"
+    ) {
+      body.customerUid = body.uid;
+      body.blocked = action === "blockCustomer";
+      action = "setBlocked";
+    }
 
     // CUSTOMER LIST
+
     if (action === "list") {
       const pageToken = body.pageToken || undefined;
 
-      const result = await admin.auth().listUsers(1000, pageToken);
+      const result = await admin.auth().listUsers(
+        1000,
+        pageToken
+      );
+
       const walletSnap = await db.collection("wallets").get();
 
       const wallets = {};
 
-      walletSnap.forEach(doc => {
-        wallets[doc.id] = Number(doc.data().balance || 0);
+      walletSnap.forEach(item => {
+        wallets[item.id] = Number(item.data().balance || 0);
       });
 
       const customers = result.users.map(user => ({
@@ -125,8 +174,11 @@ module.exports = async (req, res) => {
     }
 
     // CUSTOMER DETAILS + HISTORY
+
     if (action === "details") {
-      const customerUid = String(body.customerUid || "").trim();
+      const customerUid = String(
+        body.customerUid || ""
+      ).trim();
 
       if (!customerUid) {
         return send(res, 400, {
@@ -150,35 +202,37 @@ module.exports = async (req, res) => {
           .limit(200).get()
       ]);
 
-      const orders = ordersSnap.docs.map(doc => {
-        const d = doc.data();
+      const orders = ordersSnap.docs.map(item => {
+        const d = item.data();
 
         return {
-          id: doc.id,
-          productName: d.productName || "Product",
-          amount: Number(d.amount || 0),
+          id: item.id,
+          productName: d.productName || d.name || "Product",
+          amount: Number(d.amount ?? d.price ?? 0),
           credits: Number(d.credits || 0),
-
-          // CREDIT OUT
-          creditOut: Number.isSafeInteger(d.creditOut)
-            ? d.creditOut
-            : null,
-
+          creditOut: Number(
+            d.creditOut ??
+            d.creditout ??
+            d.credit_out ??
+            d.creditsOut ??
+            0
+          ),
           status: d.status || "Unknown",
           createdAt: dateISO(d.createdAt),
           completedAt: dateISO(d.completedAt)
         };
       });
 
-      const transactions = transactionsSnap.docs.map(doc => {
-        const d = doc.data();
+      const transactions = transactionsSnap.docs.map(item => {
+        const d = item.data();
 
         return {
-          id: doc.id,
+          id: item.id,
           type: d.type || "unknown",
           amount: Number(d.amount || 0),
           credits: Number(d.credits || 0),
           status: d.status || "Unknown",
+          reason: d.reason || "",
           utr: d.utr || "",
           createdAt: dateISO(d.createdAt),
           adminUid: d.adminUid || ""
@@ -186,12 +240,18 @@ module.exports = async (req, res) => {
       });
 
       orders.sort((a, b) =>
-        new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+        new Date(b.createdAt || 0) -
+        new Date(a.createdAt || 0)
       );
 
       transactions.sort((a, b) =>
-        new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+        new Date(b.createdAt || 0) -
+        new Date(a.createdAt || 0)
       );
+
+      const balance = walletSnap.exists
+        ? Number(walletSnap.data().balance || 0)
+        : 0;
 
       return send(res, 200, {
         success: true,
@@ -202,9 +262,8 @@ module.exports = async (req, res) => {
           email: user.email || "",
           phone: user.phoneNumber || "",
           disabled: user.disabled,
-          balance: walletSnap.exists
-            ? Number(walletSnap.data().balance || 0)
-            : 0
+          blocked: user.disabled,
+          balance
         },
 
         orders,
@@ -213,8 +272,12 @@ module.exports = async (req, res) => {
     }
 
     // ADD OR DEDUCT CREDITS
+
     if (action === "adjustCredits") {
-      const customerUid = String(body.customerUid || "").trim();
+      const customerUid = String(
+        body.customerUid || ""
+      ).trim();
+
       const amount = Number(body.amount);
       const operation = body.operation;
       const reason = String(body.reason || "").trim();
@@ -231,6 +294,13 @@ module.exports = async (req, res) => {
         return send(res, 400, {
           success: false,
           message: "Invalid customer, amount, operation or reason"
+        });
+      }
+
+      if (customerUid === adminUid) {
+        return send(res, 400, {
+          success: false,
+          message: "Cannot adjust your own admin wallet"
         });
       }
 
@@ -254,27 +324,47 @@ module.exports = async (req, res) => {
           ? Number(walletSnap.data().balance || 0)
           : 0;
 
-        if (!Number.isSafeInteger(oldBalance) || oldBalance < 0) {
+        if (
+          !Number.isSafeInteger(oldBalance) ||
+          oldBalance < 0
+        ) {
           throw new Error("INVALID_WALLET_BALANCE");
         }
 
-        if (operation === "deduct" && oldBalance < amount) {
+        if (
+          operation === "deduct" &&
+          oldBalance < amount
+        ) {
           throw new Error("INSUFFICIENT_BALANCE");
         }
 
-        const delta = operation === "add" ? amount : -amount;
+        const delta = operation === "add"
+          ? amount
+          : -amount;
+
         const newBalance = oldBalance + delta;
+
+        if (
+          !Number.isSafeInteger(newBalance) ||
+          newBalance < 0
+        ) {
+          throw new Error("INVALID_NEW_BALANCE");
+        }
 
         tx.set(walletRef, {
           uid: customerUid,
           balance: newBalance,
           updatedAt: admin.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        }, {
+          merge: true
+        });
 
         tx.create(transactionRef, {
           uid: customerUid,
-          type: operation === "add" ? "admin_credit" : "admin_debit",
-          amount: amount,
+          type: operation === "add"
+            ? "admin_credit"
+            : "admin_debit",
+          amount,
           credits: delta,
           status: "completed",
           reason,
@@ -293,7 +383,10 @@ module.exports = async (req, res) => {
           createdAt: admin.firestore.FieldValue.serverTimestamp()
         });
 
-        return { oldBalance, newBalance };
+        return {
+          oldBalance,
+          newBalance
+        };
       });
 
       return send(res, 200, {
@@ -304,11 +397,18 @@ module.exports = async (req, res) => {
     }
 
     // BLOCK OR UNBLOCK CUSTOMER
+
     if (action === "setBlocked") {
-      const customerUid = String(body.customerUid || "").trim();
+      const customerUid = String(
+        body.customerUid || ""
+      ).trim();
+
       const blocked = body.blocked;
 
-      if (!customerUid || typeof blocked !== "boolean") {
+      if (
+        !customerUid ||
+        typeof blocked !== "boolean"
+      ) {
         return send(res, 400, {
           success: false,
           message: "Customer UID and blocked status required"
@@ -326,13 +426,16 @@ module.exports = async (req, res) => {
         disabled: blocked
       });
 
-      await db.collection("customers").doc(customerUid).set({
-        uid: customerUid,
-        blocked,
-        status: blocked ? "blocked" : "active",
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedBy: adminUid
-      }, { merge: true });
+      await db.collection("customers")
+        .doc(customerUid).set({
+          uid: customerUid,
+          blocked,
+          status: blocked ? "blocked" : "active",
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedBy: adminUid
+        }, {
+          merge: true
+        });
 
       await db.collection("adminCustomerActions").add({
         customerUid,
@@ -343,7 +446,9 @@ module.exports = async (req, res) => {
 
       return send(res, 200, {
         success: true,
-        message: blocked ? "Customer blocked" : "Customer unblocked"
+        message: blocked
+          ? "Customer blocked"
+          : "Customer unblocked"
       });
     }
 
@@ -358,9 +463,11 @@ module.exports = async (req, res) => {
     const message = error.message || "Request failed";
 
     const status =
-      message === "INSUFFICIENT_BALANCE" ? 400 :
-      message === "INVALID_WALLET_BALANCE" ? 400 :
-      message === "auth/user-not-found" ? 404 : 500;
+      message === "INSUFFICIENT_BALANCE" ||
+      message === "INVALID_WALLET_BALANCE" ||
+      message === "INVALID_NEW_BALANCE" ? 400 :
+      message === "auth/user-not-found" ? 404 :
+      500;
 
     return send(res, status, {
       success: false,
