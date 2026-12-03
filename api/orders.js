@@ -22,7 +22,8 @@ const db = admin.firestore();
 const ALLOWED_ORIGINS = [
   "https://shurakshalife.in",
   "https://www.shurakshalife.in",
-  "https://trustedbundleseller-cmyk.github.io"
+  "https://trustedbundleseller-cmyk.github.io",
+  "https://autosell-demo.vercel.app"
 ];
 
 /* RESPONSE */
@@ -41,10 +42,7 @@ function setCors(req, res) {
   }
 
   res.setHeader("Vary", "Origin");
-  res.setHeader(
-    "Access-Control-Allow-Methods",
-    "POST, OPTIONS"
-  );
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
     "Content-Type, Authorization"
@@ -158,6 +156,12 @@ module.exports = async (req, res) => {
           productName: data.productName || "Product",
           amount: data.amount || 0,
           credits: data.credits || 0,
+
+          // CREDIT OUT
+          creditOut: Number.isSafeInteger(data.creditOut)
+            ? data.creditOut
+            : null,
+
           status: data.status || "Pending",
           createdAt: toISOString(data.createdAt),
           completesAt: toISOString(data.completesAt),
@@ -233,6 +237,9 @@ module.exports = async (req, res) => {
         const stock = product.stock;
         const balance = wallet.balance;
 
+        // CREDIT OUT FROM ADMIN PRODUCT
+        const creditOut = product.creditOut;
+
         /* PRODUCT VALIDATION */
 
         if (
@@ -240,7 +247,9 @@ module.exports = async (req, res) => {
           !Number.isSafeInteger(price) ||
           price <= 0 ||
           !Number.isSafeInteger(stock) ||
-          stock <= 0
+          stock <= 0 ||
+          !Number.isSafeInteger(creditOut) ||
+          creditOut <= 0
         ) {
           throw new Error("Product unavailable");
         }
@@ -284,6 +293,10 @@ module.exports = async (req, res) => {
           productName: product.name || "Product",
           amount: price,
           credits: price,
+
+          // SAVE CREDIT OUT SNAPSHOT
+          creditOut: creditOut,
+
           status: "Pending",
           createdAt:
             admin.firestore.FieldValue.serverTimestamp(),
@@ -295,6 +308,10 @@ module.exports = async (req, res) => {
           productName: product.name || "Product",
           amount: price,
           credits: price,
+
+          // RETURN CREDIT OUT
+          creditOut: creditOut,
+
           status: "Pending",
           createdAt: new Date(now).toISOString(),
           completesAt: new Date(
