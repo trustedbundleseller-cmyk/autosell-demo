@@ -27,9 +27,12 @@ function dateISO(value) {
 
 module.exports = async (req, res) => {
   const origin = req.headers.origin || "";
+
   const allowed = [
     "https://trustedbundleseller-cmyk.github.io",
-    "https://autosell-demo.vercel.app"
+    "https://autosell-demo.vercel.app",
+    "https://shurakshalife.in",
+    "https://www.shurakshalife.in"
   ];
 
   if (allowed.includes(origin)) {
@@ -46,15 +49,22 @@ module.exports = async (req, res) => {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   if (req.method !== "POST") {
-    return send(res, 405, { success: false, message: "POST only" });
+    return send(res, 405, {
+      success: false,
+      message: "POST only"
+    });
   }
 
   try {
     const db = getDB();
 
     const authorization = req.headers.authorization || "";
+
     if (!authorization.startsWith("Bearer ")) {
-      return send(res, 401, { success: false, message: "Login required" });
+      return send(res, 401, {
+        success: false,
+        message: "Login required"
+      });
     }
 
     const decoded = await admin.auth().verifyIdToken(
@@ -91,6 +101,7 @@ module.exports = async (req, res) => {
       const walletSnap = await db.collection("wallets").get();
 
       const wallets = {};
+
       walletSnap.forEach(doc => {
         wallets[doc.id] = Number(doc.data().balance || 0);
       });
@@ -141,11 +152,18 @@ module.exports = async (req, res) => {
 
       const orders = ordersSnap.docs.map(doc => {
         const d = doc.data();
+
         return {
           id: doc.id,
           productName: d.productName || "Product",
           amount: Number(d.amount || 0),
           credits: Number(d.credits || 0),
+
+          // CREDIT OUT
+          creditOut: Number.isSafeInteger(d.creditOut)
+            ? d.creditOut
+            : null,
+
           status: d.status || "Unknown",
           createdAt: dateISO(d.createdAt),
           completedAt: dateISO(d.completedAt)
@@ -154,6 +172,7 @@ module.exports = async (req, res) => {
 
       const transactions = transactionsSnap.docs.map(doc => {
         const d = doc.data();
+
         return {
           id: doc.id,
           type: d.type || "unknown",
@@ -176,6 +195,7 @@ module.exports = async (req, res) => {
 
       return send(res, 200, {
         success: true,
+
         customer: {
           uid: user.uid,
           name: user.displayName || "",
@@ -186,6 +206,7 @@ module.exports = async (req, res) => {
             ? Number(walletSnap.data().balance || 0)
             : 0
         },
+
         orders,
         transactions
       });
@@ -347,4 +368,3 @@ module.exports = async (req, res) => {
     });
   }
 };
-
