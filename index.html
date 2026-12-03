@@ -781,12 +781,19 @@ window.loginUser=async function(){
 };
 
 /* LOGIN BUTTON DIRECT CONNECTION */
+const loginButton = document.getElementById("loginBtn");
 
-const loginButton=document.getElementById("loginBtn");
+if (loginButton) {
+  loginButton.type = "button";
 
-if(loginButton){
-  loginButton.addEventListener("click",window.loginUser);
-}
+  loginButton.addEventListener("click", function(event) {
+    event.preventDefault();
+    window.loginUser();
+  });
+} else {
+  console.error("Login button not found: loginBtn");
+  }
+
 
 /* CREATE ACCOUNT */
 
