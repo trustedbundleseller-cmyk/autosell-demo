@@ -3,239 +3,702 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SHURAKSHA LIFE — Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHURAKSHA LIFE - Super Admin</title>
+
 <style>
-*{box-sizing:border-box}
 :root{
- --bg:#080d19;--panel:#111b2d;--panel2:#17243a;--line:#293b56;
- --gold:#f5c542;--gold2:#ffe08a;--white:#f5f7fb;--muted:#9eacc1;
- --green:#21bd83;--red:#ff5964;--blue:#4e8dff
+ --bg:#080d1b;
+ --panel:#111a2d;
+ --panel2:#17243a;
+ --gold:#e7bd63;
+ --gold2:#f7d995;
+ --text:#f4f6fb;
+ --muted:#9ba9bf;
+ --green:#20c982;
+ --red:#ff5b68;
+ --blue:#4c91ff;
+ --border:rgba(255,255,255,.09);
 }
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-header{padding:19px 16px;background:#101b2d;border-bottom:2px solid var(--gold);font-size:21px;font-weight:800}
-main{max-width:1250px;margin:auto;padding:15px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin:13px 0}
-h2,h3{margin-top:5px;color:var(--gold2)}
-p{line-height:1.5}
-label{display:block;margin:12px 0 5px;color:#cbd5e1;font-size:13px;font-weight:700}
-input,select,textarea{width:100%;padding:13px;margin:5px 0;background:#0b1424;color:white;border:1px solid #354963;border-radius:9px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-input[type=checkbox]{width:auto}
-button{padding:11px 15px;margin:4px 3px 4px 0;border:0;border-radius:9px;background:var(--gold);color:#172033;font-weight:800;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#29415f;color:white}
-.danger{background:#c93646;color:white}
-.success{background:#16865f;color:white}
-nav{display:flex;flex-wrap:wrap;gap:7px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:13px;margin:15px 0}
-nav button{background:#20314a;color:#dbe6f5;flex:1 1 auto}
-nav button.active{background:var(--gold);color:#172033}
-.panel{display:none}.panel.active{display:block}
-#app{display:none}
-#message,.message{color:#ff9b9b;white-space:pre-wrap}
-.muted,small{color:var(--muted)}
-.notice{padding:12px;background:#282514;border:1px solid #806c29;border-radius:10px;color:#ffe9a7;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.stat{background:var(--panel2);padding:15px;border:1px solid var(--line);border-radius:12px}
-.stat strong{display:block;font-size:25px;color:var(--gold);margin-top:8px}
-.item{background:#0d1728;border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
-.item h3{margin-bottom:7px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1}
-.option-row{display:flex;gap:7px;align-items:center;margin:7px 0}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.topbar{
+ height:64px;
+ background:#101a2d;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 18px;
+ position:sticky;
+ top:0;
+ z-index:50;
+}
+.brand{
+ color:var(--gold);
+ font-size:19px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+.top-right{display:flex;align-items:center;gap:12px}
+.admin-label{font-size:12px;color:var(--muted)}
+.logout{
+ background:#42212a;
+ color:#ff9aa2;
+ border:1px solid #74313b;
+ padding:9px 13px;
+ border-radius:8px;
+}
+.layout{display:flex;min-height:calc(100vh - 64px)}
+.sidebar{
+ width:235px;
+ background:#0d1628;
+ border-right:1px solid var(--border);
+ padding:18px 12px;
+ flex-shrink:0;
+}
+.side-title{
+ color:#75849d;
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:1.5px;
+ padding:10px 12px;
+}
+.nav-btn{
+ width:100%;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ border:0;
+ color:#b9c5d7;
+ background:transparent;
+ padding:13px 12px;
+ border-radius:9px;
+ margin:3px 0;
+ text-align:left;
+ font-size:14px;
+}
+.nav-btn:hover,.nav-btn.active{
+ background:linear-gradient(90deg,#46391f,#2c2a27);
+ color:var(--gold2);
+}
+.main{flex:1;min-width:0;padding:24px}
+.page{display:none}
+.page.active{display:block}
+.page-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:12px;
+ margin-bottom:22px;
+}
+h1{font-size:24px;margin:0}
+h2{font-size:18px;margin:0 0 15px}
+h3{font-size:15px;margin:0 0 12px}
+.subtitle{color:var(--muted);font-size:13px;margin-top:7px}
+.card{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:13px;
+ padding:18px;
+ margin-bottom:18px;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:14px;
+}
+.stat-card{
+ background:linear-gradient(145deg,#17243b,#101a2c);
+ border:1px solid var(--border);
+ border-radius:13px;
+ padding:18px;
+}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{font-size:26px;font-weight:bold;margin-top:10px}
+.stat-icon{font-size:22px;margin-bottom:12px}
+.btn{
+ border:0;
+ border-radius:8px;
+ padding:10px 15px;
+ font-weight:bold;
+ font-size:13px;
+}
+.btn-gold{background:var(--gold);color:#17130b}
+.btn-blue{background:var(--blue);color:white}
+.btn-green{background:var(--green);color:#041a11}
+.btn-red{background:#642b36;color:#ffb1b8}
+.btn-gray{background:#29364b;color:#dce5f3}
+.btn-small{padding:7px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.form-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:#bdc9da;font-weight:bold}
+input,select,textarea{
+ width:100%;
+ background:#091426;
+ color:white;
+ border:1px solid #2b3b55;
+ border-radius:8px;
+ padding:11px 12px;
+ outline:none;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--gold);
+}
+textarea{min-height:95px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#71819a}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{
+ text-align:left;
+ padding:12px 10px;
+ border-bottom:1px solid var(--border);
+ font-size:12px;
+ vertical-align:middle;
+}
+th{color:var(--gold);font-weight:bold;background:#152139}
+td{color:#dce4f1}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.badge{
+ display:inline-block;
+ padding:5px 8px;
+ border-radius:20px;
+ font-size:10px;
+ font-weight:bold;
+ background:#26354a;
+ color:#c9d7e9;
+}
+.badge.green{background:#123e32;color:#66e6b4}
+.badge.red{background:#48232b;color:#ff9aa5}
+.badge.gold{background:#49391d;color:#f4d38e}
+.search-row{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-bottom:15px;
+}
+.search-row input{max-width:350px}
+.customer-layout{
+ display:grid;
+ grid-template-columns: minmax(0,1fr) minmax(300px,390px);
+ gap:16px;
+}
+.profile-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+.profile-item{
+ background:#0a1527;
+ padding:10px;
+ border-radius:8px;
+ min-width:0;
+}
+.profile-item small{
+ display:block;color:var(--muted);font-size:10px;margin-bottom:5px
+}
+.profile-item strong{
+ font-size:12px;overflow-wrap:anywhere
+}
+.option-row{
+ display:flex;
+ gap:8px;
+ margin-bottom:8px;
+}
 .option-row input{flex:1}
-.option-row button{flex:0 0 auto}
-.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
-.theme-choice{border:2px solid var(--line);border-radius:11px;padding:10px;cursor:pointer;background:#0b1424}
-.theme-choice.selected{border-color:var(--gold);box-shadow:0 0 0 2px #f5c54233}
-.theme-swatch{height:48px;border-radius:7px;margin-bottom:8px}
-.preview{padding:15px;border-radius:14px;margin:12px 0;border:1px solid #52627a}
-.preview h3{margin:0 0 8px}
-.preview .preview-option{padding:9px;margin:6px 0;border-radius:8px;background:#ffffff20}
-.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#273b56;color:#dbeafe;font-size:12px}
-.badge.live{background:#14563f;color:#9effd4}
-.badge.off{background:#59303a;color:#ffc1c8}
-hr{border:0;border-top:1px solid var(--line);margin:18px 0}
-@media(max-width:600px){main{padding:9px}.card{padding:13px}header{font-size:18px}}
+.option-row button{flex-shrink:0}
+.theme-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+}
+.theme-option{
+ border:2px solid #34445d;
+ border-radius:10px;
+ padding:12px;
+ cursor:pointer;
+ background:#0b172a;
+}
+.theme-option.selected{border-color:var(--gold)}
+.theme-preview{
+ height:42px;border-radius:7px;margin-bottom:8px
+}
+.theme-option strong{font-size:12px}
+.login-wrap{
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+ background:radial-gradient(circle at top,#26344e,#080d1b 65%);
+}
+.login-card{
+ width:100%;
+ max-width:390px;
+ background:#111c30;
+ border:1px solid var(--border);
+ padding:28px;
+ border-radius:16px;
+}
+.login-card h1{text-align:center;color:var(--gold);font-size:22px}
+.login-card p{text-align:center;color:var(--muted);font-size:12px}
+.login-card input{margin:8px 0}
+.login-card button{width:100%;margin-top:12px}
+.notice{
+ padding:11px 13px;
+ background:#172a43;
+ border:1px solid #294567;
+ color:#b9d9ff;
+ border-radius:8px;
+ font-size:12px;
+ margin-bottom:14px;
+}
+hr{border:0;border-top:1px solid var(--border);margin:17px 0}
+@media(max-width:900px){
+ .sidebar{width:190px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .customer-layout{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+ .topbar{padding:0 12px}
+ .brand{font-size:15px}
+ .admin-label{display:none}
+ .layout{display:block}
+ .sidebar{
+  width:100%;
+  display:flex;
+  overflow-x:auto;
+  padding:8px;
+  border-right:0;
+  border-bottom:1px solid var(--border);
+ }
+ .side-title{display:none}
+ .nav-btn{
+  width:auto;white-space:nowrap;
+  padding:10px 12px;font-size:12px;
+ }
+ .main{padding:14px}
+ .stats{gap:9px}
+ .stat-card{padding:13px}
+ .stat-value{font-size:21px}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ h1{font-size:20px}
+}
 </style>
 </head>
+
 <body>
-<header>SHURAKSHA LIFE — SUPER ADMIN</header>
-<main>
-<section id="login" class="card">
-<h2>Admin Login</h2>
-<input id="email" type="email" placeholder="Admin Email" autocomplete="username">
-<input id="password" type="password" placeholder="Password" autocomplete="current-password">
-<button id="loginBtn">Login</button>
-<p id="message"></p>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-wrap">
+ <div class="login-card">
+  <h1>SHURAKSHA LIFE</h1>
+  <p>SUPER ADMIN CONTROL PANEL</p>
+  <div class="field">
+   <label>EMAIL ADDRESS</label>
+   <input id="loginEmail" type="email" placeholder="Admin email">
+  </div>
+  <div class="field">
+   <label>PASSWORD</label>
+   <input id="loginPassword" type="password" placeholder="Admin password">
+  </div>
+  <button class="btn btn-gold" id="loginBtn">LOGIN TO ADMIN</button>
+  <p id="loginMessage"></p>
+ </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="adminApp" class="hidden">
+
+<header class="topbar">
+ <div class="brand">SHURAKSHA LIFE</div>
+ <div class="top-right">
+  <span class="admin-label" id="adminEmailLabel">SUPER ADMIN</span>
+  <button class="logout" id="logoutBtn">Logout</button>
+ </div>
+</header>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+ <div class="side-title">MAIN MENU</div>
+ <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
+ <button class="nav-btn" data-page="customers">👥 Customers</button>
+ <button class="nav-btn" data-page="contests">🏆 Contest Management</button>
+ <button class="nav-btn" data-page="audit">📋 Admin Activity</button>
+</aside>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<section class="page active" id="page-dashboard">
+ <div class="page-heading">
+  <div>
+   <h1>Dashboard</h1>
+   <div class="subtitle">SHURAKSHA LIFE administration overview</div>
+  </div>
+  <button class="btn btn-gray" id="refreshDashboard">↻ Refresh</button>
+ </div>
+
+ <div class="stats">
+  <div class="stat-card">
+   <div class="stat-icon">👥</div>
+   <div class="stat-label">TOTAL CUSTOMERS</div>
+   <div class="stat-value" id="totalCustomers">0</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-icon">💰</div>
+   <div class="stat-label">TOTAL WALLET CREDITS</div>
+   <div class="stat-value" id="totalCredits">0</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-icon">🏆</div>
+   <div class="stat-label">TOTAL CONTESTS</div>
+   <div class="stat-value" id="totalContests">0</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-icon">🟢</div>
+   <div class="stat-label">ACTIVE CONTESTS</div>
+   <div class="stat-value" id="activeContests">0</div>
+  </div>
+ </div>
+
+ <div class="card" style="margin-top:18px">
+  <h2>Admin Overview</h2>
+  <p class="subtitle">Manage customers, wallet credits and free-entry contests from this panel.</p>
+  <div class="notice">
+   Customer credit adjustments are applied to the exact selected customer UID.
+  </div>
+  <button class="btn btn-gold" onclick="showPage('customers')">Manage Customers</button>
+  <button class="btn btn-blue" onclick="showPage('contests')">Manage Contests</button>
+ </div>
 </section>
 
-<div id="app">
-<div class="card">
- <div class="row" style="align-items:center">
-  <div style="flex:3"><h2>Admin Control Panel</h2><p id="adminEmail" class="muted"></p></div>
-  <div style="flex:1;text-align:right"><button id="logoutBtn" class="danger">Logout</button></div>
+<!-- CUSTOMERS -->
+<section class="page" id="page-customers">
+ <div class="page-heading">
+  <div>
+   <h1>Customer Management</h1>
+   <div class="subtitle">View customer profiles, wallet and transactions</div>
+  </div>
+  <button class="btn btn-gray" id="loadCustomersBtn">↻ Load Customers</button>
  </div>
-</div>
 
-<nav>
- <button class="active" data-page="dashboard">Dashboard</button>
- <button data-page="staff">Staff</button>
- <button data-page="customers">Customers & Credits</button>
- <button data-page="contests">Contest Management</button>
-</nav>
+ <div class="card">
+  <div class="search-row">
+   <input id="customerSearch" placeholder="Search name, email, mobile or UID">
+   <button class="btn btn-gold" id="searchCustomerBtn">Search</button>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Customer</th>
+      <th>Email</th>
+      <th>Mobile</th>
+      <th>Wallet</th>
+      <th>Status</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="customersTable">
+     <tr><td colspan="6" class="empty">Login and load customers</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
 
-<section id="dashboard" class="panel active card">
-<h2>Dashboard</h2>
-<p class="muted">SHURAKSHA LIFE administration overview.</p>
-<div class="grid">
- <div class="stat">Admin Status<strong>ACTIVE</strong></div>
- <div class="stat">Contest System<strong>READY</strong></div>
- <div class="stat">Entry Type<strong>FREE</strong></div>
-</div>
-<div class="notice">Create and manage free-entry polls and contests. Contest themes and dates are saved in Firestore for the customer website to display.</div>
+ <div class="customer-layout">
+  <div class="card">
+   <h2>Customer Profile Details</h2>
+   <div id="customerProfile">
+    <div class="empty">Select a customer to view full details.</div>
+   </div>
+
+   <hr>
+   <h3>Wallet Credit Adjustment</h3>
+   <div class="notice">Selected Customer UID: <strong id="selectedCustomerUid">Not selected</strong></div>
+
+   <div class="field">
+    <label>AMOUNT</label>
+    <input id="creditAmount" type="number" min="1" placeholder="Enter credits">
+   </div>
+   <div class="field" style="margin-top:10px">
+    <label>REASON</label>
+    <input id="creditReason" placeholder="Enter adjustment reason">
+   </div>
+   <div style="display:flex;gap:8px;margin-top:12px">
+    <button class="btn btn-green" id="addCreditsBtn">+ Add Credits</button>
+    <button class="btn btn-red" id="deductCreditsBtn">− Deduct Credits</button>
+   </div>
+
+   <hr>
+   <h3>Customer Account Control</h3>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-red" id="blockCustomerBtn">Block Customer</button>
+    <button class="btn btn-green" id="unblockCustomerBtn">Unblock Customer</button>
+   </div>
+  </div>
+
+  <div>
+   <div class="card">
+    <h2>Wallet Summary</h2>
+    <div class="stat-value" id="selectedWalletBalance">0</div>
+    <div class="subtitle">Available Credits</div>
+   </div>
+
+   <div class="card">
+    <h2>Transaction History</h2>
+    <div class="table-wrap">
+     <table>
+      <thead>
+       <tr><th>Date</th><th>Type</th><th>Amount</th></tr>
+      </thead>
+      <tbody id="transactionsTable">
+       <tr><td colspan="3" class="empty">Select customer</td></tr>
+      </tbody>
+     </table>
+    </div>
+   </div>
+
+   <div class="card">
+    <h2>Customer Orders</h2>
+    <div class="table-wrap">
+     <table>
+      <thead>
+       <tr><th>Order</th><th>Status</th><th>Date</th></tr>
+      </thead>
+      <tbody id="customerOrdersTable">
+       <tr><td colspan="3" class="empty">Select customer</td></tr>
+      </tbody>
+     </table>
+    </div>
+   </div>
+  </div>
+ </div>
 </section>
 
-<section id="staff" class="panel card">
-<h2>Staff Management</h2>
-<p class="muted">Create the staff user's Firebase Authentication account first. Then add their UID here.</p>
-<input id="staffUid" placeholder="Staff Firebase UID">
-<input id="staffEmail" type="email" placeholder="Staff Email">
-<select id="staffRole">
- <option value="support_manager">Customer Support</option>
- <option value="contest_manager">Contest Manager</option>
- <option value="finance_manager">Finance Manager</option>
- <option value="kyc_manager">KYC Manager</option>
-</select>
-<button id="addStaffBtn">Add Staff</button>
-<p id="staffMessage" class="message"></p>
-<hr>
-<button id="refreshStaffBtn" class="secondary">Refresh Staff</button>
-<div id="staffList"></div>
+<!-- CONTEST MANAGEMENT -->
+<section class="page" id="page-contests">
+ <div class="page-heading">
+  <div>
+   <h1>Contest Management</h1>
+   <div class="subtitle">Create and manage free-entry match contests and polls</div>
+  </div>
+  <button class="btn btn-gold" id="newContestBtn">+ Create Contest</button>
+ </div>
+
+ <div class="card" id="contestFormCard">
+  <h2 id="contestFormTitle">Create New Contest</h2>
+  <div class="notice">
+   Entry Type: FREE ENTRY. Ticket Price below is display information only and is not collected from customers.
+  </div>
+
+  <input type="hidden" id="contestId">
+
+  <div class="form-grid">
+   <div class="field">
+    <label>CONTEST TYPE</label>
+    <select id="contestType">
+     <option value="match">Match Contest</option>
+     <option value="poll">Price Poll Contest</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>CONTEST TITLE</label>
+    <input id="contestTitle" placeholder="IPL RCB MATCH 100 TICKET GIVEAWAY">
+   </div>
+
+   <div class="field full">
+    <label>DESCRIPTION</label>
+    <textarea id="contestDescription" placeholder="Write contest description here..."></textarea>
+   </div>
+
+   <div class="field">
+    <label>QUESTION</label>
+    <input id="contestQuestion" placeholder="Who will win today's match?">
+   </div>
+
+   <div class="field">
+    <label>TICKET PRICE (DISPLAY ONLY ₹)</label>
+    <input id="ticketPrice" type="number" min="0" placeholder="Example: 0">
+   </div>
+
+   <div class="field">
+    <label>START DATE & TIME</label>
+    <input id="contestStart" type="datetime-local">
+   </div>
+
+   <div class="field">
+    <label>END DATE & TIME</label>
+    <input id="contestEnd" type="datetime-local">
+   </div>
+
+   <div class="field full">
+    <label>CONTEST OPTIONS</label>
+    <div id="contestOptions">
+     <div class="option-row">
+      <input class="contest-option" placeholder="Option 1">
+      <button type="button" class="btn btn-red remove-option">×</button>
+     </div>
+     <div class="option-row">
+      <input class="contest-option" placeholder="Option 2">
+      <button type="button" class="btn btn-red remove-option">×</button>
+     </div>
+    </div>
+    <button type="button" class="btn btn-gray" id="addOptionBtn">+ Add Option</button>
+   </div>
+
+   <div class="field full">
+    <label>SELECT CUSTOMER WEBSITE THEME</label>
+    <div class="theme-grid">
+     <div class="theme-option selected" data-theme="dark">
+      <div class="theme-preview" style="background:linear-gradient(120deg,#101b32,#253b62)"></div>
+      <strong>Dark Blue</strong>
+     </div>
+     <div class="theme-option" data-theme="gold">
+      <div class="theme-preview" style="background:linear-gradient(120deg,#292016,#b18a3d)"></div>
+      <strong>Royal Gold</strong>
+     </div>
+     <div class="theme-option" data-theme="green">
+      <div class="theme-preview" style="background:linear-gradient(120deg,#073c31,#15966e)"></div>
+      <strong>Green Arena</strong>
+     </div>
+     <div class="theme-option" data-theme="red">
+      <div class="theme-preview" style="background:linear-gradient(120deg,#421923,#bd344d)"></div>
+      <strong>Cricket Red</strong>
+     </div>
+     <div class="theme-option" data-theme="purple">
+      <div class="theme-preview" style="background:linear-gradient(120deg,#251a48,#7651ba)"></div>
+      <strong>Royal Purple</strong>
+     </div>
+     <div class="theme-option" data-theme="light">
+      <div class="theme-preview" style="background:linear-gradient(120deg,#e5edf7,#ffffff)"></div>
+      <strong>Clean Light</strong>
+     </div>
+    </div>
+    <input type="hidden" id="contestTheme" value="dark">
+   </div>
+
+   <div class="field">
+    <label>CONTEST STATUS</label>
+    <select id="contestStatus">
+     <option value="active">Active</option>
+     <option value="inactive">Inactive / Draft</option>
+    </select>
+   </div>
+  </div>
+
+  <hr>
+  <button class="btn btn-gold" id="saveContestBtn">Save Contest</button>
+  <button class="btn btn-gray" id="cancelContestBtn">Cancel</button>
+  <p id="contestMessage" class="subtitle"></p>
+ </div>
+
+ <div class="card">
+  <div class="page-heading">
+   <h2>All Contests</h2>
+   <button class="btn btn-gray btn-small" id="reloadContestsBtn">↻ Refresh</button>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Contest</th>
+      <th>Type</th>
+      <th>Ticket Info</th>
+      <th>Schedule</th>
+      <th>Status</th>
+      <th>Actions</th>
+     </tr>
+    </thead>
+    <tbody id="contestsTable">
+     <tr><td colspan="6" class="empty">Loading contests...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
 </section>
 
-<section id="customers" class="panel card">
-<h2>Customer Management</h2>
-<div class="notice">Search customers, view wallet details, add or deduct credits, and block or unblock accounts. Credit adjustments use your existing secure admin API.</div>
-<div class="card">
-<h3>Super Admin Verification</h3>
-<p id="securityStatus" class="muted">Checking access...</p>
-<label>Super Admin Password</label>
-<input id="superAdminPassword" type="password" placeholder="Enter your current admin password">
-<button id="verifyAdminBtn">Verify Password</button>
-<p id="securityMessage" class="message"></p>
-</div>
-<input id="customerSearch" placeholder="Search by name, email or UID">
-<button id="refreshCustomersBtn">Refresh Customers</button>
-<p id="customerMessage" class="message"></p>
-<div id="customerList">Click Refresh Customers to load users.</div>
-<button id="loadMoreCustomersBtn" class="secondary" style="display:none">Load More</button>
-<div id="customerDetails" class="card" style="display:none">
- <h3>Customer Details</h3>
- <button id="closeCustomerDetailsBtn" class="secondary">Close</button>
- <div id="customerDetailsContent"></div>
- <hr>
- <h3>Wallet Credit Adjustment</h3>
- <input id="creditAmount" type="number" min="1" step="1" placeholder="Credit amount">
- <input id="creditReason" placeholder="Reason for credit adjustment">
- <button id="addCreditsBtn" class="success">Add Credits</button>
- <button id="deductCreditsBtn" class="danger">Deduct Credits</button>
- <hr>
- <button id="blockCustomerBtn" class="danger">Block Customer</button>
- <button id="unblockCustomerBtn" class="secondary">Unblock Customer</button>
-</div>
-<hr>
-<h3>Admin Audit Records</h3>
-<button id="refreshAuditBtn" class="secondary">Refresh Audit Records</button>
-<p id="auditMessage" class="message"></p>
-<div id="adminAuditList"></div>
+<!-- AUDIT -->
+<section class="page" id="page-audit">
+ <div class="page-heading">
+  <div>
+   <h1>Admin Activity</h1>
+   <div class="subtitle">Customer credit and account action records</div>
+  </div>
+  <button class="btn btn-gray" id="loadAuditBtn">↻ Refresh</button>
+ </div>
+ <div class="card">
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Date</th>
+      <th>Action</th>
+      <th>Customer UID</th>
+      <th>Admin UID</th>
+      <th>Details</th>
+     </tr>
+    </thead>
+    <tbody id="auditTable">
+     <tr><td colspan="5" class="empty">Load activity records</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
 </section>
 
-<section id="contests" class="panel card">
-<h2>Create New Contest / Poll</h2>
-<div class="notice">Create a free-entry poll with a question and multiple team/options. Select a theme and schedule. The selected theme is saved with the contest so the customer website can render it.</div>
-<input type="hidden" id="editingContestId">
-<label>Contest Title</label>
-<input id="contestTitle" maxlength="90" placeholder="Example: India vs Australia Match Poll">
-<label>Poll Question</label>
-<textarea id="contestQuestion" rows="3" maxlength="300" placeholder="Example: Which team will win today's match?"></textarea>
-<label>Contest Description (Optional)</label>
-<textarea id="contestDescription" rows="2" maxlength="500" placeholder="Contest details for customers"></textarea>
-
-<label>Team Names / Poll Options (minimum 2)</label>
-<div id="optionsList">
- <div class="option-row"><input class="contest-option" placeholder="Option 1 / Team name"><button type="button" class="danger remove-option">Remove</button></div>
- <div class="option-row"><input class="contest-option" placeholder="Option 2 / Team name"><button type="button" class="danger remove-option">Remove</button></div>
-</div>
-<button type="button" id="addOptionBtn" class="secondary">+ Add Another Team / Option</button>
-
-<label>Contest Theme — Choose one</label>
-<div class="theme-grid" id="themeGrid">
- <div class="theme-choice selected" data-theme="gold">
-  <div class="theme-swatch" style="background:linear-gradient(120deg,#111827,#d6a928)"></div><b>Gold Arena</b>
- </div>
- <div class="theme-choice" data-theme="blue">
-  <div class="theme-swatch" style="background:linear-gradient(120deg,#071b43,#2385e8)"></div><b>Blue Stadium</b>
- </div>
- <div class="theme-choice" data-theme="green">
-  <div class="theme-swatch" style="background:linear-gradient(120deg,#052e25,#16a36b)"></div><b>Green Cricket</b>
- </div>
- <div class="theme-choice" data-theme="red">
-  <div class="theme-swatch" style="background:linear-gradient(120deg,#390b18,#e23d55)"></div><b>Red Clash</b>
- </div>
- <div class="theme-choice" data-theme="purple">
-  <div class="theme-swatch" style="background:linear-gradient(120deg,#21103f,#8b5cf6)"></div><b>Purple Night</b>
- </div>
- <div class="theme-choice" data-theme="light">
-  <div class="theme-swatch" style="background:linear-gradient(120deg,#e8eef8,#8da6c9)"></div><b>Light Sports</b>
- </div>
-</div>
-<input type="hidden" id="contestTheme" value="gold">
-<div id="contestPreview" class="preview" style="background:linear-gradient(120deg,#111827,#d6a928);color:white">
- <h3 id="previewTitle">Contest Preview</h3>
- <p id="previewQuestion">Your poll question will appear here.</p>
- <div id="previewOptions"><div class="preview-option">Team / Option 1</div><div class="preview-option">Team / Option 2</div></div>
- <small style="color:inherit">FREE ENTRY</small>
-</div>
-
-<div class="grid">
- <div><label>Start Date</label><input id="contestStartDate" type="date"></div>
- <div><label>Start Time</label><input id="contestStartTime" type="time"></div>
- <div><label>End Date</label><input id="contestEndDate" type="date"></div>
- <div><label>End Time</label><input id="contestEndTime" type="time"></div>
-</div>
-<label>Contest Status</label>
-<select id="contestStatus">
- <option value="published">Publish Contest</option>
- <option value="draft">Save as Draft</option>
-</select>
-<label><input type="checkbox" id="contestActive" checked> Contest Active</label>
-<p class="muted">Entry is free. Start/end times control when the poll is available. You can edit, deactivate or delete a contest later.</p>
-<button id="saveContestBtn">Create Contest</button>
-<button id="resetContestBtn" class="secondary">Clear Form</button>
-<p id="contestMessage" class="message"></p>
-<hr>
-<div class="row" style="align-items:center">
- <h2 style="flex:3">Existing Contests</h2>
- <button id="refreshContestsBtn" class="secondary">Refresh</button>
-</div>
-<div id="contestList">Loading contests...</div>
-</section>
-</div>
 </main>
-
+</div>
+</div>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
 import {
- getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,
- EmailAuthProvider,reauthenticateWithCredential
+ getAuth,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
 import {
- getFirestore,doc,getDoc,collection,getDocs,setDoc,updateDoc,
- addDoc,deleteDoc,query,orderBy,limit
+ getFirestore,
+ collection,
+ doc,
+ getDoc,
+ getDocs,
+ setDoc,
+ addDoc,
+ updateDoc,
+ deleteDoc,
+ serverTimestamp,
+ query,
+ where,
+ orderBy,
+ limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const firebaseConfig={
+const firebaseConfig = {
  apiKey:"AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
  authDomain:"shuraksha-life.firebaseapp.com",
  projectId:"shuraksha-life",
@@ -245,607 +708,970 @@ const firebaseConfig={
  measurementId:"G-WH5K4XLEKN"
 };
 
-const firebaseApp=initializeApp(firebaseConfig);
-const auth=getAuth(firebaseApp);
-const db=getFirestore(firebaseApp);
-const $=id=>document.getElementById(id);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-const ADMIN_CUSTOMERS_API="https://autosell-demo.vercel.app/api/admin-customers";
-let currentAdmin=null;
-let selectedCustomerUid=null;
-let customerCache=[];
-let customerPageToken=null;
-let customerSearchTimer=null;
-let selectedTheme="gold";
-let contestsCache=[];
+const ADMIN_API = "https://autosell-demo.vercel.app/api/admin-customers";
 
-async function adminApi(payload){
- if(!currentAdmin)throw new Error("Admin login required.");
- const token=await currentAdmin.getIdToken(true);
- const response=await fetch(ADMIN_CUSTOMERS_API,{
+let currentAdmin = null;
+let customerList = [];
+let selectedCustomer = null;
+let contestList = [];
+
+const $ = id => document.getElementById(id);
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
+}
+
+function showMessage(id,message,color){
+ const el=$(id);
+ if(!el)return;
+ el.textContent=message;
+ if(color)el.style.color=color;
+}
+
+function formatDate(value){
+ if(!value)return "-";
+ let date;
+ if(value.toDate) date=value.toDate();
+ else if(value.seconds) date=new Date(value.seconds*1000);
+ else date=new Date(value);
+ if(isNaN(date.getTime()))return "-";
+ return date.toLocaleString("en-IN");
+}
+
+function getError(error){
+ return error?.message || "Something went wrong.";
+}
+
+/* NAVIGATION */
+
+window.showPage = function(page){
+ document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
+ document.querySelectorAll(".nav-btn").forEach(el=>el.classList.remove("active"));
+
+ $("page-"+page)?.classList.add("active");
+ document.querySelector(`[data-page="${page}"]`)?.classList.add("active");
+
+ if(page==="customers") loadCustomers();
+ if(page==="contests") loadContests();
+ if(page==="audit") loadAudit();
+};
+
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+ btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+
+/* ADMIN API */
+
+async function adminApi(action,data={}){
+ const user=auth.currentUser;
+ if(!user)throw new Error("Admin login required.");
+
+ const token=await user.getIdToken(true);
+
+ const response=await fetch(ADMIN_API,{
   method:"POST",
-  headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-  body:JSON.stringify(payload)
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token
+  },
+  body:JSON.stringify({action,...data})
  });
+
  const result=await response.json().catch(()=>({}));
- if(!response.ok||result.success===false)
-  throw new Error(result.message||result.error||"API request failed: "+response.status);
+
+ if(!response.ok || result.success===false){
+  throw new Error(result.message || result.error || "Admin API request failed.");
+ }
+
  return result;
 }
 
-function setMessage(id,message){$(id).textContent=message||""}
+/* LOGIN */
 
-$("loginBtn").onclick=async()=>{
- const email=$("email").value.trim(),password=$("password").value;
- if(!email||!password){setMessage("message","Enter email and password.");return}
+$("loginBtn").addEventListener("click",async()=>{
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+
+ if(!email || !password){
+  showMessage("loginMessage","Enter email and password.","#ff7777");
+  return;
+ }
+
  $("loginBtn").disabled=true;
- $("loginBtn").textContent="Logging in...";
- try{await signInWithEmailAndPassword(auth,email,password)}
- catch(e){setMessage("message","Login failed: "+e.message)}
- finally{$("loginBtn").disabled=false;$("loginBtn").textContent="Login"}
-};
-$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
-$("logoutBtn").onclick=()=>signOut(auth);
+ showMessage("loginMessage","Checking admin account...","#e7bd63");
 
-let authCheck=false;
-async function checkAdmin(user){
- if(authCheck)return;
- authCheck=true;
- $("login").style.display="none";
- $("app").style.display="none";
  try{
-  const snap=await getDoc(doc(db,"adminUsers",user.uid));
-  if(!snap.exists())throw new Error("Admin record not found.");
-  const data=snap.data();
-  if(data.role!=="super_admin"||data.active!==true)
-   throw new Error("Super Admin access denied.");
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(error){
+  showMessage("loginMessage",getError(error),"#ff7777");
+ }finally{
+  $("loginBtn").disabled=false;
+ }
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+ await signOut(auth);
+});
+
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  currentAdmin=null;
+  $("loginScreen").classList.remove("hidden");
+  $("adminApp").classList.add("hidden");
+  return;
+ }
+
+ try{
+  const adminSnap=await getDoc(doc(db,"adminUsers",user.uid));
+
+  if(!adminSnap.exists()){
+   await signOut(auth);
+   showMessage("loginMessage","Admin permission not found.","#ff7777");
+   return;
+  }
+
+  const adminData=adminSnap.data();
+
+  if(adminData.role!=="super_admin" || adminData.active!==true){
+   await signOut(auth);
+   showMessage("loginMessage","Only active Super Admin can access.","#ff7777");
+   return;
+  }
+
   currentAdmin=user;
-  $("adminEmail").textContent="Logged in: "+(user.email||"");
-  $("securityStatus").textContent="Super Admin access verified.";
-  $("login").style.display="none";
-  $("app").style.display="block";
+  $("loginScreen").classList.add("hidden");
+  $("adminApp").classList.remove("hidden");
+  $("adminEmailLabel").textContent=user.email || "SUPER ADMIN";
+
+  await loadCustomers();
   await loadContests();
- }catch(e){
-  currentAdmin=null;
-  $("login").style.display="block";
-  $("app").style.display="none";
-  setMessage("message",e.message);
-  try{await signOut(auth)}catch(_){}
- }finally{authCheck=false}
-}
-onAuthStateChanged(auth,user=>{
- if(user)checkAdmin(user);
- else{
-  currentAdmin=null;
-  $("app").style.display="none";
-  $("login").style.display="block";
+  await updateDashboard();
+
+ }catch(error){
+  console.error(error);
+  await signOut(auth);
+  showMessage("loginMessage","Admin verification failed: "+getError(error),"#ff7777");
  }
 });
 
-document.querySelectorAll("nav button").forEach(button=>{
- button.onclick=()=>{
-  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  $(button.dataset.page).classList.add("active");
-  button.classList.add("active");
-  if(button.dataset.page==="staff")loadStaff();
-  if(button.dataset.page==="customers"){loadCustomers(true);loadAdminAudit()}
-  if(button.dataset.page==="contests")loadContests();
- };
-});
+/* CUSTOMER LIST */
 
-async function loadStaff(){
- if(!currentAdmin)return;
- $("staffList").textContent="Loading staff...";
- try{
-  const result=await getDocs(collection(db,"staffUsers"));
-  $("staffList").replaceChildren();
-  if(result.empty){$("staffList").textContent="No staff added.";return}
-  result.forEach(item=>{
-   const data=item.data(),card=document.createElement("div");
-   card.className="item";
-   const info=document.createElement("p");
-   info.textContent=(data.email||"")+" | "+item.id+" | "+(data.role||"")+" | "+(data.active?"Active":"Blocked");
-   const role=document.createElement("select");
-   [["support_manager","Customer Support"],["contest_manager","Contest Manager"],["finance_manager","Finance Manager"],["kyc_manager","KYC Manager"]].forEach(([v,l])=>{
-    const op=document.createElement("option");op.value=v;op.textContent=l;op.selected=data.role===v;role.appendChild(op);
-   });
-   const save=document.createElement("button");save.textContent="Save Role";
-   save.onclick=async()=>{try{await updateDoc(doc(db,"staffUsers",item.id),{role:role.value});loadStaff()}catch(e){setMessage("staffMessage",e.message)}};
-   const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=data.active?"Block":"Unblock";
-   toggle.onclick=async()=>{try{await updateDoc(doc(db,"staffUsers",item.id),{active:!data.active});loadStaff()}catch(e){setMessage("staffMessage",e.message)}};
-   card.append(info,role,save,toggle);$("staffList").appendChild(card);
-  });
- }catch(e){$("staffList").textContent=e.message}
-}
-$("addStaffBtn").onclick=async()=>{
- const uid=$("staffUid").value.trim(),email=$("staffEmail").value.trim();
- if(!uid||!email){setMessage("staffMessage","Enter staff UID and email.");return}
- if(!currentAdmin||uid===currentAdmin.uid){setMessage("staffMessage","Invalid staff UID.");return}
- try{
-  await setDoc(doc(db,"staffUsers",uid),{email,role:$("staffRole").value,active:true,createdAt:new Date()});
-  setMessage("staffMessage","Staff added successfully.");
-  $("staffUid").value="";$("staffEmail").value="";loadStaff();
- }catch(e){setMessage("staffMessage",e.message)}
-};
-$("refreshStaffBtn").onclick=loadStaff;
-  
-/* CUSTOMER MANAGEMENT */
+async function loadCustomers(){
+ if(!auth.currentUser)return;
 
-async function loadCustomers(reset=false){
- if(!currentAdmin)return;
- if(reset){customerPageToken=null;customerCache=[];$("customerList").replaceChildren()}
- setMessage("customerMessage","Loading customers...");
+ $("customersTable").innerHTML=
+  '<tr><td colspan="6" class="empty">Loading customers...</td></tr>';
+
  try{
-  const result=await adminApi({action:"list",pageToken:customerPageToken||null});
-  const customers=result.customers||result.users||result.data||[];
-  customerCache.push(...customers);
-  customerPageToken=result.nextPageToken||null;
-  renderCustomerList(customers,reset);
-  $("loadMoreCustomersBtn").style.display=customerPageToken?"inline-block":"none";
-  setMessage("customerMessage",customerCache.length+" customers loaded.");
- }catch(e){setMessage("customerMessage","Customer load failed: "+e.message)}
+  const result=await adminApi("list");
+  customerList=result.users || result.customers || [];
+
+  renderCustomers(customerList);
+  $("totalCustomers").textContent=customerList.length;
+
+  const total=customerList.reduce((sum,user)=>sum+Number(user.balance||0),0);
+  $("totalCredits").textContent=total.toLocaleString("en-IN");
+
+ }catch(error){
+  $("customersTable").innerHTML=
+   `<tr><td colspan="6" class="empty">${safe(getError(error))}</td></tr>`;
+ }
 }
 
-function renderCustomerList(customers,reset=false){
- if(reset)$("customerList").replaceChildren();
- if(!customers.length&&reset){$("customerList").textContent="No customers found.";return}
- customers.forEach(customer=>{
-  const uid=customer.uid||customer.id;if(!uid)return;
-  const card=document.createElement("div");card.className="item";
-  const name=document.createElement("h3");name.textContent=customer.displayName||customer.name||"Customer";
-  const info=document.createElement("p");
-  info.textContent="Email: "+(customer.email||"N/A")+" | UID: "+uid+" | Credits: "+(customer.balance??customer.credits??0);
-  const status=document.createElement("p");status.textContent=customer.blocked?"Blocked":"Active";
-  const view=document.createElement("button");view.textContent="View Details";view.onclick=()=>viewCustomerDetails(uid);
-  card.append(name,info,status,view);$("customerList").appendChild(card);
+function renderCustomers(list){
+ if(!list.length){
+  $("customersTable").innerHTML=
+   '<tr><td colspan="6" class="empty">No customers found.</td></tr>';
+  return;
+ }
+
+ $("customersTable").innerHTML=list.map(user=>`
+  <tr>
+   <td>
+    <strong>${safe(user.name || user.displayName || "Customer")}</strong>
+    <br><small>${safe(user.uid)}</small>
+   </td>
+   <td>${safe(user.email || "-")}</td>
+   <td>${safe(user.phone || user.mobile || "-")}</td>
+   <td><strong>${Number(user.balance||0).toLocaleString("en-IN")}</strong></td>
+   <td>
+    ${user.disabled || user.blocked
+      ? '<span class="badge red">BLOCKED</span>'
+      : '<span class="badge green">ACTIVE</span>'}
+   </td>
+   <td>
+    <button class="btn btn-blue btn-small" data-customer="${safe(user.uid)}">View</button>
+   </td>
+  </tr>
+ `).join("");
+
+ $("customersTable").querySelectorAll("[data-customer]").forEach(btn=>{
+  btn.addEventListener("click",()=>selectCustomer(btn.dataset.customer));
  });
 }
-$("refreshCustomersBtn").onclick=()=>loadCustomers(true);
-$("loadMoreCustomersBtn").onclick=()=>loadCustomers(false);
+
+$("loadCustomersBtn").addEventListener("click",loadCustomers);
+
+$("searchCustomerBtn").addEventListener("click",()=>{
+ const term=$("customerSearch").value.trim().toLowerCase();
+
+ const filtered=customerList.filter(user=>
+  String(user.name||user.displayName||"").toLowerCase().includes(term) ||
+  String(user.email||"").toLowerCase().includes(term) ||
+  String(user.phone||user.mobile||"").toLowerCase().includes(term) ||
+  String(user.uid||"").toLowerCase().includes(term)
+ );
+
+ renderCustomers(filtered);
+});
+
 $("customerSearch").addEventListener("input",()=>{
- clearTimeout(customerSearchTimer);
- customerSearchTimer=setTimeout(()=>{
-  const term=$("customerSearch").value.trim().toLowerCase();
-  const filtered=term?customerCache.filter(c=>[c.displayName,c.name,c.email,c.uid,c.id].filter(Boolean).join(" ").toLowerCase().includes(term)):customerCache;
-  renderCustomerList(filtered,true);
- },250);
+ if(!$("customerSearch").value.trim())renderCustomers(customerList);
 });
 
-async function viewCustomerDetails(uid){
- selectedCustomerUid=uid;
- $("customerDetails").style.display="block";
- $("customerDetailsContent").textContent="Loading...";
- setMessage("customerMessage","");
- try{
-  const result=await adminApi({action:"details",customerUid:uid});
-  const customer=result.customer||result.data||result;
-  const transactions=result.transactions||customer.transactions||[];
-  $("customerDetailsContent").replaceChildren();
-  const fields=[
-   ["Name",customer.displayName||customer.name],
-   ["Email",customer.email],
-   ["UID",customer.uid||uid],
-   ["Wallet Credits",customer.balance??customer.credits??0],
-   ["Account Status",customer.blocked?"Blocked":"Active"],
-   ["Created",formatAdminDate(customer.createdAt)]
-  ];
-  fields.forEach(([label,value])=>{
-   const p=document.createElement("p");p.textContent=label+": "+(value??"Not available");$("customerDetailsContent").appendChild(p);
-  });
-  const heading=document.createElement("h3");heading.textContent="Wallet Transaction History";$("customerDetailsContent").appendChild(heading);
-  if(!transactions.length){
-   const p=document.createElement("p");p.textContent="No transactions found.";$("customerDetailsContent").appendChild(p);
-  }else{
-   transactions.forEach(t=>{
-    const p=document.createElement("p");
-    p.className="item";
-    p.textContent=(t.type||t.operation||"Transaction")+" | "+(t.amount??0)+" Credits | "+(t.reason||"")+" | "+formatAdminDate(t.createdAt);
-    $("customerDetailsContent").appendChild(p);
-   });
-  }
-  $("customerDetails").scrollIntoView({behavior:"smooth"});
- }catch(e){$("customerDetailsContent").textContent="Could not load details: "+e.message}
-}
-$("closeCustomerDetailsBtn").onclick=()=>{
- $("customerDetails").style.display="none";selectedCustomerUid=null;
-};
+/* CUSTOMER DETAILS */
 
-function formatAdminDate(value){
- if(!value)return "Not available";
- let date=value;
- if(value&&typeof value.toDate==="function")date=value.toDate();
- else if(value&&typeof value.seconds==="number")date=new Date(value.seconds*1000);
- else date=new Date(value);
- return Number.isNaN(date.getTime())?"Not available":date.toLocaleString();
-}
+async function selectCustomer(uid){
+ if(!uid)return;
 
-async function verifySuperAdminPassword(){
- if(!currentAdmin||!currentAdmin.email)throw new Error("Admin session unavailable.");
- const password=$("superAdminPassword").value;
- if(!password)throw new Error("Enter Super Admin password.");
- await reauthenticateWithCredential(currentAdmin,EmailAuthProvider.credential(currentAdmin.email,password));
- $("superAdminPassword").value="";
-}
-$("verifyAdminBtn").onclick=async()=>{
- try{setMessage("securityMessage","Verifying...");await verifySuperAdminPassword();setMessage("securityMessage","Password verified successfully.")}
- catch(e){setMessage("securityMessage","Verification failed: "+e.message)}
-};
+ $("customerProfile").innerHTML='<div class="empty">Loading profile...</div>';
+ $("selectedCustomerUid").textContent=uid;
+ $("selectedWalletBalance").textContent="Loading...";
 
-async function adjustCustomerCredits(operation){
- if(!selectedCustomerUid){setMessage("customerMessage","Select a customer first.");return}
- const amount=Number($("creditAmount").value),reason=$("creditReason").value.trim();
- if(!Number.isSafeInteger(amount)||amount<=0){setMessage("customerMessage","Enter a valid whole credit amount.");return}
- if(reason.length<3){setMessage("customerMessage","Enter a reason (minimum 3 characters).");return}
- $("addCreditsBtn").disabled=true;$("deductCreditsBtn").disabled=true;
- try{
-  setMessage("customerMessage","Verifying Super Admin...");
-  await verifySuperAdminPassword();
-  setMessage("customerMessage","Updating customer wallet...");
-  const result=await adminApi({action:"adjustCredits",customerUid:selectedCustomerUid,operation,amount,reason});
-  setMessage("customerMessage",result.message||(operation==="add"?"Credits added.":"Credits deducted."));
-  $("creditAmount").value="";$("creditReason").value="";
-  const uid=selectedCustomerUid;
-  await viewCustomerDetails(uid);await loadCustomers(true);
- }catch(e){setMessage("customerMessage","Credit adjustment failed: "+e.message)}
- finally{$("addCreditsBtn").disabled=false;$("deductCreditsBtn").disabled=false}
-}
-$("addCreditsBtn").onclick=()=>adjustCustomerCredits("add");
-$("deductCreditsBtn").onclick=()=>adjustCustomerCredits("deduct");
-
-async function changeCustomerBlock(blocked){
- if(!selectedCustomerUid){setMessage("customerMessage","Select a customer first.");return}
- try{
-  await verifySuperAdminPassword();
-  await adminApi({action:"setBlocked",customerUid:selectedCustomerUid,blocked});
-  setMessage("customerMessage",blocked?"Customer blocked.":"Customer unblocked.");
-  const uid=selectedCustomerUid;await viewCustomerDetails(uid);await loadCustomers(true);
- }catch(e){setMessage("customerMessage","Status update failed: "+e.message)}
-}
-$("blockCustomerBtn").onclick=()=>changeCustomerBlock(true);
-$("unblockCustomerBtn").onclick=()=>changeCustomerBlock(false);
-
-async function loadAdminAudit(){
- if(!currentAdmin)return;
- $("adminAuditList").textContent="Loading audit records...";
- try{
-  const result=await getDocs(query(collection(db,"adminAudit"),orderBy("createdAt","desc"),limit(50)));
-  $("adminAuditList").replaceChildren();
-  if(result.empty){$("adminAuditList").textContent="No audit records found.";return}
-  result.forEach(item=>{
-   const d=item.data(),p=document.createElement("div");p.className="item";
-   p.textContent=(d.action||d.operation||"Admin action")+" | "+(d.adminEmail||d.adminUid||"Admin")+" | "+(d.customerUid||"")+" | "+(d.reason||"")+" | "+formatAdminDate(d.createdAt);
-   $("adminAuditList").appendChild(p);
-  });
-  setMessage("auditMessage","Latest 50 audit records loaded.");
- }catch(e){setMessage("auditMessage","Could not load audit records: "+e.message)}
-}
-$("refreshAuditBtn").onclick=loadAdminAudit;
-
-/* CONTEST FORM — OPTIONS AND THEME PREVIEW */
-
-const themeStyles={
- gold:{background:"linear-gradient(120deg,#111827,#d6a928)",color:"#ffffff"},
- blue:{background:"linear-gradient(120deg,#071b43,#2385e8)",color:"#ffffff"},
- green:{background:"linear-gradient(120deg,#052e25,#16a36b)",color:"#ffffff"},
- red:{background:"linear-gradient(120deg,#390b18,#e23d55)",color:"#ffffff"},
- purple:{background:"linear-gradient(120deg,#21103f,#8b5cf6)",color:"#ffffff"},
- light:{background:"linear-gradient(120deg,#e8eef8,#8da6c9)",color:"#13233c"}
-};
-
-function addOption(value=""){
- const row=document.createElement("div");row.className="option-row";
- const input=document.createElement("input");input.className="contest-option";input.placeholder="Team / Poll option";input.maxLength=70;input.value=value;
- const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Remove";
- remove.onclick=()=>{
-  if(document.querySelectorAll(".contest-option").length<=2){
-   setMessage("contestMessage","At least 2 options are required.");return;
-  }
-  row.remove();updateContestPreview();
- };
- input.addEventListener("input",updateContestPreview);
- row.append(input,remove);$("optionsList").appendChild(row);
-}
-$("addOptionBtn").onclick=()=>{addOption();updateContestPreview()};
-document.querySelectorAll(".contest-option").forEach(input=>input.addEventListener("input",updateContestPreview));
-
-function getContestOptions(){
- return [...document.querySelectorAll(".contest-option")].map(i=>i.value.trim()).filter(Boolean);
-}
-
-function updateContestPreview(){
- $("previewTitle").textContent=$("contestTitle").value.trim()||"Contest Preview";
- $("previewQuestion").textContent=$("contestQuestion").value.trim()||"Your poll question will appear here.";
- const options=getContestOptions();
- $("previewOptions").replaceChildren();
- (options.length?options:["Team / Option 1","Team / Option 2"]).forEach(value=>{
-  const div=document.createElement("div");div.className="preview-option";div.textContent=value;$("previewOptions").appendChild(div);
- });
- const style=themeStyles[selectedTheme]||themeStyles.gold;
- $("contestPreview").style.background=style.background;
- $("contestPreview").style.color=style.color;
-}
-["contestTitle","contestQuestion"].forEach(id=>$(id).addEventListener("input",updateContestPreview));
-
-document.querySelectorAll(".theme-choice").forEach(choice=>{
- choice.onclick=()=>{
-  document.querySelectorAll(".theme-choice").forEach(c=>c.classList.remove("selected"));
-  choice.classList.add("selected");
-  selectedTheme=choice.dataset.theme;
-  $("contestTheme").value=selectedTheme;
-  updateContestPreview();
- };
-});
-
-function resetContestForm(){
- $("editingContestId").value="";
- $("contestTitle").value="";
- $("contestQuestion").value="";
- $("contestDescription").value="";
- $("contestStartDate").value="";
- $("contestStartTime").value="";
- $("contestEndDate").value="";
- $("contestEndTime").value="";
- $("contestStatus").value="published";
- $("contestActive").checked=true;
- $("optionsList").replaceChildren();
- addOption();addOption();
- selectedTheme="gold";$("contestTheme").value="gold";
- document.querySelectorAll(".theme-choice").forEach(c=>c.classList.toggle("selected",c.dataset.theme==="gold"));
- $("saveContestBtn").textContent="Create Contest";
- updateContestPreview();
-}
-$("resetContestBtn").onclick=()=>{resetContestForm();setMessage("contestMessage","Form cleared.")};
-
-function dateTimeFromInputs(dateId,timeId){
- const date=$(dateId).value,time=$(timeId).value;
- if(!date||!time)return null;
- const value=new Date(date+"T"+time+":00");
- if(Number.isNaN(value.getTime()))return null;
- return value;
-}
-
-function editContest(id){
- const contest=contestsCache.find(c=>c.id===id);
- if(!contest)return;
- $("editingContestId").value=id;
- $("contestTitle").value=contest.title||"";
- $("contestQuestion").value=contest.question||"";
- $("contestDescription").value=contest.description||"";
- $("optionsList").replaceChildren();
- (contest.options||[]).forEach(option=>addOption(option));
- if((contest.options||[]).length<2){addOption();while(document.querySelectorAll(".contest-option").length<2)addOption()}
- const start=contest.startAt?.toDate?contest.startAt.toDate():new Date(contest.startAt);
- const end=contest.endAt?.toDate?contest.endAt.toDate():new Date(contest.endAt);
- if(!Number.isNaN(start.getTime())){
-  $("contestStartDate").value=localDateInput(start);
-  $("contestStartTime").value=localTimeInput(start);
- }
- if(!Number.isNaN(end.getTime())){
-  $("contestEndDate").value=localDateInput(end);
-  $("contestEndTime").value=localTimeInput(end);
- }
- selectedTheme=contest.theme||"gold";$("contestTheme").value=selectedTheme;
- document.querySelectorAll(".theme-choice").forEach(c=>c.classList.toggle("selected",c.dataset.theme===selectedTheme));
- $("contestStatus").value=contest.status||"published";
- $("contestActive").checked=contest.active!==false;
- $("saveContestBtn").textContent="Update Contest";
- updateContestPreview();
- window.scrollTo({top:0,behavior:"smooth"});
- setMessage("contestMessage","Editing selected contest.");
-}
-function localDateInput(d){
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
-function localTimeInput(d){
- return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
-  }
-  
-/* SAVE / UPDATE CONTEST */
-
-$("saveContestBtn").onclick=async()=>{
- if(!currentAdmin){setMessage("contestMessage","Admin login required.");return}
-
- const id=$("editingContestId").value.trim();
- const title=$("contestTitle").value.trim();
- const question=$("contestQuestion").value.trim();
- const description=$("contestDescription").value.trim();
- const options=getContestOptions();
- const startAt=dateTimeFromInputs("contestStartDate","contestStartTime");
- const endAt=dateTimeFromInputs("contestEndDate","contestEndTime");
- const theme=$("contestTheme").value;
- const status=$("contestStatus").value;
- const active=$("contestActive").checked;
-
- if(title.length<3){setMessage("contestMessage","Contest title must have at least 3 characters.");return}
- if(question.length<5){setMessage("contestMessage","Enter a proper poll question.");return}
- if(options.length<2){setMessage("contestMessage","Add at least 2 team names / poll options.");return}
- if(new Set(options.map(x=>x.toLowerCase())).size!==options.length){
-  setMessage("contestMessage","Duplicate team names / options are not allowed.");return;
- }
- if(options.some(x=>x.length<1)){
-  setMessage("contestMessage","Please complete all options.");return;
- }
- if(!startAt||!endAt){setMessage("contestMessage","Select both start and end date and time.");return}
- if(endAt<=startAt){setMessage("contestMessage","End date and time must be after start date and time.");return}
- if(!themeStyles[theme]){setMessage("contestMessage","Select a valid theme.");return}
-
- const button=$("saveContestBtn");
- button.disabled=true;
- button.textContent="Saving...";
+ selectedCustomer=null;
 
  try{
-  const contestData={
-   title,
-   question,
-   description,
-   options,
-   theme,
-   type:"poll",
-   entryType:"free",
-   entryFee:0,
-   startAt,
-   endAt,
-   status,
-   active,
-   updatedAt:new Date(),
-   updatedBy:currentAdmin.uid
+  const result=await adminApi("details",{uid});
+  const customer=result.customer || result.user || {};
+  const profile=customer.profile || result.profile || {};
+
+  selectedCustomer={
+   ...customer,
+   ...profile,
+   uid,
+   balance:Number(customer.balance ?? result.balance ?? 0)
   };
 
+  renderCustomerProfile(selectedCustomer);
+  $("selectedWalletBalance").textContent=
+   selectedCustomer.balance.toLocaleString("en-IN");
+
+  renderTransactions(result.transactions || []);
+  renderOrders(result.orders || []);
+
+  $("blockCustomerBtn").classList.toggle(
+   "hidden",!!(customer.disabled || customer.blocked)
+  );
+  $("unblockCustomerBtn").classList.toggle(
+   "hidden",!(customer.disabled || customer.blocked)
+  );
+
+ }catch(error){
+  $("customerProfile").innerHTML=
+   `<div class="empty">${safe(getError(error))}</div>`;
+  $("selectedWalletBalance").textContent="0";
+ }
+}
+
+function profileItem(label,value){
+ return `
+  <div class="profile-item">
+   <small>${safe(label)}</small>
+   <strong>${safe(value || "-")}</strong>
+  </div>`;
+}
+
+function renderCustomerProfile(c){
+ $("customerProfile").innerHTML=`
+  <div class="profile-grid">
+   ${profileItem("FULL NAME",c.fullName || c.name || c.displayName)}
+   ${profileItem("EMAIL",c.email)}
+   ${profileItem("UID",c.uid)}
+   ${profileItem("MOBILE",c.mobile || c.phone)}
+   ${profileItem("DATE OF BIRTH",c.dob)}
+   ${profileItem("GENDER",c.gender)}
+   ${profileItem("STATE",c.state)}
+   ${profileItem("CITY",c.city)}
+   ${profileItem("ACCOUNT HOLDER",c.accountHolderName)}
+   ${profileItem("BANK NAME",c.bankName)}
+   ${profileItem("ACCOUNT NUMBER",c.accountNumber)}
+   ${profileItem("IFSC",c.ifsc)}
+   ${profileItem("UPI APP",c.upiApp)}
+   ${profileItem("UPI ID",c.upiId)}
+   ${profileItem("ACCOUNT CREATED",formatDate(c.createdAt))}
+   ${profileItem("LAST LOGIN",formatDate(c.lastLoginAt))}
+  </div>
+ `;
+}
+
+/* TRANSACTION HISTORY */
+
+function renderTransactions(items){
+ if(!items.length){
+  $("transactionsTable").innerHTML=
+   '<tr><td colspan="3" class="empty">No transactions found.</td></tr>';
+  return;
+ }
+
+ $("transactionsTable").innerHTML=items.map(item=>{
+  const amount=Number(item.amount||0);
+  const type=item.type || item.action || item.description || "Transaction";
+
+  return `
+   <tr>
+    <td>${safe(formatDate(item.createdAt || item.timestamp))}</td>
+    <td>${safe(type)}</td>
+    <td style="color:${amount>=0?'#20c982':'#ff7780'}">
+     ${amount>0?"+":""}${amount}
+    </td>
+   </tr>`;
+ }).join("");
+}
+
+/* CUSTOMER ORDERS */
+
+function renderOrders(items){
+ if(!items.length){
+  $("customerOrdersTable").innerHTML=
+   '<tr><td colspan="3" class="empty">No orders found.</td></tr>';
+  return;
+ }
+
+ $("customerOrdersTable").innerHTML=items.map(item=>`
+  <tr>
+   <td>${safe(item.orderId || item.id || item.productName || "-")}</td>
+   <td>${safe(item.status || "-")}</td>
+   <td>${safe(formatDate(item.createdAt || item.timestamp))}</td>
+  </tr>
+ `).join("");
+}
+
+/* ADD / DEDUCT CREDITS */
+
+async function adjustCredits(operation){
+ if(!selectedCustomer?.uid){
+  alert("First select a customer.");
+  return;
+ }
+
+ const amount=Number($("creditAmount").value);
+ const reason=$("creditReason").value.trim();
+
+ if(!Number.isInteger(amount) || amount<=0){
+  alert("Enter a valid whole number of credits.");
+  return;
+ }
+
+ if(!reason || reason.length<3){
+  alert("Enter a reason (minimum 3 characters).");
+  return;
+ }
+
+ const uid=selectedCustomer.uid;
+
+ const confirmation=confirm(
+  `${operation.toUpperCase()} ${amount} credits?\n\nCustomer UID:\n${uid}`
+ );
+
+ if(!confirmation)return;
+
+ $("addCreditsBtn").disabled=true;
+ $("deductCreditsBtn").disabled=true;
+
+ try{
+  const result=await adminApi("adjustCredits",{
+   customerUid:uid,
+   uid:uid,
+   amount:amount,
+   operation:operation,
+   reason:reason
+  });
+
+  alert(
+   `Credits updated successfully.\n`+
+   `Customer UID: ${uid}\n`+
+   `New Balance: ${result.newBalance ?? result.balance ?? "Updated"}`
+  );
+
+  $("creditAmount").value="";
+  $("creditReason").value="";
+
+  await selectCustomer(uid);
+  await loadCustomers();
+  await updateDashboard();
+
+ }catch(error){
+  alert("Credit adjustment failed: "+getError(error));
+ }finally{
+  $("addCreditsBtn").disabled=false;
+  $("deductCreditsBtn").disabled=false;
+ }
+}
+
+$("addCreditsBtn").addEventListener("click",()=>adjustCredits("add"));
+$("deductCreditsBtn").addEventListener("click",()=>adjustCredits("deduct"));
+
+/* BLOCK / UNBLOCK */
+
+async function setCustomerBlocked(blocked){
+ if(!selectedCustomer?.uid){
+  alert("Select a customer first.");
+  return;
+ }
+
+ const uid=selectedCustomer.uid;
+
+ if(!confirm(
+  `${blocked?"BLOCK":"UNBLOCK"} this customer?\n\nUID: ${uid}`
+ ))return;
+
+ try{
+  await adminApi("setBlocked",{
+   customerUid:uid,
+   uid:uid,
+   blocked:blocked
+  });
+
+  alert(blocked?"Customer blocked.":"Customer unblocked.");
+
+  await selectCustomer(uid);
+  await loadCustomers();
+
+ }catch(error){
+  alert("Account update failed: "+getError(error));
+ }
+}
+
+$("blockCustomerBtn").addEventListener("click",()=>setCustomerBlocked(true));
+$("unblockCustomerBtn").addEventListener("click",()=>setCustomerBlocked(false));
+
+/* DASHBOARD */
+
+async function updateDashboard(){
+ $("totalCustomers").textContent=customerList.length;
+
+ const total=customerList.reduce((sum,user)=>sum+Number(user.balance||0),0);
+ $("totalCredits").textContent=total.toLocaleString("en-IN");
+
+ $("totalContests").textContent=contestList.length;
+ $("activeContests").textContent=
+  contestList.filter(c=>c.active===true && c.status!=="inactive").length;
+}
+
+$("refreshDashboard").addEventListener("click",async()=>{
+ await loadCustomers();
+ await loadContests();
+ await updateDashboard();
+});
+
+/* AUDIT LOG */
+
+async function loadAudit(){
+ if(!auth.currentUser)return;
+
+ $("auditTable").innerHTML=
+  '<tr><td colspan="5" class="empty">Loading records...</td></tr>';
+
+ try{
+  const result=await adminApi("audit");
+  const items=result.records || result.audit || result.items || [];
+
+  if(!items.length){
+   $("auditTable").innerHTML=
+    '<tr><td colspan="5" class="empty">No activity records found.</td></tr>';
+   return;
+  }
+
+  $("auditTable").innerHTML=items.map(item=>`
+   <tr>
+    <td>${safe(formatDate(item.createdAt || item.timestamp))}</td>
+    <td>${safe(item.action || item.type || "-")}</td>
+    <td>${safe(item.customerUid || item.uid || "-")}</td>
+    <td>${safe(item.adminUid || "-")}</td>
+    <td>${safe(item.reason || item.details || "-")}</td>
+   </tr>
+  `).join("");
+
+ }catch(error){
+  $("auditTable").innerHTML=
+   `<tr><td colspan="5" class="empty">${safe(getError(error))}</td></tr>`;
+ }
+}
+
+$("loadAuditBtn").addEventListener("click",loadAudit);
+
+<script type="module">
+import {
+ collection,
+ doc,
+ getDoc,
+ getDocs,
+ addDoc,
+ updateDoc,
+ deleteDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/*
+  Part 2 already initializes Firebase.
+  Reuse the existing global variables and helpers.
+  This module uses the existing Firebase app.
+*/
+
+import { getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const contestApp = getApps()[0];
+const contestDB = getFirestore(contestApp);
+
+const el = id => document.getElementById(id);
+
+let selectedTheme = "dark";
+
+/* THEME SELECTION */
+
+document.querySelectorAll(".theme-option").forEach(option=>{
+ option.addEventListener("click",()=>{
+  document.querySelectorAll(".theme-option").forEach(item=>{
+   item.classList.remove("selected");
+  });
+
+  option.classList.add("selected");
+  selectedTheme=option.dataset.theme;
+  el("contestTheme").value=selectedTheme;
+ });
+});
+
+/* ADD CONTEST OPTION */
+
+el("addOptionBtn").addEventListener("click",()=>{
+ const container=el("contestOptions");
+ const count=container.querySelectorAll(".contest-option").length+1;
+
+ const row=document.createElement("div");
+ row.className="option-row";
+
+ const input=document.createElement("input");
+ input.className="contest-option";
+ input.placeholder="Option "+count;
+
+ const button=document.createElement("button");
+ button.type="button";
+ button.className="btn btn-red remove-option";
+ button.textContent="×";
+
+ row.append(input,button);
+ container.appendChild(row);
+});
+
+/* REMOVE OPTION */
+
+el("contestOptions").addEventListener("click",event=>{
+ if(event.target.classList.contains("remove-option")){
+  const rows=el("contestOptions").querySelectorAll(".option-row");
+
+  if(rows.length<=2){
+   alert("Minimum 2 options required.");
+   return;
+  }
+
+  event.target.closest(".option-row").remove();
+ }
+});
+
+/* RESET FORM */
+
+function resetContestForm(){
+ el("contestId").value="";
+ el("contestType").value="match";
+ el("contestTitle").value="";
+ el("contestDescription").value="";
+ el("contestQuestion").value="";
+ el("ticketPrice").value="0";
+ el("contestStart").value="";
+ el("contestEnd").value="";
+ el("contestStatus").value="active";
+ el("contestFormTitle").textContent="Create New Contest";
+ el("saveContestBtn").textContent="Save Contest";
+
+ el("contestOptions").innerHTML=`
+  <div class="option-row">
+   <input class="contest-option" placeholder="Option 1">
+   <button type="button" class="btn btn-red remove-option">×</button>
+  </div>
+  <div class="option-row">
+   <input class="contest-option" placeholder="Option 2">
+   <button type="button" class="btn btn-red remove-option">×</button>
+  </div>
+ `;
+
+ selectedTheme="dark";
+ el("contestTheme").value="dark";
+
+ document.querySelectorAll(".theme-option").forEach(option=>{
+  option.classList.toggle("selected",option.dataset.theme==="dark");
+ });
+
+ el("contestMessage").textContent="";
+}
+
+/* NEW CONTEST */
+
+el("newContestBtn").addEventListener("click",()=>{
+ resetContestForm();
+ el("contestFormCard").scrollIntoView({behavior:"smooth"});
+});
+
+el("cancelContestBtn").addEventListener("click",()=>{
+ resetContestForm();
+ el("contestFormCard").classList.add("hidden");
+});
+
+el("newContestBtn").addEventListener("click",()=>{
+ el("contestFormCard").classList.remove("hidden");
+});
+
+/* SAVE CONTEST */
+
+el("saveContestBtn").addEventListener("click",saveContest);
+
+async function saveContest(){
+ if(!auth.currentUser){
+  alert("Admin login required.");
+  return;
+ }
+
+ const id=el("contestId").value.trim();
+ const type=el("contestType").value;
+ const title=el("contestTitle").value.trim();
+ const description=el("contestDescription").value.trim();
+ const question=el("contestQuestion").value.trim();
+ const ticketPrice=Number(el("ticketPrice").value||0);
+ const startValue=el("contestStart").value;
+ const endValue=el("contestEnd").value;
+ const status=el("contestStatus").value;
+ const theme=el("contestTheme").value;
+
+ const options=[
+  ...el("contestOptions").querySelectorAll(".contest-option")
+ ].map(input=>input.value.trim()).filter(Boolean);
+
+ if(!title){
+  alert("Enter contest title.");
+  return;
+ }
+
+ if(!question){
+  alert("Enter contest question.");
+  return;
+ }
+
+ if(options.length<2){
+  alert("Enter at least 2 options.");
+  return;
+ }
+
+ if(!Number.isFinite(ticketPrice)||ticketPrice<0){
+  alert("Enter a valid display ticket price.");
+  return;
+ }
+
+ if(!startValue || !endValue){
+  alert("Select start date and end date.");
+  return;
+ }
+
+ const startAt=new Date(startValue);
+ const endAt=new Date(endValue);
+
+ if(isNaN(startAt.getTime())||isNaN(endAt.getTime())||endAt<=startAt){
+  alert("End date must be later than start date.");
+  return;
+ }
+
+ const now=new Date();
+
+ const contestData={
+  title,
+  description,
+  question,
+  type,
+  options,
+  theme,
+  ticketPrice,
+  entryType:"free",
+  entryFee:0,
+  startAt,
+  endAt,
+  status,
+  active:status==="active",
+  updatedAt:new Date(),
+  updatedBy:auth.currentUser.uid
+ };
+
+ el("saveContestBtn").disabled=true;
+ el("contestMessage").textContent="Saving contest...";
+
+ try{
   if(id){
-   await updateDoc(doc(db,"contests",id),contestData);
-   setMessage("contestMessage","Contest updated successfully.");
+   await updateDoc(doc(contestDB,"contests",id),contestData);
   }else{
    contestData.createdAt=new Date();
-   contestData.createdBy=currentAdmin.uid;
-   await addDoc(collection(db,"contests"),contestData);
-   setMessage("contestMessage","New contest created successfully.");
+   contestData.createdBy=auth.currentUser.uid;
+   contestData.createdByEmail=auth.currentUser.email||"";
+   await addDoc(collection(contestDB,"contests"),contestData);
   }
+
+  el("contestMessage").textContent="Contest saved successfully.";
+  el("contestMessage").style.color="#20c982";
+
+  alert(id?"Contest updated successfully.":"Contest created successfully.");
 
   resetContestForm();
   await loadContests();
+
  }catch(error){
-  setMessage("contestMessage","Save failed: "+error.message);
+  console.error(error);
+  el("contestMessage").textContent="Error: "+(error.message||"Save failed");
+  el("contestMessage").style.color="#ff7777";
+  alert("Contest save failed: "+(error.message||"Unknown error"));
  }finally{
-  button.disabled=false;
-  button.textContent=$("editingContestId").value?"Update Contest":"Create Contest";
+  el("saveContestBtn").disabled=false;
  }
-};
+}
 
 /* LOAD CONTESTS */
 
 async function loadContests(){
- if(!currentAdmin)return;
- $("contestList").textContent="Loading contests...";
+ if(!auth.currentUser)return;
+
+ el("contestsTable").innerHTML=
+  '<tr><td colspan="6" class="empty">Loading contests...</td></tr>';
 
  try{
-  const result=await getDocs(collection(db,"contests"));
-  contestsCache=result.docs.map(item=>({id:item.id,...item.data()}));
+  const snapshot=await getDocs(collection(contestDB,"contests"));
 
-  contestsCache.sort((a,b)=>{
-   const da=a.startAt?.toDate?a.startAt.toDate():new Date(a.startAt||0);
-   const dbb=b.startAt?.toDate?b.startAt.toDate():new Date(b.startAt||0);
-   return dbb-da;
+  contestList=snapshot.docs.map(item=>({
+   id:item.id,
+   ...item.data()
+  }));
+
+  contestList.sort((a,b)=>{
+   const dateA=a.startAt?.toDate?a.startAt.toDate():new Date(a.startAt||0);
+   const dateB=b.startAt?.toDate?b.startAt.toDate():new Date(b.startAt||0);
+   return dateB-dateA;
   });
 
   renderContests();
+  await updateDashboard();
+
  }catch(error){
-  $("contestList").textContent="Could not load contests: "+error.message;
+  console.error(error);
+  el("contestsTable").innerHTML=
+   `<tr><td colspan="6" class="empty">${escapeHTML(error.message)}</td></tr>`;
  }
 }
 
-function contestDate(value){
- if(!value)return "Not set";
- const d=value?.toDate?value.toDate():new Date(value);
- return Number.isNaN(d.getTime())?"Not set":d.toLocaleString();
+/* HTML ESCAPE */
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
 }
 
-function getContestDisplayStatus(contest){
- if(contest.status==="draft")return "DRAFT";
- if(contest.active===false)return "INACTIVE";
+/* CONTEST STATUS */
 
- const now=Date.now();
- const start=contest.startAt?.toDate?contest.startAt.toDate().getTime():new Date(contest.startAt||0).getTime();
- const end=contest.endAt?.toDate?contest.endAt.toDate().getTime():new Date(contest.endAt||0).getTime();
+function getContestStatus(contest){
+ if(contest.active===false || contest.status==="inactive"){
+  return {text:"INACTIVE",className:"red"};
+ }
 
- if(now<start)return "UPCOMING";
- if(now>end)return "ENDED";
- return "LIVE";
+ const now=new Date();
+ const start=contest.startAt?.toDate
+  ?contest.startAt.toDate()
+  :new Date(contest.startAt||0);
+
+ const end=contest.endAt?.toDate
+  ?contest.endAt.toDate()
+  :new Date(contest.endAt||0);
+
+ if(now<start)return {text:"UPCOMING",className:"gold"};
+ if(now>end)return {text:"ENDED",className:"red"};
+ return {text:"LIVE",className:"green"};
 }
+
+/* RENDER CONTESTS */
 
 function renderContests(){
- $("contestList").replaceChildren();
-
- if(!contestsCache.length){
-  $("contestList").textContent="No contests created yet.";
+ if(!contestList.length){
+  el("contestsTable").innerHTML=
+   '<tr><td colspan="6" class="empty">No contests created yet.</td></tr>';
   return;
  }
 
- contestsCache.forEach(contest=>{
-  const card=document.createElement("div");
-  card.className="item";
+ el("contestsTable").innerHTML=contestList.map(contest=>{
+  const status=getContestStatus(contest);
+  const start=contest.startAt?.toDate
+   ?contest.startAt.toDate()
+   :new Date(contest.startAt||0);
+  const end=contest.endAt?.toDate
+   ?contest.endAt.toDate()
+   :new Date(contest.endAt||0);
 
-  const title=document.createElement("h3");
-  title.textContent=contest.title||"Untitled Contest";
+  return `
+   <tr>
+    <td>
+     <strong>${escapeHTML(contest.title)}</strong>
+     <br><small>${escapeHTML(contest.question||"")}</small>
+     <br><small>${(contest.options||[]).length} options</small>
+    </td>
+    <td>${escapeHTML(contest.type||"match").toUpperCase()}</td>
+    <td>
+     ₹${Number(contest.ticketPrice||0)}
+     <br><small>Display only · Free entry</small>
+    </td>
+    <td>
+     <small>Start: ${escapeHTML(start.toLocaleString("en-IN"))}</small>
+     <br>
+     <small>End: ${escapeHTML(end.toLocaleString("en-IN"))}</small>
+    </td>
+    <td><span class="badge ${status.className}">${status.text}</span></td>
+    <td>
+     <button class="btn btn-blue btn-small" data-edit="${escapeHTML(contest.id)}">Edit</button>
+     <button class="btn btn-gray btn-small" data-toggle="${escapeHTML(contest.id)}">
+      ${contest.active===false?"Activate":"Deactivate"}
+     </button>
+     <button class="btn btn-red btn-small" data-delete="${escapeHTML(contest.id)}">Delete</button>
+    </td>
+   </tr>
+  `;
+ }).join("");
 
-  const status=getContestDisplayStatus(contest);
-  const badge=document.createElement("span");
-  badge.className="badge "+(status==="LIVE"?"live":status==="INACTIVE"||status==="ENDED"?"off":"");
-  badge.textContent=status;
-
-  const question=document.createElement("p");
-  question.textContent="Poll Question: "+(contest.question||"Not set");
-
-  const options=document.createElement("p");
-  options.textContent="Teams / Options: "+(contest.options||[]).join("  •  ");
-
-  const dates=document.createElement("p");
-  dates.textContent="Start: "+contestDate(contest.startAt)+" | End: "+contestDate(contest.endAt);
-
-  const theme=document.createElement("p");
-  theme.textContent="Theme: "+(contest.theme||"gold")+" | Entry: FREE";
-
-  const edit=document.createElement("button");
-  edit.textContent="Edit";
-  edit.onclick=()=>editContest(contest.id);
-
-  const toggle=document.createElement("button");
-  toggle.className="secondary";
-  toggle.textContent=contest.active===false?"Activate":"Deactivate";
-  toggle.onclick=()=>toggleContest(contest.id,contest.active!==false);
-
-  const remove=document.createElement("button");
-  remove.className="danger";
-  remove.textContent="Delete";
-  remove.onclick=()=>deleteContest(contest.id,contest.title||"this contest");
-
-  card.append(title,badge,question,options,dates,theme,edit,toggle,remove);
-  $("contestList").appendChild(card);
+ el("contestsTable").querySelectorAll("[data-edit]").forEach(button=>{
+  button.addEventListener("click",()=>editContest(button.dataset.edit));
  });
+
+ el("contestsTable").querySelectorAll("[data-toggle]").forEach(button=>{
+  button.addEventListener("click",()=>toggleContest(button.dataset.toggle));
+ });
+
+ el("contestsTable").querySelectorAll("[data-delete]").forEach(button=>{
+  button.addEventListener("click",()=>removeContest(button.dataset.delete));
+ });
+}
+
+/* EDIT CONTEST */
+
+async function editContest(id){
+ const contest=contestList.find(item=>item.id===id);
+ if(!contest)return;
+
+ el("contestFormCard").classList.remove("hidden");
+
+ el("contestId").value=contest.id;
+ el("contestType").value=contest.type||"match";
+ el("contestTitle").value=contest.title||"";
+ el("contestDescription").value=contest.description||"";
+ el("contestQuestion").value=contest.question||"";
+ el("ticketPrice").value=contest.ticketPrice??0;
+ el("contestStatus").value=contest.active===false?"inactive":"active";
+
+ const start=contest.startAt?.toDate
+  ?contest.startAt.toDate()
+  :new Date(contest.startAt);
+ const end=contest.endAt?.toDate
+  ?contest.endAt.toDate()
+  :new Date(contest.endAt);
+
+ function toLocalDateTime(date){
+  const offset=date.getTimezoneOffset()*60000;
+  return new Date(date.getTime()-offset).toISOString().slice(0,16);
+ }
+
+ el("contestStart").value=toLocalDateTime(start);
+ el("contestEnd").value=toLocalDateTime(end);
+
+ el("contestOptions").innerHTML=(contest.options||[]).map((option,index)=>`
+  <div class="option-row">
+   <input class="contest-option" value="${escapeHTML(option)}" placeholder="Option ${index+1}">
+   <button type="button" class="btn btn-red remove-option">×</button>
+  </div>
+ `).join("");
+
+ selectedTheme=contest.theme||"dark";
+ el("contestTheme").value=selectedTheme;
+
+ document.querySelectorAll(".theme-option").forEach(option=>{
+  option.classList.toggle("selected",option.dataset.theme===selectedTheme);
+ });
+
+ el("contestFormTitle").textContent="Edit Contest";
+ el("saveContestBtn").textContent="Update Contest";
+
+ el("contestFormCard").scrollIntoView({behavior:"smooth"});
 }
 
 /* ACTIVATE / DEACTIVATE */
 
-async function toggleContest(id,isCurrentlyActive){
- if(!currentAdmin)return;
- const action=isCurrentlyActive?"deactivate":"activate";
- if(!confirm("Are you sure you want to "+action+" this contest?"))return;
+async function toggleContest(id){
+ const contest=contestList.find(item=>item.id===id);
+ if(!contest)return;
+
+ const newActive=contest.active===false;
+
+ if(!confirm(newActive?"Activate this contest?":"Deactivate this contest?"))return;
 
  try{
-  await updateDoc(doc(db,"contests",id),{
-   active:!isCurrentlyActive,
+  await updateDoc(doc(contestDB,"contests",id),{
+   active:newActive,
+   status:newActive?"active":"inactive",
    updatedAt:new Date(),
-   updatedBy:currentAdmin.uid
+   updatedBy:auth.currentUser.uid
   });
-  setMessage("contestMessage","Contest "+action+"d successfully.");
+
   await loadContests();
  }catch(error){
-  setMessage("contestMessage","Could not update contest: "+error.message);
+  alert("Status update failed: "+error.message);
  }
 }
 
 /* DELETE CONTEST */
 
-async function deleteContest(id,title){
- if(!currentAdmin)return;
- if(!confirm('Delete "'+title+'"? This cannot be undone.'))return;
+async function removeContest(id){
+ if(!confirm("Are you sure you want to permanently delete this contest?"))return;
 
  try{
-  await deleteDoc(doc(db,"contests",id));
-  setMessage("contestMessage","Contest deleted successfully.");
+  await deleteDoc(doc(contestDB,"contests",id));
+  alert("Contest deleted.");
   await loadContests();
  }catch(error){
-  setMessage("contestMessage","Delete failed: "+error.message);
+  alert("Delete failed: "+error.message);
  }
 }
 
-$("refreshContestsBtn").onclick=loadContests;
+/* REFRESH */
 
-/* INITIAL SETUP */
+el("reloadContestsBtn").addEventListener("click",loadContests);
 
-resetContestForm();
-$("customerDetails").style.display="none";
-console.log("SHURAKSHA LIFE Admin Panel loaded.");
+/* INITIAL FORM STATE */
+
+el("contestFormCard").classList.remove("hidden");
+
 </script>
 </body>
 </html>
