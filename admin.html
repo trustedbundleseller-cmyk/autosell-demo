@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,38 +8,38 @@
 <style>
 *{box-sizing:border-box}
 :root{
---yellow:#F7D64A;--gold:#D6A900;--navy:#24354B;
---navy-dark:#192A40;--white:#fff;--bg:#F5F7FA;
---text:#24354B;--muted:#718096;--border:#E2E8F0;
---green:#15966C;--red:#D64545;
+--yellow:#F04444;--gold:#B91C1C;--navy:#090909;
+--navy-dark:#050505;--white:#FFFFFF;--bg:#080808;
+--text:#F3F4F6;--muted:#A1A1AA;--border:#3F2020;
+--green:#35C995;--red:#F04444;
 }
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:20px;background:var(--navy);color:white;font-size:21px;font-weight:bold;border-bottom:5px solid var(--yellow)}
+header{padding:20px;background:#080808;color:white;font-size:21px;font-weight:bold;border-bottom:4px solid var(--red)}
 main{max-width:1200px;margin:auto;padding:16px}
-.card{background:white;padding:18px;margin:14px 0;border:1px solid var(--border);border-radius:14px;box-shadow:0 3px 12px rgba(36,53,75,.06)}
-h2,h3{color:var(--navy)}
+.card{background:#171717;color:var(--text);padding:18px;margin:14px 0;border:1px solid var(--border);border-radius:14px;box-shadow:0 5px 18px rgba(0,0,0,.24)}
+h2,h3{color:#FF4D4D}
 p{line-height:1.5}
-input,select,textarea{width:100%;padding:13px;margin:8px 0;background:white;color:var(--navy);border:1px solid #CBD5E1;border-radius:9px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(247,214,74,.25)}
+input,select,textarea{width:100%;padding:13px;margin:8px 0;background:#101010;color:#F1F5FB;border:1px solid #444;border-radius:9px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(240,68,68,.25)}
 input[type=checkbox]{accent-color:var(--gold)}
-button{padding:11px 15px;background:var(--yellow);color:var(--navy);border:1px solid var(--gold);border-radius:9px;margin:4px;font-weight:bold;cursor:pointer}
-button:hover{background:#F1C928}
+button{padding:11px 15px;background:var(--red);color:var(--navy);border:1px solid var(--red);border-radius:9px;margin:4px;font-weight:bold;cursor:pointer}
+button:hover{background:#DC2626}
 button:disabled{opacity:.45;cursor:not-allowed}
-.secondary{background:var(--navy);color:white;border-color:var(--navy)}
-.danger{background:#D64545;color:white;border-color:#C53030}
-nav{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0;padding:10px;background:white;border:1px solid var(--border);border-radius:12px}
-nav button{background:#E9EEF5;color:var(--navy);border:1px solid #D5DDE8}
-nav button.active{background:var(--yellow);border-color:var(--gold)}
+.secondary{background:#242424;color:white;border-color:#444}
+.danger{background:#B91C1C;color:white;border-color:#C53030}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0;padding:10px;background:#171717;border:1px solid var(--border);border-radius:12px}
+nav button{background:#242424;color:#E8EEF8;border:1px solid #444}
+nav button.active{background:var(--red);border-color:var(--red)}
 .panel{display:none}
 .panel.active{display:block}
 small{color:var(--muted)}
 #app{display:none}
 #message{color:var(--red);white-space:pre-wrap}
-.staff,.product,.order,.customer-card{border:1px solid var(--border);padding:13px;border-radius:11px;margin:10px 0;overflow-wrap:anywhere;background:white}
+.staff,.product,.order,.customer-card{border:1px solid var(--border);padding:13px;border-radius:11px;margin:10px 0;overflow-wrap:anywhere;background:#151515;color:var(--text)}
 .preview{max-width:240px;max-height:240px;display:block;margin:12px auto;border-radius:10px}
-.notice{padding:13px;background:#FFF8D8;border:1px solid #E8CC55;border-radius:9px;color:#69520A}
+.notice{padding:13px;background:#351313;border:1px solid #9B2929;border-radius:9px;color:#FFDADA}
 .order-columns{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:12px}
-.time-column{background:#F8FAFC;border:1px solid var(--border);border-radius:11px;padding:11px;min-width:220px;min-height:120px}
+.time-column{background:#151515;border:1px solid var(--border);border-radius:11px;padding:11px;min-width:220px;min-height:120px}
 .time-column h3{margin:5px 0 12px;font-size:17px}
 .column-count{color:var(--muted);font-size:12px}
 .expired-column{border-color:var(--red)}
@@ -48,39 +47,35 @@ small{color:var(--muted)}
 .live-status,.completed,.active-text{color:var(--green);font-weight:bold}
 .pending,.timer{color:#B77900;font-weight:bold}
 .expired,.blocked-text{color:var(--red)!important}
-.bank-section,.detail-box{margin-top:12px;padding:12px;background:#F8FAFC;border:1px solid var(--gold);border-radius:9px;overflow-wrap:anywhere}
+.bank-section,.detail-box{margin-top:12px;padding:12px;background:#151515;border:1px solid var(--red);border-radius:9px;overflow-wrap:anywhere}
 .bank-section p,.detail-row{padding:8px 0;border-bottom:1px solid var(--border)}
 .customer-meta{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .customer-balance{font-size:20px;color:var(--green);font-weight:bold}
 .customer-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
-.history-item{background:white;border:1px solid var(--border);border-radius:9px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
-.notification-card{background:#FFFBEA;border:1px solid var(--gold);border-radius:11px;padding:14px;margin-top:15px}
+.history-item{background:#151515;border:1px solid var(--border);border-radius:9px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+.notification-card{background:#202020;border:1px solid var(--red);border-radius:11px;padding:14px;margin-top:15px}
 .notification-status{font-weight:bold;color:var(--navy);overflow-wrap:anywhere}
-.audit-item{border:1px solid var(--border);padding:12px;border-radius:9px;margin:8px 0;background:#F8FAFC;overflow-wrap:anywhere}
-.security-box{padding:13px;border:1px solid var(--gold);border-radius:9px;background:#FFFBEA;margin:12px 0}
+.audit-item{border:1px solid var(--border);padding:12px;border-radius:9px;margin:8px 0;background:#151515;overflow-wrap:anywhere}
+.security-box{padding:13px;border:1px solid var(--red);border-radius:9px;background:#202020;margin:12px 0}
 .detail-row strong{display:inline-block;min-width:120px}
 hr{border:0;border-top:1px solid var(--border);margin:18px 0}
-
-/* CONTEST MANAGEMENT */
+.notice{background:#351313;border-color:#9B2929;color:#FFDADA}
+input::placeholder,textarea::placeholder{color:#8392A8}
+.time-column,.audit-item{background:#151515}
 .contest-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.contest-card{border:1px solid var(--border);border-radius:12px;padding:14px;margin:12px 0;background:#fff}
-.contest-card h3{margin:5px 0}
+.contest-card{background:#151515;border:1px solid var(--border);border-radius:12px;padding:14px;margin:12px 0;color:var(--text)}
 .contest-card-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.contest-type{font-size:12px;font-weight:bold;color:#856400;background:#FFF4C2;padding:5px 9px;border-radius:20px}
+.contest-type,.option-chip{background:#26334A;color:#FF4D4D;border:1px solid #4A5870;border-radius:20px;padding:5px 9px;font-size:12px}
 .contest-status{font-size:12px;font-weight:bold;padding:5px 9px;border-radius:20px}
-.contest-status.active{color:#08764F;background:#DDF7EC}
-.contest-status.inactive{color:#B42318;background:#FEE4E2}
+.contest-status.active{color:#7CE5BB;background:#123D2B}
+.contest-status.inactive{color:#FFAAAA;background:#481919}
 .contest-options{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.option-chip{background:#EDF2F7;border:1px solid #D5DDE8;border-radius:20px;padding:6px 10px;font-size:13px}
-.contest-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
 .contest-details{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
-.contest-question,.contest-price{padding:9px;background:#F8FAFC;border-radius:8px;margin:8px 0}
+.contest-question,.contest-price{padding:9px;background:#202020;border-radius:8px;margin:8px 0}
+.contest-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
 .option-row{display:flex;gap:6px;align-items:center}
 .option-row input{flex:1}
-.option-row button{flex-shrink:0}
 .empty-state{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:10px}
-#contestEditCancel{display:none}
-
 @media(max-width:700px){
 main{padding:10px}.card{padding:14px}
 .order-columns{grid-template-columns:repeat(4,240px)}
@@ -103,7 +98,6 @@ nav button{flex:1 1 auto}
 </section>
 
 <div id="app">
-
 <div class="card">
 <h2>Super Admin Dashboard</h2>
 <p id="adminEmail"></p>
@@ -116,7 +110,7 @@ nav button{flex:1 1 auto}
 <button data-page="products">Products</button>
 <button data-page="orders">Orders</button>
 <button data-page="customers">Customers</button>
-<button data-page="settings">QR Settings Demo</button>
+<button data-page="settings">QR Settings</button>
 <button data-page="contests">Contest Management</button>
 </nav>
 
@@ -243,1054 +237,1466 @@ nav button{flex:1 1 auto}
 <p id="settingsMessage"></p>
 </section>
 
-<!-- CONTEST MANAGEMENT -->
 <section id="contests" class="panel card">
 <h2>Contest Management</h2>
-<div class="notice">
-Price Poll entries are free. The displayed price is informational only.
-This panel does not collect paid entry fees or sell chances to win prizes.
-</div>
-
-<h3>Create / Edit Contest</h3>
-
+<div class="notice">Free-entry contests only. Price is informational and is not collected as an entry fee or payment for a chance to win.</div>
 <input id="contestId" type="hidden">
-
 <label>Contest Type</label>
-<select id="contestType">
-<option value="price_poll">Price Poll</option>
-<option value="cricket">Cricket Contest</option>
-</select>
-
-<label>Contest Name / Title</label>
+<select id="contestType"><option value="price_poll">Price Poll</option><option value="cricket">Cricket Contest</option></select>
+<label>Contest Name</label>
 <input id="contestName" placeholder="Example: IPL RCB Match Poll">
-
 <label>Description</label>
-<textarea id="contestDescription" rows="3" placeholder="Write contest description"></textarea>
-
-<div class="contest-form-grid">
-<div>
-<label>Display Price (₹) — Informational only</label>
-<input id="contestPrice" type="number" min="0" placeholder="Example: 100">
-</div>
-<div>
-<label>Contest Status</label>
-<select id="contestStatus">
-<option value="active">Active</option>
-<option value="inactive">Inactive</option>
-</select>
-</div>
-</div>
-
-<label>Poll Question</label>
-<input id="contestQuestion" placeholder="Example: Who will win today's match?">
-
+<textarea id="contestDescription" rows="3" placeholder="Contest description"></textarea>
+<label>Display Price (₹) — information only</label>
+<input id="contestPrice" type="number" min="0" placeholder="0">
+<label>Poll Question (optional)</label>
+<input id="contestQuestion" placeholder="Example: Who will win the match?">
 <label>Poll Options</label>
 <div id="optionsContainer"></div>
 <button type="button" id="addOptionBtn" class="secondary">+ Add Option</button>
-
 <div class="contest-form-grid">
-<div>
-<label>Start Date &amp; Time</label>
-<input id="contestStart" type="datetime-local">
+<div><label>Start Date &amp; Time</label><input id="contestStart" type="datetime-local"></div>
+<div><label>End Date &amp; Time</label><input id="contestEnd" type="datetime-local"></div>
 </div>
-<div>
-<label>End Date &amp; Time</label>
-<input id="contestEnd" type="datetime-local">
-</div>
-</div>
-
-<p>
-<label>
-<input id="freeEntry" type="checkbox" checked disabled style="width:auto">
- Free Entry Only
-</label>
-</p>
-
+<label>Contest Status</label>
+<select id="contestStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+<p><label><input id="freeEntry" type="checkbox" checked disabled style="width:auto"> Free entry only</label></p>
 <button type="button" id="saveContestBtn">Save Contest</button>
-<button type="button" id="contestEditCancel" class="secondary">Cancel Edit</button>
+<button type="button" id="contestEditCancel" class="secondary" style="display:none">Cancel Edit</button>
 <p id="contestMessage"></p>
-
 <hr>
-
-<div class="contest-card-header">
-<h3>Created Contests</h3>
-<button type="button" id="refreshContestsBtn" class="secondary">Refresh</button>
-</div>
-
-<p id="listMessage"></p>
-<div id="contestList">
-<div class="empty-state">Login to load contests.</div>
-</div>
+<div class="contest-card-header"><h3>Created Contests</h3><button type="button" id="refreshContestsBtn" class="secondary">Refresh</button></div>
+<p id="listMessage"></p><div id="contestList"><div class="empty-state">Open Contest Management to load contests.</div></div>
 </section>
-
 </div>
 </main>
-
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut,
-  EmailAuthProvider,
-  reauthenticateWithCredential
+getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
 import {
-  getFirestore,
-  doc,
-  getDoc,
-  collection,
-  getDocs,
-  setDoc,
-  updateDoc,
-  addDoc,
-  deleteDoc,
-  onSnapshot,
-  serverTimestamp
+getFirestore,doc,getDoc,collection,getDocs,setDoc,
+updateDoc,addDoc,deleteDoc,onSnapshot,query,orderBy,limit
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
 import {
-  getMessaging,
-  getToken,
-  onMessage
+getMessaging,getToken,onMessage
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
-/* FIREBASE CONFIG */
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
-  authDomain: "shuraksha-life.firebaseapp.com",
-  projectId: "shuraksha-life",
-  storageBucket: "shuraksha-life.firebasestorage.app",
-  messagingSenderId: "162801541016",
-  appId: "1:162801541016:web:d0f632dd87fca85ec795ed",
-  measurementId: "G-WH5K4XLEKN"
+const firebaseConfig={
+apiKey:"AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
+authDomain:"shuraksha-life.firebaseapp.com",
+projectId:"shuraksha-life",
+storageBucket:"shuraksha-life.firebasestorage.app",
+messagingSenderId:"162801541016",
+appId:"1:162801541016:web:d0f632dd87fca85ec795ed",
+measurementId:"G-WH5K4XLEKN"
 };
 
-const firebaseApp = initializeApp(firebaseConfig);
-const auth = getAuth(firebaseApp);
-const db = getFirestore(firebaseApp);
+const firebaseApp=initializeApp(firebaseConfig);
+const auth=getAuth(firebaseApp);
+const db=getFirestore(firebaseApp);
 
-let messaging = null;
-
-try {
-  messaging = getMessaging(firebaseApp);
-} catch (error) {
-  console.warn("Firebase Messaging unavailable", error);
+let messaging=null;
+try{messaging=getMessaging(firebaseApp)}catch(e){
+console.warn("Messaging unavailable",e);
 }
 
-/* API SETTINGS */
+const $=id=>document.getElementById(id);
 
-const ADMIN_CUSTOMERS_API =
-  "https://autosell-demo.vercel.app/api/admin-customers";
+const ADMIN_CUSTOMERS_API="https://autosell-demo.vercel.app/api/admin-customers";
+const ORDERS_API="https://autosell-demo.vercel.app/api/orders";
+const NOTIFICATION_TOKEN_API="https://autosell-demo.vercel.app/api/admin-notification-token";
 
-const ORDERS_API =
-  "https://autosell-demo.vercel.app/api/orders";
+const VAPID_KEY="BBjDtyuyOS8h3-lh5Pcjt6UIiZN7EqyKVHKBcxIfrsUUoALsoQOzim-z3Z4Rza8K68PqiDxvId8sbFSnjfvrmBw";
 
-const NOTIFICATION_TOKEN_API =
-  "https://autosell-demo.vercel.app/api/admin-notification-token";
+let currentAdmin=null;
+let editingProductId=null;
+let qrData="";
+let ordersUnsubscribe=null;
+let bankProfilesUnsubscribe=null;
+let liveBankProfiles={};
+let allOrders=[];
+let customerCache=[];
+let customerPageToken=null;
+let customerSearchTimer=null;
+let selectedCustomerUid=null;
 
-/* Use your Firebase project's existing public VAPID key. */
-const VAPID_KEY =
-  "BBjDtyuyOS8h3-lh5Pcjt6UIiZN7EqyKVHKBcxIfrsUUoALsoQOzim-z3Z4Rza8K68PqiDxvId8sbFSnjfvrmBw";
-
-/* GLOBAL VARIABLES */
-
-const $ = id => document.getElementById(id);
-
-let currentAdmin = null;
-let editingProductId = null;
-let qrData = "";
-
-let ordersUnsubscribe = null;
-let bankProfilesUnsubscribe = null;
-let contestUnsubscribe = null;
-
-let liveBankProfiles = {};
-let allOrders = [];
-
-let customerCache = [];
-let customerPageToken = null;
-let customerSearchTimer = null;
-let selectedCustomerUid = null;
-
-let contestCache = [];
-
-/* COMMON HELPERS */
-
-function showLoginMessage(message) {
-  $("message").textContent = message;
+function showLoginMessage(message){
+$("message").textContent=message;
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+async function adminApi(payload){
+if(!currentAdmin)throw new Error("Admin login required");
+
+const token=await currentAdmin.getIdToken(true);
+
+const response=await fetch(ADMIN_CUSTOMERS_API,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token
+},
+body:JSON.stringify(payload)
+});
+
+const result=await response.json().catch(()=>({}));
+
+if(!response.ok||result.success===false){
+throw new Error(result.message||result.error||"API request failed: "+response.status);
 }
-
-async function adminApi(payload) {
-  if (!currentAdmin) {
-    throw new Error("Admin login required.");
-  }
-
-  const token = await currentAdmin.getIdToken(true);
-
-  const response = await fetch(ADMIN_CUSTOMERS_API, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + token
-    },
-    body: JSON.stringify(payload)
-  });
-
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok || result.success === false) {
-    throw new Error(
-      result.message ||
-      result.error ||
-      "API request failed: " + response.status
-    );
-  }
-
-  return result;
+return result;
 }
 
 /* ADMIN LOGIN */
 
-let authCheckInProgress = false;
+let authCheckInProgress=false;
 
-async function checkAdmin(user) {
-  if (authCheckInProgress) return;
+async function checkAdmin(user){
+if(authCheckInProgress)return;
+authCheckInProgress=true;
 
-  authCheckInProgress = true;
+$("login").style.display="none";
+$("app").style.display="none";
+showLoginMessage("Checking administrator access...");
 
-  $("login").style.display = "none";
-  $("app").style.display = "none";
-  showLoginMessage("Checking administrator access...");
+try{
+const snap=await getDoc(doc(db,"adminUsers",user.uid));
+if(!snap.exists())throw new Error("Admin record not found.");
 
-  try {
-    const snap = await getDoc(
-      doc(db, "adminUsers", user.uid)
-    );
-
-    if (!snap.exists()) {
-      throw new Error("Admin record not found.");
-    }
-
-    const data = snap.data();
-
-    if (
-      data.role !== "super_admin" ||
-      data.active !== true
-    ) {
-      throw new Error("Super Admin access denied.");
-    }
-
-    currentAdmin = user;
-
-    $("adminEmail").textContent =
-      "Logged in: " + (user.email || "");
-
-    $("securityStatus").textContent =
-      "Verified: Super Admin access active.";
-
-    $("app").style.display = "block";
-    $("login").style.display = "none";
-    showLoginMessage("");
-
-    initializeContestAdmin();
-
-  } catch (error) {
-    currentAdmin = null;
-
-    $("app").style.display = "none";
-    $("login").style.display = "block";
-
-    showLoginMessage(error.message);
-
-    try {
-      await signOut(auth);
-    } catch (signOutError) {
-      console.error(signOutError);
-    }
-
-  } finally {
-    authCheckInProgress = false;
-  }
+const data=snap.data();
+if(data.role!=="super_admin"||data.active!==true){
+throw new Error("Super Admin access denied.");
 }
 
-$("loginBtn").addEventListener("click", async () => {
-  const email = $("email").value.trim();
-  const password = $("password").value;
+currentAdmin=user;
+$("adminEmail").textContent="Logged in: "+(user.email||"");
+$("securityStatus").textContent="Verified: Super Admin access active.";
+$("app").style.display="block";
+$("login").style.display="none";
+showLoginMessage("");
 
-  if (!email || !password) {
-    showLoginMessage("Enter Admin Email and Password.");
-    return;
-  }
+}catch(error){
+currentAdmin=null;
+$("app").style.display="none";
+$("login").style.display="block";
+showLoginMessage(error.message);
+try{await signOut(auth)}catch(e){console.error(e)}
+}finally{
+authCheckInProgress=false;
+}
+}
 
-  const button = $("loginBtn");
-  button.disabled = true;
-  button.textContent = "Logging in...";
-
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    showLoginMessage("Login failed: " + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Login";
-  }
+$("loginBtn").addEventListener("click",async()=>{
+const email=$("email").value.trim();
+const password=$("password").value;
+if(!email||!password){
+showLoginMessage("Enter Admin Email and Password.");
+return;
+}
+const button=$("loginBtn");
+button.disabled=true;
+button.textContent="Logging in...";
+try{
+await signInWithEmailAndPassword(auth,email,password);
+}catch(error){
+showLoginMessage("Login failed: "+error.message);
+}finally{
+button.disabled=false;
+button.textContent="Login";
+}
 });
 
-$("password").addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    $("loginBtn").click();
-  }
+$("password").addEventListener("keydown",e=>{
+if(e.key==="Enter")$("loginBtn").click();
 });
 
-$("logoutBtn").onclick = async () => {
-  try {
-    stopOrderListeners();
-    stopContestListener();
-    await signOut(auth);
-  } catch (error) {
-    alert(error.message);
-  }
+$("logoutBtn").onclick=async()=>{
+try{await signOut(auth)}catch(e){alert(e.message)}
 };
 
-onAuthStateChanged(auth, user => {
-  if (user) {
-    checkAdmin(user);
-  } else {
-    stopOrderListeners();
-    stopContestListener();
-
-    currentAdmin = null;
-
-    $("app").style.display = "none";
-    $("login").style.display = "block";
-
-    showLoginMessage("");
-  }
+onAuthStateChanged(auth,user=>{
+if(user){
+checkAdmin(user);
+}else{
+stopOrderListeners();
+stopContestListener();
+currentAdmin=null;
+$("app").style.display="none";
+$("login").style.display="block";
+showLoginMessage("");
+}
 });
 
 /* NAVIGATION */
 
-document.querySelectorAll("nav button").forEach(button => {
-  button.onclick = () => {
-    document.querySelectorAll(".panel").forEach(panel => {
-      panel.classList.remove("active");
-    });
+document.querySelectorAll("nav button").forEach(button=>{
+button.onclick=()=>{
+document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+$(button.dataset.page).classList.add("active");
+button.classList.add("active");
 
-    document.querySelectorAll("nav button").forEach(navButton => {
-      navButton.classList.remove("active");
-    });
-
-    $(button.dataset.page).classList.add("active");
-    button.classList.add("active");
-
-    const page = button.dataset.page;
-
-    if (page === "staff") loadStaff();
-    if (page === "products") loadProducts();
-    if (page === "orders") startOrderListeners();
-
-    if (page === "customers") {
-      loadCustomers(true);
-      loadAdminAudit();
-    }
-
-    if (page === "contests") {
-      startContestListener();
-    }
-  };
+if(button.dataset.page==="staff")loadStaff();
+if(button.dataset.page==="products")loadProducts();
+if(button.dataset.page==="orders")startOrderListeners();
+if(button.dataset.page==="contests")startContestListener();
+if(button.dataset.page==="customers"){
+loadCustomers(true);
+loadAdminAudit();
+}
+};
 });
 
-/* QR PREVIEW SETTINGS */
+/* QR DEMO SETTINGS */
 
-$("qrFile").onchange = () => {
-  const file = $("qrFile").files[0];
-
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    $("settingsMessage").textContent =
-      "Choose an image file.";
-    return;
-  }
-
-  if (file.size > 2 * 1024 * 1024) {
-    $("settingsMessage").textContent =
-      "Image must be under 2 MB.";
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-    qrData = reader.result;
-    $("qrPreview").src = qrData;
-    $("qrPreview").style.display = "block";
-
-    $("settingsMessage").textContent =
-      "Image preview ready (not uploaded).";
-  };
-
-  reader.readAsDataURL(file);
+$("qrFile").onchange=()=>{
+const file=$("qrFile").files[0];
+if(!file)return;
+if(!file.type.startsWith("image/")){
+$("settingsMessage").textContent="Choose an image file.";
+return;
+}
+if(file.size>2*1024*1024){
+$("settingsMessage").textContent="Image must be under 2 MB.";
+return;
+}
+const reader=new FileReader();
+reader.onload=()=>{
+qrData=reader.result;
+$("qrPreview").src=qrData;
+$("qrPreview").style.display="block";
+$("settingsMessage").textContent="Image preview ready (not uploaded).";
+};
+reader.readAsDataURL(file);
 };
 
-$("clearQR").onclick = () => {
-  qrData = "";
-  $("qrFile").value = "";
-
-  $("qrPreview").removeAttribute("src");
-  $("qrPreview").style.display = "none";
-
-  $("settingsMessage").textContent =
-    "Preview cleared.";
+$("clearQR").onclick=()=>{
+qrData="";
+$("qrFile").value="";
+$("qrPreview").removeAttribute("src");
+$("qrPreview").style.display="none";
+$("settingsMessage").textContent="Preview cleared.";
 };
 
-$("saveDemoSettings").onclick = () => {
-  const upi = $("upiId").value.trim();
-
-  if (upi && !/^[\w.-]+@[\w.-]+$/.test(upi)) {
-    $("settingsMessage").textContent =
-      "Enter a valid demo UPI ID format.";
-    return;
-  }
-
-  try {
-    localStorage.setItem("shuraksha_demo_upi", upi);
-    localStorage.setItem("shuraksha_demo_qr", qrData);
-
-    $("settingsMessage").textContent =
-      "Demo settings saved on this browser only.";
-  } catch (error) {
-    $("settingsMessage").textContent =
-      "Could not save. Try a smaller image.";
-  }
+$("saveDemoSettings").onclick=()=>{
+const upi=$("upiId").value.trim();
+if(upi&&!/^[\w.-]+@[\w.-]+$/.test(upi)){
+$("settingsMessage").textContent="Enter a valid demo UPI ID format.";
+return;
+}
+try{
+localStorage.setItem("shuraksha_demo_upi",upi);
+localStorage.setItem("shuraksha_demo_qr",qrData);
+$("settingsMessage").textContent="Demo settings saved on this browser only.";
+}catch(e){
+$("settingsMessage").textContent="Could not save. Try a smaller image.";
+}
 };
 
-try {
-  $("upiId").value =
-    localStorage.getItem("shuraksha_demo_upi") || "";
-
-  qrData =
-    localStorage.getItem("shuraksha_demo_qr") || "";
-
-  if (qrData) {
-    $("qrPreview").src = qrData;
-    $("qrPreview").style.display = "block";
-  }
-} catch (error) {
-  console.warn(error);
+try{
+$("upiId").value=localStorage.getItem("shuraksha_demo_upi")||"";
+qrData=localStorage.getItem("shuraksha_demo_qr")||"";
+if(qrData){
+$("qrPreview").src=qrData;
+$("qrPreview").style.display="block";
 }
+}catch(e){console.warn(e)}
+ /* STAFF */
 
-/* STAFF MANAGEMENT */
-
-async function loadStaff() {
-  if (!currentAdmin) return;
-
-  $("staffList").textContent = "Loading...";
-
-  try {
-    const result = await getDocs(
-      collection(db, "staffUsers")
-    );
-
-    $("staffList").replaceChildren();
-
-    if (result.empty) {
-      $("staffList").textContent = "No staff added.";
-      return;
-    }
-
-    result.forEach(item => {
-      const data = item.data();
-
-      const card = document.createElement("div");
-      card.className = "staff";
-
-      const info = document.createElement("p");
-      info.textContent =
-        (data.email || "") + " | " +
-        item.id + " | " +
-        (data.role || "") + " | " +
-        (data.active ? "Active" : "Blocked");
-
-      const role = document.createElement("select");
-
-      [
-        ["withdrawal_manager", "Withdrawal Manager"],
-        ["support_manager", "Customer Support"],
-        ["order_manager", "Order Manager"],
-        ["kyc_manager", "KYC Manager"],
-        ["product_manager", "Product Manager"],
-        ["finance_manager", "Finance Manager"]
-      ].forEach(([value, label]) => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = label;
-        option.selected = data.role === value;
-        role.appendChild(option);
-      });
-
-      const save = document.createElement("button");
-      save.textContent = "Save Role";
-
-      save.onclick = async () => {
-        try {
-          await updateDoc(
-            doc(db, "staffUsers", item.id),
-            { role: role.value }
-          );
-
-          loadStaff();
-        } catch (error) {
-          $("staffMessage").textContent = error.message;
-        }
-      };
-
-      const toggle = document.createElement("button");
-      toggle.textContent = data.active ? "Block" : "Unblock";
-      toggle.className = "secondary";
-
-      toggle.onclick = async () => {
-        try {
-          await updateDoc(
-            doc(db, "staffUsers", item.id),
-            { active: !data.active }
-          );
-
-          loadStaff();
-        } catch (error) {
-          $("staffMessage").textContent = error.message;
-        }
-      };
-
-      card.append(info, role, save, toggle);
-      $("staffList").appendChild(card);
-    });
-
-  } catch (error) {
-    $("staffList").textContent = error.message;
-  }
+async function loadStaff(){
+if(!currentAdmin)return;
+$("staffList").textContent="Loading...";
+try{
+const result=await getDocs(collection(db,"staffUsers"));
+$("staffList").replaceChildren();
+if(result.empty){
+$("staffList").textContent="No staff added.";
+return;
 }
+result.forEach(item=>{
+const data=item.data();
+const card=document.createElement("div");
+card.className="staff";
+const info=document.createElement("p");
+info.textContent=(data.email||"")+" | "+item.id+" | "+(data.role||"")+" | "+(data.active?"Active":"Blocked");
 
-$("addStaffBtn").onclick = async () => {
-  const uid = $("staffUid").value.trim();
-  const email = $("staffEmail").value.trim();
+const role=document.createElement("select");
+[
+["withdrawal_manager","Withdrawal Manager"],
+["support_manager","Customer Support"],
+["order_manager","Order Manager"],
+["kyc_manager","KYC Manager"],
+["product_manager","Product Manager"],
+["finance_manager","Finance Manager"]
+].forEach(([value,label])=>{
+const option=document.createElement("option");
+option.value=value;
+option.textContent=label;
+option.selected=data.role===value;
+role.appendChild(option);
+});
 
-  if (!uid || !email) {
-    $("staffMessage").textContent =
-      "Enter UID and email.";
-    return;
-  }
-
-  if (!currentAdmin || uid === currentAdmin.uid) {
-    $("staffMessage").textContent =
-      "Invalid staff UID.";
-    return;
-  }
-
-  try {
-    await setDoc(doc(db, "staffUsers", uid), {
-      email,
-      role: $("staffRole").value,
-      active: true
-    });
-
-    $("staffMessage").textContent = "Staff added.";
-    $("staffUid").value = "";
-    $("staffEmail").value = "";
-
-    loadStaff();
-
-  } catch (error) {
-    $("staffMessage").textContent = error.message;
-  }
+const save=document.createElement("button");
+save.textContent="Save Role";
+save.onclick=async()=>{
+try{
+await updateDoc(doc(db,"staffUsers",item.id),{role:role.value});
+loadStaff();
+}catch(e){$("staffMessage").textContent=e.message}
 };
 
-$("refreshStaffBtn").onclick = loadStaff;
-
-/* PRODUCTS MANAGEMENT */
-
-function resetProductForm() {
-  editingProductId = null;
-
-  $("productName").value = "";
-  $("productPrice").value = "";
-  $("productCreditOut").value = "";
-  $("productStock").value = "";
-  $("productActive").checked = true;
-
-  $("saveProductBtn").textContent = "Add Product";
-  $("cancelEditBtn").style.display = "none";
+const toggle=document.createElement("button");
+toggle.textContent=data.active?"Block":"Unblock";
+toggle.className="secondary";
+toggle.onclick=async()=>{
+try{
+await updateDoc(doc(db,"staffUsers",item.id),{active:!data.active});
+loadStaff();
+}catch(e){$("staffMessage").textContent=e.message}
+};
+card.append(info,role,save,toggle);
+$("staffList").appendChild(card);
+});
+}catch(e){$("staffList").textContent=e.message}
 }
 
-$("cancelEditBtn").onclick = resetProductForm;
+$("addStaffBtn").onclick=async()=>{
+const uid=$("staffUid").value.trim();
+const email=$("staffEmail").value.trim();
+if(!uid||!email){
+$("staffMessage").textContent="Enter UID and email.";
+return;
+}
+if(!currentAdmin||uid===currentAdmin.uid){
+$("staffMessage").textContent="Invalid staff UID.";
+return;
+}
+try{
+await setDoc(doc(db,"staffUsers",uid),{
+email,role:$("staffRole").value,active:true
+});
+$("staffMessage").textContent="Staff added.";
+$("staffUid").value="";
+$("staffEmail").value="";
+loadStaff();
+}catch(e){$("staffMessage").textContent=e.message}
+};
+$("refreshStaffBtn").onclick=loadStaff;
 
-$("saveProductBtn").onclick = async () => {
-  if (!currentAdmin) return;
+/* PRODUCTS */
 
-  const name = $("productName").value.trim();
-  const price = Number($("productPrice").value);
-  const creditOut = Number($("productCreditOut").value);
-  const stock = Number($("productStock").value);
+function resetProductForm(){
+editingProductId=null;
+$("productName").value="";
+$("productPrice").value="";
+$("productCreditOut").value="";
+$("productStock").value="";
+$("productActive").checked=true;
+$("saveProductBtn").textContent="Add Product";
+$("cancelEditBtn").style.display="none";
+}
+$("cancelEditBtn").onclick=resetProductForm;
 
-  if (
-    !name ||
-    !Number.isSafeInteger(price) ||
-    price <= 0 ||
-    !Number.isSafeInteger(creditOut) ||
-    creditOut <= 0 ||
-    !Number.isSafeInteger(stock) ||
-    stock < 0
-  ) {
-    $("productMessage").textContent =
-      "Enter valid Product Name, Price, Credit Out and Stock.";
-    return;
-  }
+$("saveProductBtn").onclick=async()=>{
+if(!currentAdmin)return;
+const name=$("productName").value.trim();
+const price=Number($("productPrice").value);
+const creditOut=Number($("productCreditOut").value);
+const stock=Number($("productStock").value);
 
-  const button = $("saveProductBtn");
-  button.disabled = true;
-  button.textContent = "Saving...";
+if(!name||!Number.isSafeInteger(price)||price<=0||
+!Number.isSafeInteger(creditOut)||creditOut<=0||
+!Number.isSafeInteger(stock)||stock<0){
+$("productMessage").textContent="Enter valid Product Name, Price, Credit Out and Stock.";
+return;
+}
 
-  const data = {
-    name,
-    price,
-    creditOut,
-    stock,
-    active: $("productActive").checked,
-    updatedAt: serverTimestamp()
-  };
-
-  try {
-    if (editingProductId) {
-      await updateDoc(
-        doc(db, "products", editingProductId),
-        data
-      );
-    } else {
-      data.createdAt = serverTimestamp();
-
-      await addDoc(
-        collection(db, "products"),
-        data
-      );
-    }
-
-    $("productMessage").textContent =
-      "Product saved successfully.";
-
-    resetProductForm();
-    await loadProducts();
-
-  } catch (error) {
-    $("productMessage").textContent =
-      "Save failed: " + error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent =
-      editingProductId ? "Update Product" : "Add Product";
-  }
+const button=$("saveProductBtn");
+button.disabled=true;
+button.textContent="Saving...";
+const data={
+name,price,creditOut,stock,
+active:$("productActive").checked,
+updatedAt:new Date()
+};
+try{
+if(editingProductId){
+await updateDoc(doc(db,"products",editingProductId),data);
+}else{
+data.createdAt=new Date();
+await addDoc(collection(db,"products"),data);
+}
+$("productMessage").textContent="Product saved successfully.";
+resetProductForm();
+await loadProducts();
+}catch(e){
+$("productMessage").textContent="Save failed: "+e.message;
+}finally{
+button.disabled=false;
+button.textContent=editingProductId?"Update Product":"Add Product";
+}
 };
 
-async function loadProducts() {
-  if (!currentAdmin) return;
+async function loadProducts(){
+if(!currentAdmin)return;
+$("productList").textContent="Loading...";
+try{
+const result=await getDocs(collection(db,"products"));
+$("productList").replaceChildren();
+if(result.empty){
+$("productList").textContent="No products.";
+return;
+}
+result.forEach(item=>{
+const data=item.data();
+const card=document.createElement("div");
+card.className="product";
+const title=document.createElement("h3");
+title.textContent=data.name||"Unnamed";
+const details=document.createElement("p");
+details.textContent=`Price: ₹${data.price||0} | Credit Out: ${data.creditOut??data.creditout??data.credit_out??data.creditsOut??0} | Stock: ${data.stock||0} | ${data.active?"Active":"Inactive"}`;
 
-  $("productList").textContent = "Loading...";
+const edit=document.createElement("button");
+edit.textContent="Edit";
+edit.onclick=()=>{
+editingProductId=item.id;
+$("productName").value=data.name||"";
+$("productPrice").value=data.price??"";
+$("productCreditOut").value=data.creditOut??data.creditout??data.credit_out??data.creditsOut??"";
+$("productStock").value=data.stock??"";
+$("productActive").checked=data.active===true;
+$("saveProductBtn").textContent="Update Product";
+$("cancelEditBtn").style.display="inline-block";
+};
 
-  try {
-    const result = await getDocs(
-      collection(db, "products")
-    );
+const toggle=document.createElement("button");
+toggle.textContent=data.active?"Deactivate":"Activate";
+toggle.className="secondary";
+toggle.onclick=async()=>{
+try{
+await updateDoc(doc(db,"products",item.id),{
+active:!data.active,updatedAt:new Date()
+});
+loadProducts();
+}catch(e){$("productMessage").textContent=e.message}
+};
 
-    $("productList").replaceChildren();
+const remove=document.createElement("button");
+remove.textContent="Delete";
+remove.className="danger";
+remove.onclick=async()=>{
+if(!confirm("Delete this product?"))return;
+try{
+await deleteDoc(doc(db,"products",item.id));
+loadProducts();
+}catch(e){$("productMessage").textContent=e.message}
+};
 
-    if (result.empty) {
-      $("productList").textContent = "No products.";
-      return;
-    }
+card.append(title,details,edit,toggle,remove);
+$("productList").appendChild(card);
+});
+}catch(e){$("productList").textContent=e.message}
+}
+$("refreshProductsBtn").onclick=loadProducts;
 
-    result.forEach(item => {
-      const data = item.data();
+/* CUSTOMER MANAGEMENT */
 
-      const card = document.createElement("div");
-      card.className = "product";
-
-      const title = document.createElement("h3");
-      title.textContent = data.name || "Unnamed";
-
-      const details = document.createElement("p");
-      details.textContent =
-        "Price: ₹" + (data.price || 0) +
-        " | Credit Out: " +
-        (data.creditOut ??
-          data.creditout ??
-          data.credit_out ??
-          data.creditsOut ??
-          0) +
-        " | Stock: " + (data.stock || 0) +
-        " | " + (data.active ? "Active" : "Inactive");
-
-      const edit = document.createElement("button");
-      edit.textContent = "Edit";
-
-      edit.onclick = () => {
-        editingProductId = item.id;
-
-        $("productName").value = data.name || "";
-        $("productPrice").value = data.price ?? "";
-
-        $("productCreditOut").value =
-          data.creditOut ??
-          data.creditout ??
-          data.credit_out ??
-          data.creditsOut ??
-          "";
-
-        $("productStock").value = data.stock ?? "";
-        $("productActive").checked = data.active === true;
-
-        $("saveProductBtn").textContent = "Update Product";
-        $("cancelEditBtn").style.display = "inline-block";
-      };
-
-      const toggle = document.createElement("button");
-      toggle.textContent = data.active ? "Deactivate" : "Activate";
-      toggle.className = "secondary";
-
-      toggle.onclick = async () => {
-        try {
-          await updateDoc(
-            doc(db, "products", item.id),
-            {
-              active: !data.active,
-              updatedAt: serverTimestamp()
-            }
-          );
-
-          loadProducts();
-        } catch (error) {
-          $("productMessage").textContent = error.message;
-        }
-      };
-
-      const remove = document.createElement("button");
-      remove.textContent = "Delete";
-      remove.className = "danger";
-
-      remove.onclick = async () => {
-        if (!confirm("Delete this product?")) return;
-
-        try {
-          await deleteDoc(
-            doc(db, "products", item.id)
-          );
-
-          loadProducts();
-        } catch (error) {
-          $("productMessage").textContent = error.message;
-        }
-      };
-
-      card.append(title, details, edit, toggle, remove);
-      $("productList").appendChild(card);
-    });
-
-  } catch (error) {
-    $("productList").textContent = error.message;
-  }
+function addDetailRow(parent,label,value){
+const row=document.createElement("div");
+row.className="detail-row";
+const strong=document.createElement("strong");
+strong.textContent=label+": ";
+const span=document.createElement("span");
+span.textContent=value===null||value===undefined||value===""?"Not available":String(value);
+row.append(strong,span);
+parent.appendChild(row);
 }
 
-$("refreshProductsBtn").onclick = loadProducts;
+function createCustomerCard(customer){
+const card=document.createElement("div");
+card.className="customer-card";
 
-/* =========================================
-   PART 3: CONTEST MANAGEMENT
-========================================= */
+const name=document.createElement("h3");
+name.textContent=customer.name||"Customer";
+const email=document.createElement("p");
+email.className="customer-meta";
+email.textContent=customer.email||"No email";
+const uid=document.createElement("p");
+uid.className="customer-meta";
+uid.textContent="UID: "+customer.uid;
+const balance=document.createElement("p");
+balance.className="customer-balance";
+balance.textContent="Credits: "+Number(customer.balance||0);
+const status=document.createElement("p");
+status.className=customer.disabled?"blocked-text":"active-text";
+status.textContent=customer.disabled?"BLOCKED":"ACTIVE";
 
-function stopContestListener() {
-  if (contestUnsubscribe) {
-    contestUnsubscribe();
-    contestUnsubscribe = null;
-  }
+const actions=document.createElement("div");
+actions.className="customer-actions";
+
+const details=document.createElement("button");
+details.textContent="View Details";
+details.onclick=()=>viewCustomerDetails(customer.uid);
+
+const add=document.createElement("button");
+add.textContent="Add Credits";
+add.onclick=()=>updateCustomerCredits(customer.uid,"add");
+
+const deduct=document.createElement("button");
+deduct.textContent="Deduct Credits";
+deduct.className="danger";
+deduct.onclick=()=>updateCustomerCredits(customer.uid,"deduct");
+
+const block=document.createElement("button");
+block.textContent=customer.disabled?"Unblock":"Block";
+block.className=customer.disabled?"secondary":"danger";
+block.onclick=()=>changeCustomerBlock(customer.uid,!customer.disabled,block);
+
+actions.append(details,add,deduct,block);
+card.append(name,email,uid,balance,status,actions);
+return card;
 }
 
-function formatContestDate(value) {
-  if (!value) return "-";
+function renderCustomerList(){
+const list=$("customerList");
+list.replaceChildren();
+const queryText=$("customerSearch").value.trim().toLowerCase();
 
-  const date = value.toDate
-    ? value.toDate()
-    : new Date(value);
+const filtered=customerCache.filter(c=>
+!queryText||
+(c.name||"").toLowerCase().includes(queryText)||
+(c.email||"").toLowerCase().includes(queryText)||
+(c.uid||"").toLowerCase().includes(queryText)
+);
 
-  if (isNaN(date.getTime())) return "-";
-
-  return date.toLocaleString("en-IN");
+if(!filtered.length){
+list.textContent=queryText?"No matching customers on loaded pages.":"No customers found.";
+return;
+}
+filtered.forEach(c=>list.appendChild(createCustomerCard(c)));
 }
 
-function renderContestList(contests) {
-  const container = $("contestList");
-
-  $("dashboardCount") &&
-    ($("dashboardCount").textContent = contests.length);
-
-  if (!contests.length) {
-    container.innerHTML =
-      '<div class="empty-state">No contests created yet.</div>';
-    return;
-  }
-
-  container.innerHTML = contests.map(contest => {
-    const id = escapeHTML(contest.id);
-    const title = escapeHTML(contest.title || contest.name || "Untitled");
-    const description = escapeHTML(contest.description || "");
-    const question = escapeHTML(contest.question || "");
-    const active = contest.active === true;
-    const options = Array.isArray(contest.options)
-      ? contest.options
-      : [];
-
-    const optionHTML = options.map(option =>
-      `<span class="option-chip">${escapeHTML(option)}</span>`
-    ).join("");
-
-    const price = Number(contest.price || 0);
-
-    return `
-      <div class="contest-card">
-        <div class="contest-card-header">
-          <div>
-            <span class="contest-type">
-              ${contest.type === "cricket" ? "Cricket Contest" : "Price Poll"}
-            </span>
-            <h3>${title}</h3>
-          </div>
-
-          <span class="contest-status ${active ? "active" : "inactive"}">
-            ${active ? "Active" : "Inactive"}
-          </span>
-        </div>
-
-        <p>${description}</p>
-
-        ${question ? `
-          <div class="contest-question">
-            <strong>Question:</strong> ${question}
-          </div>
-        ` : ""}
-
-        ${contest.type === "price_poll" ? `
-          <div class="contest-price">
-            Display Price: ₹${price.toLocaleString("en-IN")}
-          </div>
-        ` : ""}
-
-        <div class="contest-options">${optionHTML}</div>
-
-        <div class="contest-details">
-          <span>Entry: Free</span>
-          <span>Start: ${formatContestDate(contest.startAt)}</span>
-          <span>End: ${formatContestDate(contest.endAt)}</span>
-        </div>
-
-        <div class="contest-actions">
-          <button data-action="edit" data-id="${id}">Edit</button>
-          <button data-action="toggle" data-id="${id}" class="secondary">
-            ${active ? "Deactivate" : "Activate"}
-          </button>
-          <button data-action="delete" data-id="${id}" class="danger">
-            Delete
-          </button>
-        </div>
-      </div>
-    `;
-  }).join("");
+async function loadCustomers(reset=false){
+if(!currentAdmin)return;
+if(reset){
+customerCache=[];
+customerPageToken=null;
+$("customerList").textContent="Loading customers...";
+$("loadMoreCustomersBtn").style.display="none";
+}
+$("customerMessage").textContent="Loading...";
+try{
+const result=await adminApi({
+action:"list",
+pageToken:customerPageToken
+});
+const incoming=result.customers||[];
+customerCache=reset?incoming:customerCache.concat(incoming);
+customerPageToken=result.nextPageToken||null;
+renderCustomerList();
+$("loadMoreCustomersBtn").style.display=customerPageToken?"inline-block":"none";
+$("customerMessage").textContent=customerCache.length+" customer(s) loaded.";
+}catch(e){
+$("customerMessage").textContent="Customer loading error: "+e.message;
+$("customerList").textContent="Could not load customers.";
+}
 }
 
-/* LIVE CONTEST LISTENER */
-
-function startContestListener() {
-  stopContestListener();
-
-  $("listMessage").textContent = "Loading contests...";
-
-  contestUnsubscribe = onSnapshot(
-    collection(db, "contests"),
-    snapshot => {
-      contestCache = snapshot.docs.map(item => ({
-        id: item.id,
-        ...item.data()
-      }));
-
-      contestCache.sort((a, b) => {
-        const aDate = a.createdAt?.toDate
-          ? a.createdAt.toDate().getTime()
-          : 0;
-
-        const bDate = b.createdAt?.toDate
-          ? b.createdAt.toDate().getTime()
-          : 0;
-
-        return bDate - aDate;
-      });
-
-      renderContestList(contestCache);
-
-      $("listMessage").textContent =
-        contestCache.length + " contest(s) found.";
-    },
-    error => {
-      console.error("Contest loading error:", error);
-      $("listMessage").textContent =
-        "Unable to load contests. Check Firestore rules.";
-    }
-  );
-}
-
-/* CONTEST LIST BUTTONS */
-
-$("contestList").addEventListener("click", async event => {
-  const button = event.target.closest("button[data-action]");
-  if (!button) return;
-
-  const action = button.dataset.action;
-  const id = button.dataset.id;
-
-  if (!id) return;
-
-  if (action === "edit") {
-    const contest = contestCache.find(item => item.id === id);
-    if (!contest) return;
-
-    $("contestId").value = contest.id;
-    $("contestType").value = contest.type || "price_poll";
-    $("contestName").value = contest.title || contest.name || "";
-    $("contestDescription").value = contest.description || "";
-    $("contestPrice").value = contest.price ?? "";
-    $("contestQuestion").value = contest.question || "";
-    $("contestStatus").value = contest.active === false
-      ? "inactive"
-      : "active";
-
-    $("contestStart").value = contest.startAt?.toDate
-      ? new Date(contest.startAt.toDate().getTime() -
-        contest.startAt.toDate().getTimezoneOffset() * 60000)
-        .toISOString().slice(0, 16)
-      : "";
-
-    $("contestEnd").value = contest.endAt?.toDate
-      ? new Date(contest.endAt.toDate().getTime() -
-        contest.endAt.toDate().getTimezoneOffset() * 60000)
-        .toISOString().slice(0, 16)
-      : "";
-
-    $("optionsContainer").innerHTML = "";
-
-    if (Array.isArray(contest.options) && contest.options.length) {
-      contest.options.forEach(option => addOptionRow(option));
-    } else {
-      addOptionRow();
-    }
-
-    $("contestEditCancel").style.display = "inline-block";
-    $("saveContestBtn").textContent = "Update Contest";
-    $("contestMessage").textContent = "Editing: " + (contest.title || "");
-
-    $("contestName").scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-
-    return;
-  }
-
-  if (action === "toggle") {
-    const contest = contestCache.find(item => item.id === id);
-    if (!contest) return;
-
-    const newActive = contest.active !== true;
-
-    if (!confirm(newActive
-      ? "Activate this contest?"
-      : "Deactivate this contest?")) return;
-
-    try {
-      await updateDoc(doc(db, "contests", id), {
-        active: newActive,
-        status: newActive ? "active" : "inactive",
-        updatedAt: serverTimestamp(),
-        updatedBy: currentAdmin.uid
-      });
-    } catch (error) {
-      console.error(error);
-      alert("Update failed: " + error.message);
-    }
-
-    return;
-  }
-
-  if (action === "delete") {
-    if (!confirm("Delete this contest permanently?")) return;
-
-    try {
-      await deleteDoc(doc(db, "contests", id));
-
-      if ($("contestId").value === id) {
-        resetContestForm();
-      }
-
-      alert("Contest deleted.");
-    } catch (error) {
-      console.error(error);
-      alert("Delete failed: " + error.message);
-    }
-  }
+$("refreshCustomersBtn").onclick=()=>loadCustomers(true);
+$("loadMoreCustomersBtn").onclick=()=>loadCustomers(false);
+$("customerSearch").addEventListener("input",()=>{
+clearTimeout(customerSearchTimer);
+customerSearchTimer=setTimeout(renderCustomerList,200);
 });
 
-/* REFRESH */
+/* SUPER ADMIN SECURITY VERIFICATION */
 
-$("refreshContestsBtn").addEventListener("click", () => {
-  startContestListener();
-});
+import {
+EmailAuthProvider,
+reauthenticateWithCredential
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-/* CANCEL EDIT */
-
-$("contestEditCancel").addEventListener("click", () => {
-  resetContestForm();
-});
-
-/* ADD OPTION */
-
-$("addOptionBtn").addEventListener("click", () => {
-  addOptionRow();
-});
-
-/* INITIALIZE AFTER ADMIN LOGIN */
-
-function initializeContestAdmin() {
-  resetContestForm();
-  startContestListener();
+async function verifySuperAdmin(){
+if(!currentAdmin||!currentAdmin.email){
+throw new Error("Super Admin login required.");
 }
 
-/* CLEANUP */
+const password=prompt("Security Verification: Enter your Super Admin password.");
 
-window.addEventListener("beforeunload", () => {
-  stopContestListener();
+if(!password){
+throw new Error("Security verification cancelled.");
+}
+
+const credential=EmailAuthProvider.credential(
+currentAdmin.email,
+password
+);
+
+await reauthenticateWithCredential(currentAdmin,credential);
+await currentAdmin.getIdToken(true);
+
+$("securityStatus").textContent=
+"Verified: Super Admin password confirmed.";
+}
+
+/* CUSTOMER DETAILS */
+
+$("closeCustomerDetailsBtn").onclick=()=>{
+$("customerDetails").style.display="none";
+selectedCustomerUid=null;
+};
+
+async function viewCustomerDetails(uid){
+if(!uid)return;
+
+selectedCustomerUid=uid;
+const content=$("customerDetailsContent");
+content.textContent="Loading customer details...";
+$("customerDetails").style.display="block";
+
+try{
+const result=await adminApi({
+action:"getCustomer",
+uid
 });
 
-/* =========================================
-   END OF ADMIN JAVASCRIPT
-========================================= */
+if(!result.customer){
+throw new Error("Customer details not found.");
+}
+
+const customer=result.customer;
+content.replaceChildren();
+
+const profile=document.createElement("div");
+profile.className="detail-box";
+
+const heading=document.createElement("h3");
+heading.textContent="Customer Profile";
+profile.appendChild(heading);
+
+addDetailRow(profile,"Name",customer.name);
+addDetailRow(profile,"Email",customer.email);
+addDetailRow(profile,"Phone",customer.phone);
+addDetailRow(profile,"UID",customer.uid);
+addDetailRow(profile,"Credits",customer.balance);
+addDetailRow(
+profile,
+"Status",
+customer.disabled||customer.blocked?"Blocked":"Active"
+);
+
+content.appendChild(profile);
+
+const ordersHeading=document.createElement("h3");
+ordersHeading.textContent="Order History";
+content.appendChild(ordersHeading);
+
+const orders=result.orders||[];
+
+if(!orders.length){
+const empty=document.createElement("p");
+empty.textContent="No orders found.";
+content.appendChild(empty);
+}
+
+orders.forEach(order=>{
+const item=document.createElement("div");
+item.className="history-item";
+
+const title=document.createElement("strong");
+title.textContent=order.productName||"Product Order";
+
+const info=document.createElement("p");
+info.textContent=
+"Order ID: "+order.id+
+" | Amount: "+order.amount+
+" | Status: "+order.status;
+
+const date=document.createElement("p");
+date.textContent="Date: "+(order.createdAt||"-");
+
+item.append(title,info,date);
+content.appendChild(item);
+});
+
+const transactionHeading=document.createElement("h3");
+transactionHeading.textContent="Wallet Transaction History";
+content.appendChild(transactionHeading);
+
+const transactions=result.transactions||[];
+
+if(!transactions.length){
+const empty=document.createElement("p");
+empty.textContent="No wallet transactions found.";
+content.appendChild(empty);
+}
+
+transactions.forEach(transaction=>{
+const item=document.createElement("div");
+item.className="history-item";
+
+const title=document.createElement("strong");
+title.textContent=String(transaction.type||"Transaction").toUpperCase();
+
+const info=document.createElement("p");
+info.textContent=
+"Amount: "+transaction.amount+
+" | Credits: "+transaction.credits+
+" | Status: "+transaction.status;
+
+const reason=document.createElement("p");
+reason.textContent="Reason: "+(transaction.reason||"-");
+
+const date=document.createElement("p");
+date.textContent="Date: "+(transaction.createdAt||"-");
+
+item.append(title,info,reason,date);
+content.appendChild(item);
+});
+
+const refresh=document.createElement("button");
+refresh.textContent="Refresh Customer Details";
+refresh.onclick=()=>viewCustomerDetails(uid);
+content.appendChild(refresh);
+
+}catch(error){
+content.textContent="Details error: "+error.message;
+}
+}
+
+/* ADD / DEDUCT CREDITS */
+
+async function updateCustomerCredits(uid,operation){
+if(!uid)return;
+
+const amount=Number(
+prompt(
+operation==="add"
+?"Enter credits to ADD:"
+:"Enter credits to DEDUCT:"
+)
+);
+
+if(!Number.isSafeInteger(amount)||amount<=0){
+alert("Enter a valid positive whole number.");
+return;
+}
+
+const reason=prompt("Enter reason for this wallet adjustment:");
+
+if(!reason||reason.trim().length<3){
+alert("Please enter a reason (minimum 3 characters).");
+return;
+}
+
+if(!confirm(
+(operation==="add"?"ADD ":"DEDUCT ")+
+amount+" credits for this customer?"
+)){
+return;
+}
+
+try{
+await verifySuperAdmin();
+
+const signedAmount=operation==="add"?amount:-amount;
+
+const result=await adminApi({
+action:"updateCredits",
+uid,
+amount:signedAmount,
+reason:reason.trim()
+});
+
+if(result.success!==true){
+throw new Error(result.message||"Credit update failed.");
+}
+
+alert(
+"Credits updated successfully.\n"+
+"Old Balance: "+result.oldBalance+
+"\nNew Balance: "+result.newBalance
+);
+
+await loadCustomers(true);
+
+if(selectedCustomerUid===uid){
+await viewCustomerDetails(uid);
+}
+
+await loadAdminAudit();
+
+}catch(error){
+alert("Credit update failed: "+error.message);
+}
+}
+
+/* BLOCK / UNBLOCK */
+
+async function changeCustomerBlock(uid,blocked,button){
+if(!uid)return;
+
+const action=blocked?"BLOCK":"UNBLOCK";
+
+if(!confirm(action+" this customer?"))return;
+
+try{
+await verifySuperAdmin();
+
+if(button){
+button.disabled=true;
+button.textContent="Processing...";
+}
+
+const result=await adminApi({
+action:blocked?"blockCustomer":"unblockCustomer",
+uid
+});
+
+if(result.success!==true){
+throw new Error(result.message||"Customer status update failed.");
+}
+
+alert(blocked?"Customer blocked successfully.":"Customer unblocked successfully.");
+
+await loadCustomers(true);
+
+if(selectedCustomerUid===uid){
+await viewCustomerDetails(uid);
+}
+
+await loadAdminAudit();
+
+}catch(error){
+alert("Customer status update failed: "+error.message);
+}finally{
+if(button){
+button.disabled=false;
+button.textContent=blocked?"Unblock":"Block";
+}
+}
+ }
+ /* ORDER HELPERS */
+
+function orderMillis(value){
+if(!value)return 0;
+if(value.toMillis)return value.toMillis();
+if(value.seconds)return value.seconds*1000;
+const date=new Date(value);
+return Number.isNaN(date.getTime())?0:date.getTime();
+}
+
+function formatOrderDate(value){
+const millis=orderMillis(value);
+return millis?new Date(millis).toLocaleString("en-IN"):"-";
+}
+
+function orderRemaining(order){
+const created=orderMillis(order.createdAt);
+if(!created)return 0;
+const duration=60*60*1000;
+return Math.max(0,created+duration-Date.now());
+}
+
+function formatRemaining(ms){
+const seconds=Math.max(0,Math.floor(ms/1000));
+const minutes=Math.floor(seconds/60);
+const remainingSeconds=seconds%60;
+return minutes+"m "+remainingSeconds+"s";
+}
+
+function orderIsCompleted(order){
+return String(order.status||"").toLowerCase()==="completed";
+}
+
+function orderIsFailed(order){
+return ["failed","cancelled","rejected"].includes(
+String(order.status||"").toLowerCase()
+);
+}
+
+function getOrderColumn(order){
+if(orderIsCompleted(order))return "ordersCompleted";
+if(orderIsFailed(order))return "ordersExpired";
+
+const remaining=orderRemaining(order);
+
+if(remaining<=0)return "ordersExpired";
+if(remaining<=10*60*1000)return "orders10";
+if(remaining<=20*60*1000)return "orders20";
+if(remaining<=40*60*1000)return "orders40";
+
+return "orders60";
+}
+
+function createOrderCard(order){
+const card=document.createElement("div");
+card.className="order";
+
+const title=document.createElement("h3");
+title.textContent=order.productName||order.name||"Product Order";
+
+const details=document.createElement("div");
+
+const fields=[
+["Order ID",order.id||"-"],
+["Customer",order.customerName||order.name||"-"],
+["Email",order.email||"-"],
+["Amount",order.amount??order.price??0],
+["Credit Out",order.creditOut??order.creditsOut??0],
+["Date",formatOrderDate(order.createdAt)],
+["Status",String(order.status||"pending").toUpperCase()]
+];
+
+fields.forEach(([label,value])=>{
+const line=document.createElement("p");
+line.textContent=label+": "+value;
+details.appendChild(line);
+});
+
+const remaining=orderRemaining(order);
+
+if(!orderIsCompleted(order)&&!orderIsFailed(order)){
+const timer=document.createElement("p");
+timer.className="timer";
+timer.textContent=remaining>0
+?"Time Left: "+formatRemaining(remaining)
+:"Time Over";
+details.appendChild(timer);
+
+const completeBtn=document.createElement("button");
+completeBtn.textContent="Complete Order";
+completeBtn.onclick=()=>completeOrder(order.id,completeBtn);
+details.appendChild(completeBtn);
+}
+
+const bank=liveBankProfiles[order.uid||order.customerUid||""];
+
+if(bank){
+const bankBox=document.createElement("div");
+bankBox.className="bank-section";
+
+const heading=document.createElement("strong");
+heading.textContent="Customer Bank / UPI Details";
+bankBox.appendChild(heading);
+
+[
+["Account Holder",bank.accountHolderName],
+["Bank",bank.bankName],
+["Account Number",bank.accountNumber],
+["IFSC",bank.ifsc],
+["UPI ID",bank.upiId||bank.Provider],
+["Telegram",bank.telegramUsername]
+].forEach(([label,value])=>{
+if(value){
+const p=document.createElement("p");
+p.textContent=label+": "+value;
+bankBox.appendChild(p);
+}
+});
+
+details.appendChild(bankBox);
+}
+
+card.append(title,details);
+return card;
+}
+
+/* RENDER ORDERS */
+
+function renderOrders(){
+const columns=[
+"orders10","orders20","orders40","orders60",
+"ordersExpired","ordersCompleted"
+];
+
+columns.forEach(id=>$(id).replaceChildren());
+
+const counts={
+orders10:0,orders20:0,orders40:0,orders60:0,
+ordersExpired:0,ordersCompleted:0
+};
+
+allOrders.forEach(order=>{
+const column=getOrderColumn(order);
+$(column).appendChild(createOrderCard(order));
+counts[column]++;
+});
+
+Object.entries(counts).forEach(([id,count])=>{
+const countId={
+orders10:"count10",
+orders20:"count20",
+orders40:"count40",
+orders60:"count60",
+ordersExpired:"countExpired",
+ordersCompleted:"countCompleted"
+}[id];
+
+$(countId).textContent=count+" Orders";
+});
+
+$("ordersLiveStatus").textContent=
+"Live orders: "+allOrders.length;
+}
+
+/* ORDER LISTENERS */
+
+function stopOrderListeners(){
+if(ordersUnsubscribe){
+ordersUnsubscribe();
+ordersUnsubscribe=null;
+}
+if(bankProfilesUnsubscribe){
+bankProfilesUnsubscribe();
+bankProfilesUnsubscribe=null;
+}
+allOrders=[];
+liveBankProfiles={};
+}
+
+function startOrderListeners(){
+if(!currentAdmin)return;
+stopOrderListeners();
+
+$("ordersMessage").textContent="Loading orders...";
+
+ordersUnsubscribe=onSnapshot(
+collection(db,"orders"),
+snapshot=>{
+allOrders=snapshot.docs.map(item=>({
+id:item.id,
+...item.data()
+}));
+renderOrders();
+$("ordersMessage").textContent="";
+},
+error=>{
+$("ordersMessage").textContent=
+"Orders load failed: "+error.message;
+}
+);
+
+bankProfilesUnsubscribe=onSnapshot(
+collection(db,"payoutProfiles"),
+snapshot=>{
+liveBankProfiles={};
+snapshot.docs.forEach(item=>{
+liveBankProfiles[item.id]=item.data();
+});
+renderOrders();
+},
+error=>console.error("Bank profiles:",error)
+);
+}
+
+/* COMPLETE ORDER */
+
+async function completeOrder(orderId,button){
+if(!confirm("Complete this order?"))return;
+
+button.disabled=true;
+button.textContent="Processing...";
+
+try{
+const response=await fetch(ORDERS_API,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+await currentAdmin.getIdToken()
+},
+body:JSON.stringify({
+action:"complete",
+orderId
+})
+});
+
+const result=await response.json();
+
+if(!response.ok||result.success!==true){
+throw new Error(result.message||result.error||"Order completion failed.");
+}
+
+alert("Order completed successfully.");
+}catch(error){
+alert(error.message);
+}finally{
+button.disabled=false;
+button.textContent="Complete Order";
+}
+}
+
+$("refreshOrdersBtn").onclick=()=>{
+if(currentAdmin)startOrderListeners();
+};
+
+/* TIMER REFRESH */
+
+setInterval(()=>{
+if(allOrders.length)renderOrders();
+},1000);
+
+/* NOTIFICATIONS */
+
+$("enableNotificationsBtn").onclick=async()=>{
+try{
+if(!messaging){
+throw new Error("Firebase Messaging not supported.");
+}
+
+const permission=await Notification.requestPermission();
+if(permission!=="granted"){
+throw new Error("Notification permission denied.");
+}
+
+const registration=await navigator.serviceWorker.register(
+"/firebase-messaging-sw.js"
+);
+
+const token=await getToken(messaging,{
+vapidKey:VAPID_KEY,
+serviceWorkerRegistration:registration
+});
+
+if(!token)throw new Error("Notification token not received.");
+
+const response=await fetch(NOTIFICATION_TOKEN_API,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+await currentAdmin.getIdToken()
+},
+body:JSON.stringify({token})
+});
+
+const result=await response.json();
+
+if(!response.ok||result.success!==true){
+throw new Error(result.message||result.error||"Token save failed.");
+}
+
+$("notificationStatus").textContent=
+"Notifications enabled successfully.";
+alert("Notifications enabled.");
+
+}catch(error){
+$("notificationStatus").textContent=error.message;
+alert(error.message);
+}
+};
+
+if(messaging){
+onMessage(messaging,payload=>{
+const title=payload.notification?.title||"SHURAKSHA LIFE";
+const body=payload.notification?.body||"New notification";
+$("notificationStatus").textContent=title+": "+body;
+});
+}
+
+/* CONTEST MANAGEMENT — FREE ENTRY ONLY */
+
+let contestUnsubscribe=null;
+let contestCache=[];
+
+function escapeContestHTML(value){
+return String(value??"").replace(/[&<>"']/g,ch=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[ch]));
+}
+
+function addContestOption(value=""){
+const row=document.createElement("div");
+row.className="option-row";
+
+const input=document.createElement("input");
+input.type="text";
+input.className="contest-option-input";
+input.placeholder="Option text";
+input.value=value;
+
+const remove=document.createElement("button");
+remove.type="button";
+remove.className="danger";
+remove.textContent="Remove";
+remove.onclick=()=>row.remove();
+
+row.append(input,remove);
+$("optionsContainer").appendChild(row);
+}
+
+function resetContestForm(){
+$("contestId").value="";
+$("contestType").value="price_poll";
+$("contestName").value="";
+$("contestDescription").value="";
+$("contestPrice").value="";
+$("contestQuestion").value="";
+$("contestStart").value="";
+$("contestEnd").value="";
+$("contestStatus").value="active";
+$("optionsContainer").replaceChildren();
+addContestOption();
+$("contestEditCancel").style.display="none";
+$("saveContestBtn").textContent="Save Contest";
+$("contestMessage").textContent="";
+}
+
+function contestDateValue(value){
+if(!value)return null;
+const date=new Date(value);
+if(Number.isNaN(date.getTime()))throw new Error("Invalid contest date.");
+return date;
+}
+
+function formatContestDate(value){
+if(!value)return "-";
+const date=value.toDate?value.toDate():new Date(value);
+return Number.isNaN(date.getTime())?"-":date.toLocaleString("en-IN");
+}
+
+function renderContestList(){
+const host=$("contestList");
+
+if(!contestCache.length){
+host.innerHTML='<div class="empty-state">No contests created yet.</div>';
+return;
+}
+
+host.innerHTML=contestCache.map(c=>{
+const id=escapeContestHTML(c.id);
+const active=c.active===true;
+const opts=Array.isArray(c.options)?c.options:[];
+
+return `<article class="contest-card">
+<div class="contest-card-header">
+<div>
+<span class="contest-type">${c.type==="cricket"?"Cricket Contest":"Price Poll"}</span>
+<h3>${escapeContestHTML(c.title||c.name||"Untitled")}</h3>
+</div>
+<span class="contest-status ${active?"active":"inactive"}">${active?"Active":"Inactive"}</span>
+</div>
+<p>${escapeContestHTML(c.description||"")}</p>
+${c.question?`<div class="contest-question"><strong>Question:</strong> ${escapeContestHTML(c.question)}</div>`:""}
+${c.type==="price_poll"?`<div class="contest-price">Display Price: ₹${Number(c.price||0).toLocaleString("en-IN")} (information only)</div>`:""}
+<div class="contest-options">${opts.map(o=>`<span class="option-chip">${escapeContestHTML(o)}</span>`).join("")}</div>
+<div class="contest-details">
+<span>Entry: Free</span>
+<span>Start: ${formatContestDate(c.startAt)}</span>
+<span>End: ${formatContestDate(c.endAt)}</span>
+</div>
+<div class="contest-actions">
+<button data-contest-action="edit" data-id="${id}">Edit</button>
+<button class="secondary" data-contest-action="toggle" data-id="${id}">${active?"Deactivate":"Activate"}</button>
+<button class="danger" data-contest-action="delete" data-id="${id}">Delete</button>
+</div>
+</article>`;
+}).join("");
+}
+
+function stopContestListener(){
+if(contestUnsubscribe){
+contestUnsubscribe();
+contestUnsubscribe=null;
+}
+}
+
+function startContestListener(){
+if(!currentAdmin)return;
+stopContestListener();
+
+$("listMessage").textContent="Loading contests...";
+
+contestUnsubscribe=onSnapshot(
+collection(db,"contests"),
+snapshot=>{
+contestCache=snapshot.docs.map(d=>({
+id:d.id,
+...d.data()
+}));
+
+contestCache.sort((a,b)=>{
+const da=a.createdAt?.toDate?a.createdAt.toDate().getTime():0;
+const dbb=b.createdAt?.toDate?b.createdAt.toDate().getTime():0;
+return dbb-da;
+});
+
+renderContestList();
+$("listMessage").textContent=contestCache.length+" contest(s) found.";
+},
+error=>{
+$("listMessage").textContent="Contest load failed: "+error.message;
+}
+);
+}
+
+$("addOptionBtn").addEventListener("click",()=>addContestOption());
+$("contestEditCancel").addEventListener("click",resetContestForm);
+$("refreshContestsBtn").addEventListener("click",startContestListener);
+
+$("saveContestBtn").addEventListener("click",async()=>{
+if(!currentAdmin){
+$("contestMessage").textContent="Admin login required.";
+return;
+}
+
+const title=$("contestName").value.trim();
+const description=$("contestDescription").value.trim();
+const type=$("contestType").value;
+const price=Number($("contestPrice").value||0);
+const question=$("contestQuestion").value.trim();
+
+const options=[
+...document.querySelectorAll(".contest-option-input")
+].map(x=>x.value.trim()).filter(Boolean);
+
+if(!title){
+$("contestMessage").textContent="Enter contest name.";
+return;
+}
+
+if(!Number.isFinite(price)||price<0){
+$("contestMessage").textContent="Enter a valid display price.";
+return;
+}
+
+if(type==="price_poll"&&question&&!options.length){
+$("contestMessage").textContent="Add at least one poll option.";
+return;
+}
+
+let startAt,endAt;
+
+try{
+startAt=contestDateValue($("contestStart").value);
+endAt=contestDateValue($("contestEnd").value);
+}catch(e){
+$("contestMessage").textContent=e.message;
+return;
+}
+
+if(startAt&&endAt&&endAt<=startAt){
+$("contestMessage").textContent="End time must be after start time.";
+return;
+}
+
+const active=$("contestStatus").value==="active";
+const id=$("contestId").value;
+const button=$("saveContestBtn");
+
+button.disabled=true;
+button.textContent="Saving...";
+
+const data={
+type,title,name:title,description,price,question,options,
+entryType:"free",
+entryFee:0,
+ticketPrice:0,
+active,
+status:active?"active":"inactive",
+startAt,endAt,
+updatedAt:new Date(),
+updatedBy:currentAdmin.uid
+};
+
+try{
+if(id){
+await updateDoc(doc(db,"contests",id),data);
+}else{
+data.createdAt=new Date();
+data.createdBy=currentAdmin.uid;
+await addDoc(collection(db,"contests"),data);
+}
+
+$("contestMessage").textContent="Contest saved successfully.";
+resetContestForm();
+
+}catch(e){
+$("contestMessage").textContent="Save failed: "+e.message;
+}finally{
+button.disabled=false;
+button.textContent=$("contestId").value?"Update Contest":"Save Contest";
+}
+});
+
+$("contestList").addEventListener("click",async event=>{
+const button=event.target.closest("button[data-contest-action]");
+if(!button)return;
+
+const id=button.dataset.id;
+const action=button.dataset.contestAction;
+const contest=contestCache.find(c=>c.id===id);
+
+if(!contest)return;
+
+try{
+if(action==="edit"){
+$("contestId").value=id;
+$("contestType").value=contest.type||"price_poll";
+$("contestName").value=contest.title||contest.name||"";
+$("contestDescription").value=contest.description||"";
+$("contestPrice").value=contest.price??"";
+$("contestQuestion").value=contest.question||"";
+$("contestStatus").value=contest.active===false?"inactive":"active";
+
+const toLocal=v=>{
+if(!v)return "";
+const d=v.toDate?v.toDate():new Date(v);
+return new Date(d.getTime()-d.getTimezoneOffset()*60000)
+.toISOString().slice(0,16);
+};
+
+$("contestStart").value=toLocal(contest.startAt);
+$("contestEnd").value=toLocal(contest.endAt);
+$("optionsContainer").replaceChildren();
+
+(
+Array.isArray(contest.options)&&contest.options.length
+?contest.options:[""]
+).forEach(addContestOption);
+
+$("contestEditCancel").style.display="inline-block";
+$("saveContestBtn").textContent="Update Contest";
+$("contestName").scrollIntoView({
+behavior:"smooth",
+block:"center"
+});
+
+}else if(action==="toggle"){
+const active=contest.active!==true;
+
+if(!confirm(active?"Activate this contest?":"Deactivate this contest?"))return;
+
+await updateDoc(doc(db,"contests",id),{
+active,
+status:active?"active":"inactive",
+updatedAt:new Date(),
+updatedBy:currentAdmin.uid
+});
+
+}else if(action==="delete"){
+if(!confirm("Delete this contest permanently?"))return;
+
+await deleteDoc(doc(db,"contests",id));
+
+if($("contestId").value===id){
+resetContestForm();
+}
+}
+
+}catch(e){
+alert("Contest action failed: "+e.message);
+}
+});
+
+/* INITIAL SETUP */
+
+$("ordersMessage").textContent="Login to view orders.";
+$("notificationStatus").textContent="Notifications not enabled.";
 
 </script>
 </body>
