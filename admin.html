@@ -3,1657 +3,917 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SHURAKSHA LIFE - Admin Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLDEN SCREEN | Your World of Cinema</title>
 
 <style>
 :root{
-  --bg:#080d1b;
-  --panel:#111a2d;
-  --panel2:#17243a;
-  --gold:#e7bd63;
-  --gold2:#f7d995;
-  --text:#f4f6fb;
-  --muted:#9ba9bf;
-  --green:#20c982;
-  --red:#ff5b68;
-  --blue:#4c91ff;
-  --border:#293750;
+  --bg:#080808;
+  --panel:#141414;
+  --panel2:#1c1a16;
+  --gold:#d6b45c;
+  --gold2:#f4dc91;
+  --muted:#999;
+  --white:#fff;
+  --green:#39c98a;
+  --red:#e45c5c;
 }
 *{box-sizing:border-box}
 body{
   margin:0;
   background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
+  color:var(--white);
+  font-family:Arial,Helvetica,sans-serif;
 }
-button,input,select,textarea{font:inherit}
-button{
-  border:0;
-  cursor:pointer;
-  border-radius:8px;
-  padding:11px 15px;
-  font-weight:bold;
-  background:var(--gold);
-  color:#111827;
-}
-button:hover{filter:brightness(1.08)}
-button:disabled{opacity:.5;cursor:not-allowed}
-input,select,textarea{
-  width:100%;
-  padding:12px;
-  margin:7px 0 14px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  background:#0b1425;
-  color:var(--text);
-  outline:none;
-}
-textarea{min-height:100px;resize:vertical}
-label{
-  color:var(--muted);
-  font-size:13px;
-  font-weight:bold;
-}
-h1,h2,h3{margin-top:0}
-.muted{color:var(--muted);font-size:13px}
-.gold{color:var(--gold)}
-.hidden{display:none!important}
-
-/* LOGIN */
-#loginScreen{
-  min-height:100vh;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  padding:20px;
-}
-.login-card{
-  width:100%;
-  max-width:420px;
-  padding:30px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:17px;
-  box-shadow:0 15px 50px #0006;
-}
-.login-logo{
-  text-align:center;
-  color:var(--gold);
-  font-size:25px;
-  font-weight:900;
-  margin-bottom:8px;
-}
-.login-sub{text-align:center;color:var(--muted);margin-bottom:25px}
-.login-card button{width:100%;margin-top:8px}
-.message{font-size:13px;margin-top:12px;color:var(--gold)}
-
-/* ADMIN APP */
-#adminApp{display:none}
-.topbar{
-  height:65px;
-  background:var(--panel);
-  border-bottom:1px solid var(--border);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 20px;
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
   position:sticky;
   top:0;
-  z-index:10;
-}
-.brand{
-  font-size:18px;
-  font-weight:900;
-  color:var(--gold);
-}
-.admin-email{font-size:12px;color:var(--muted)}
-.layout{display:flex;min-height:calc(100vh - 65px)}
-.sidebar{
-  width:235px;
-  flex-shrink:0;
-  background:var(--panel);
-  border-right:1px solid var(--border);
-  padding:18px 12px;
-}
-.sidebar-title{
-  color:var(--muted);
-  font-size:11px;
-  font-weight:bold;
-  padding:10px;
-  letter-spacing:1px;
-}
-.nav-btn{
-  display:block;
-  width:100%;
-  text-align:left;
-  margin:5px 0;
-  background:transparent;
-  color:var(--muted);
-  border:1px solid transparent;
-  padding:13px;
-}
-.nav-btn.active{
-  color:var(--gold);
-  background:#2a261d;
-  border-color:#66532c;
-}
-.main{
-  flex:1;
-  min-width:0;
-  padding:22px;
-}
-.page{display:none}
-.page.active{display:block}
-.page-heading{
+  z-index:100;
+  background:rgba(8,8,8,.96);
+  border-bottom:1px solid #29241a;
+  padding:14px 5%;
   display:flex;
   justify-content:space-between;
   align-items:center;
-  flex-wrap:wrap;
   gap:12px;
-  margin-bottom:20px;
 }
-.page-heading h2{margin:0}
-
-/* CARDS */
-.stats{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:14px;
-  margin-bottom:22px;
-}
-.stat-card,.panel-card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:18px;
-}
-.stat-label{color:var(--muted);font-size:12px}
-.stat-value{
-  color:var(--gold);
-  font-size:27px;
+.logo{
+  font-size:21px;
   font-weight:900;
-  margin-top:10px;
-}
-.panel-card{margin-bottom:18px}
-.panel-card h3{color:var(--gold);font-size:16px}
-
-/* TABLE */
-.table-wrap{
-  width:100%;
-  overflow-x:auto;
-  border:1px solid var(--border);
-  border-radius:10px;
-}
-table{
-  width:100%;
-  border-collapse:collapse;
-  min-width:650px;
-  font-size:13px;
-}
-th,td{
-  padding:13px;
-  text-align:left;
-  border-bottom:1px solid var(--border);
-}
-th{
-  color:var(--gold);
-  background:var(--panel2);
-  white-space:nowrap;
-}
-td{color:var(--text)}
-tr:last-child td{border-bottom:0}
-.secondary{background:#263650;color:var(--text)}
-.danger{background:var(--red);color:white}
-.success{background:var(--green);color:#062318}
-.small-btn{padding:7px 10px;font-size:12px;margin:2px}
-.form-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.form-field{min-width:0}
-.form-field.full{grid-column:1/-1}
-.form-actions{display:flex;gap:9px;flex-wrap:wrap}
-.status{
-  display:inline-block;
-  padding:5px 9px;
-  border-radius:20px;
-  font-size:11px;
-  background:#263650;
-}
-.status.live{background:#164b37;color:#65e8ae}
-.status.ended{background:#51242b;color:#ff9da5}
-.status.upcoming{background:#4a3c1d;color:var(--gold2)}
-.option-row{
-  display:flex;
-  gap:8px;
-  align-items:center;
-}
-.option-row input{flex:1}
-.option-row button{margin-bottom:7px}
-.theme-options{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-}
-.theme-choice{
-  background:var(--panel2);
-  color:var(--text);
-  border:1px solid var(--border);
-}
-.theme-choice.selected{
-  border-color:var(--gold);
-  color:var(--gold);
-}
-.notice{
-  padding:12px;
-  border:1px solid #66532c;
-  background:#292417;
+  letter-spacing:2px;
   color:var(--gold2);
+}
+.logo small{
+  display:block;
+  font-size:8px;
+  letter-spacing:4px;
+  color:#aaa;
+  margin-top:4px;
+}
+.header-actions{display:flex;gap:9px;align-items:center}
+.gold-btn,.outline-btn,.dark-btn{
   border-radius:9px;
-  font-size:12px;
-  line-height:1.6;
+  padding:11px 15px;
+  font-weight:700;
 }
-.empty{
-  padding:20px;
-  color:var(--muted);
-  text-align:center;
+.gold-btn{
+  background:linear-gradient(135deg,#f3dc94,#b38b32);
+  color:#17120a;
+  border:0;
 }
-#contestFormCard{display:none}
-
-/* MOBILE */
-@media(max-width:850px){
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .sidebar{width:190px}
-  .main{padding:15px}
+.outline-btn{
+  border:1px solid var(--gold);
+  background:transparent;
+  color:var(--gold2);
 }
-@media(max-width:600px){
-  .layout{display:block}
-  .sidebar{
-    width:100%;
-    display:flex;
-    overflow-x:auto;
-    padding:8px;
-    border-right:0;
-    border-bottom:1px solid var(--border);
-  }
-  .sidebar-title{display:none}
-  .nav-btn{
-    width:auto;
-    min-width:max-content;
-    margin:0 4px;
-    padding:11px;
-    font-size:12px;
-  }
-  .topbar{padding:0 12px}
-  .brand{font-size:15px}
-  .admin-email{display:none}
-  .main{padding:12px}
-  .form-grid{grid-template-columns:1fr}
-  .form-field.full{grid-column:auto}
-  .stats{gap:9px}
-  .stat-card{padding:13px}
-  .stat-value{font-size:22px}
+.dark-btn{
+  background:#242424;
+  color:#fff;
+  border:1px solid #393939;
+}
+main{max-width:1250px;margin:auto;padding:22px 18px 90px}
+.page{display:none}
+.page.active{display:block}
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin:28px 0 15px;
+}
+.section-title h2{font-size:21px;margin:0}
+.gold-text{color:var(--gold2)}
+.muted{color:var(--muted)}
+.hero{
+  min-height:300px;
+  border-radius:20px;
+  overflow:hidden;
+  display:flex;
+  align-items:end;
+  padding:30px;
+  background:
+  linear-gradient(90deg,rgba(0,0,0,.95),rgba(0,0,0,.15)),
+  url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1400") center/cover;
+  border:1px solid #4a3a19;
+}
+.hero h1{font-size:clamp(30px,5vw,54px);margin:8px 0}
+.hero p{color:#ddd;max-width:480px;line-height:1.6}
+.eyebrow{color:var(--gold2);letter-spacing:3px;font-size:11px;font-weight:bold}
+.search-row{display:flex;gap:10px;margin:18px 0}
+.search-row input,.field{
+  width:100%;padding:14px;
+  background:#171717;border:1px solid #383838;
+  border-radius:10px;color:white;outline:none;
+}
+.search-row input:focus,.field:focus{border-color:var(--gold)}
+.movie-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  gap:17px;
+}
+.movie-card{
+  background:#141414;border:1px solid #292929;
+  border-radius:14px;overflow:hidden;cursor:pointer;
+  transition:.2s;
+}
+.movie-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.movie-card img{
+  width:100%;height:220px;object-fit:cover;display:block;
+}
+.movie-info{padding:12px}
+.movie-info h3{font-size:15px;margin:0 0 7px}
+.movie-info p{font-size:12px;color:#aaa;margin:0 0 10px}
+.tag{
+  display:inline-block;padding:5px 8px;border-radius:5px;
+  color:var(--gold2);background:#2b2415;font-size:10px;
+}
+.panel{
+  background:var(--panel);border:1px solid #302a1d;
+  border-radius:16px;padding:18px;margin:15px 0;
+}
+.back-btn{
+  border:0;background:transparent;color:var(--gold2);
+  padding:10px 0;font-weight:bold;
+}
+.detail-layout{
+  display:grid;grid-template-columns:220px 1fr;gap:22px;
+}
+.detail-layout img{
+  width:100%;border-radius:14px;border:1px solid #51401e;
+}
+.theatre-card{
+  background:#151515;border:1px solid #333;
+  border-radius:13px;padding:17px;margin:12px 0;
+}
+.theatre-head{
+  display:flex;justify-content:space-between;
+  gap:10px;align-items:start;
+}
+.theatre-card h3{margin:0 0 7px}
+.showtimes{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.showtime{
+  background:#171717;color:var(--gold2);
+  border:1px solid #8e7131;padding:10px 15px;
+  border-radius:8px;
+}
+.showtime:hover{background:#342a17}
+.date-list{display:flex;gap:9px;overflow:auto;padding:8px 0}
+.date-btn{
+  min-width:65px;padding:12px 9px;
+  background:#171717;border:1px solid #333;
+  border-radius:10px;color:#ddd;
+}
+.date-btn.selected{border-color:var(--gold);background:#332817;color:var(--gold2)}
+/* PREMIUM SEAT BOOKING */
+.seat-top{
+  display:flex;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;align-items:center;
+}
+.seat-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#bbb}
+.legend-item{display:flex;align-items:center;gap:6px}
+.dot{width:13px;height:13px;border-radius:4px;display:inline-block}
+.dot.available{border:1px solid #777;background:#202020}
+.dot.selected{background:var(--gold)}
+.dot.booked{background:#555}
+.dot.recliner{border:1px solid #bd8bfa;background:#342542}
+.screen-wrap{text-align:center;margin:25px auto 35px;max-width:600px}
+.screen-curve{
+  height:35px;
+  border-top:4px solid var(--gold);
+  border-radius:50% 50% 0 0;
+  filter:drop-shadow(0 -5px 10px rgba(214,180,92,.25));
+}
+.screen-label{font-size:10px;letter-spacing:5px;color:#aaa}
+.seat-section{margin:22px 0}
+.category-label{
+  display:flex;justify-content:space-between;
+  color:var(--gold2);font-size:12px;
+  border-bottom:1px solid #302a1d;padding-bottom:9px;
+  margin-bottom:13px;
+}
+.seat-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:7px;margin:9px 0;
+}
+.row-label{width:17px;color:#888;font-size:11px}
+.seat{
+  width:29px;height:27px;border-radius:7px 7px 4px 4px;
+  border:1px solid #777;background:#202020;
+  color:#ccc;font-size:10px;padding:0;
+}
+.seat.available:hover{border-color:var(--gold);color:var(--gold2)}
+.seat.selected{background:var(--gold);border-color:var(--gold);color:#17120a}
+.seat.booked{background:#4a4a4a;border-color:#4a4a4a;color:#888;cursor:not-allowed}
+.seat.recliner{border-color:#bd8bfa;background:#30213c}
+.seat.recliner.selected{background:var(--gold);border-color:var(--gold)}
+.seat-gap{width:13px}
+.booking-bar{
+  position:sticky;bottom:0;z-index:50;
+  background:rgba(15,15,15,.97);
+  border:1px solid #59451e;border-radius:14px;
+  padding:14px;margin-top:24px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap;
+}
+.booking-bar strong{font-size:20px;color:var(--gold2)}
+.booking-bar small{display:block;color:#aaa;margin-top:4px}
+/* PAYMENT */
+.payment-layout{
+  display:grid;grid-template-columns:1.3fr .8fr;gap:18px;
+}
+.payment-option{
+  display:flex;align-items:center;gap:13px;
+  border:1px solid #393939;background:#171717;
+  padding:16px;border-radius:12px;margin:11px 0;
+  cursor:pointer;
+}
+.payment-option.active{border-color:var(--gold);background:#282114}
+.payment-option input{accent-color:#d6b45c}
+.pay-icon{
+  width:42px;height:42px;border-radius:10px;
+  background:#292216;display:grid;place-items:center;
+  color:var(--gold2);font-size:19px;
+}
+.summary-line{
+  display:flex;justify-content:space-between;
+  padding:11px 0;border-bottom:1px solid #292929;
+  color:#ccc;font-size:14px;
+}
+.summary-line.total{color:var(--gold2);font-weight:bold;font-size:19px}
+.success-box{text-align:center;padding:35px 15px}
+.success-icon{
+  width:70px;height:70px;border-radius:50%;
+  background:#123b2b;color:#4ee1a0;
+  display:grid;place-items:center;font-size:34px;margin:auto;
+}
+.qr-demo{
+  margin:20px auto;width:145px;height:145px;
+  background:white;color:black;display:grid;
+  place-items:center;font-weight:bold;
+  border:8px solid #ddd;
+}
+/* CITY / SETTINGS MODALS */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.83);
+  display:none;align-items:center;justify-content:center;
+  z-index:500;padding:18px;
+}
+.modal{
+  width:100%;max-width:470px;max-height:85vh;overflow:auto;
+  background:#111;border:1px solid var(--gold);
+  border-radius:19px;padding:23px;
+  box-shadow:0 20px 70px #000;
+}
+.modal h2{color:var(--gold2);margin:0 0 8px}
+.modal-close{
+  float:right;background:none;border:0;color:#aaa;
+  font-size:26px;
+}
+.city-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.city-option{
+  padding:13px 8px;border:1px solid #333;
+  border-radius:9px;background:#1b1b1b;color:#eee;
+}
+.city-option:hover{border-color:var(--gold);color:var(--gold2)}
+.setting-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:15px 0;border-bottom:1px solid #292929;
+}
+.setting-row select{
+  background:#202020;color:white;border:1px solid #555;
+  padding:9px;border-radius:8px;
+}
+footer{
+  border-top:1px solid #29241a;
+  padding:30px 18px;text-align:center;color:#888;font-size:12px;
+}
+.mobile-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  z-index:90;background:#101010;border-top:1px solid #4a3a19;
+  justify-content:space-around;padding:11px 5px;
+}
+.mobile-nav button{
+  background:none;border:0;color:#aaa;font-size:11px;
+}
+.mobile-nav button span{display:block;font-size:19px;margin-bottom:4px}
+@media(max-width:700px){
+  header{padding:12px 14px}
+  .logo{font-size:17px}
+  .header-actions .outline-btn{padding:9px;font-size:12px}
+  main{padding:15px 13px 85px}
+  .hero{min-height:260px;padding:20px}
+  .detail-layout{grid-template-columns:110px 1fr;gap:13px}
+  .detail-layout h1{font-size:21px}
+  .movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .movie-card img{height:205px}
+  .seat{width:24px;height:24px;font-size:9px}
+  .seat-row{gap:5px}
+  .seat-gap{width:7px}
+  .payment-layout{grid-template-columns:1fr}
+  .mobile-nav{display:flex}
+  .section-title h2{font-size:18px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- ADMIN LOGIN -->
-<section id="loginScreen">
-  <div class="login-card">
-    <div class="login-logo">SHURAKSHA LIFE</div>
-    <p class="login-sub">SUPER ADMIN PANEL</p>
+<header>
+  <div class="logo">GOLDEN SCREEN<small>YOUR WORLD OF CINEMA</small></div>
+  <div class="header-actions">
+    <button class="outline-btn" onclick="openCityModal()">📍 <span id="cityName">Bengaluru</span></button>
+    <button class="dark-btn" onclick="openSettings()">⚙</button>
+  </div>
+</header>
 
-    <label>Admin Email</label>
-    <input id="loginEmail" type="email"
-      placeholder="Enter admin email" autocomplete="username">
+<main>
 
-    <label>Password</label>
-    <input id="loginPassword" type="password"
-      placeholder="Enter password" autocomplete="current-password">
+<!-- HOME -->
+<section id="homePage" class="page active">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">THE CINEMA EXPERIENCE</div>
+      <h1>Movies Feel<br><span class="gold-text">Better Here.</span></h1>
+      <p>Discover the latest movies, explore premium theatres and book your favourite seats.</p>
+      <button class="gold-btn" onclick="scrollToMovies()">EXPLORE MOVIES →</button>
+    </div>
+  </div>
 
-    <button id="loginBtn">LOGIN</button>
-    <p id="loginMessage" class="message"></p>
+  <div class="search-row">
+    <input id="movieSearch" placeholder="Search movies..." oninput="renderMovies()">
+  </div>
+
+  <div class="section-title">
+    <h2>Now Showing</h2>
+    <span class="muted">In your city</span>
+  </div>
+  <div class="movie-grid" id="movieGrid"></div>
+
+  <div class="section-title"><h2>Why GOLDEN SCREEN?</h2></div>
+  <div class="movie-grid">
+    <div class="panel">🎟️<h3>Easy Booking</h3><p class="muted">Simple and smooth seat booking.</p></div>
+    <div class="panel">💺<h3>Premium Seats</h3><p class="muted">Choose the seat you love.</p></div>
+    <div class="panel">🔒<h3>Secure Payments</h3><p class="muted">Payment gateway integration planned.</p></div>
   </div>
 </section>
 
-<!-- ADMIN APP -->
-<div id="adminApp">
-
-  <header class="topbar">
-    <div class="brand">SHURAKSHA LIFE</div>
+<!-- MOVIE DETAILS -->
+<section id="moviePage" class="page">
+  <button class="back-btn" onclick="showPage('homePage')">← BACK TO MOVIES</button>
+  <div class="panel detail-layout">
+    <img id="detailPoster" src="" alt="Movie poster">
     <div>
-      <span id="adminEmailLabel" class="admin-email"></span>
-      <button id="logoutBtn" class="danger small-btn">Logout</button>
+      <span class="tag">NOW SHOWING</span>
+      <h1 id="detailTitle"></h1>
+      <p class="muted" id="detailMeta"></p>
+      <p id="detailDescription"></p>
+      <button class="gold-btn" onclick="goToTheatres()">SELECT THEATRE →</button>
     </div>
-  </header>
+  </div>
+  <div class="section-title"><h2>Choose Date</h2></div>
+  <div class="date-list" id="dateList"></div>
+  <div class="section-title"><h2>Theatres & Showtimes</h2></div>
+  <div id="theatreList"></div>
+</section>
 
-  <div class="layout">
+<!-- SEATS -->
+<section id="seatPage" class="page">
+  <button class="back-btn" onclick="showPage('moviePage')">← BACK TO SHOWS</button>
+  <div class="panel">
+    <div class="seat-top">
+      <div>
+        <div class="eyebrow">YOUR CINEMA EXPERIENCE</div>
+        <h2 id="seatTheatreName"></h2>
+        <p class="muted" id="seatShowInfo"></p>
+      </div>
+      <span class="tag">LIVE SEAT PREVIEW · DEMO</span>
+    </div>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div class="sidebar-title">MAIN MENU</div>
+    <div class="seat-legend">
+      <span class="legend-item"><i class="dot available"></i> Available</span>
+      <span class="legend-item"><i class="dot selected"></i> Selected</span>
+      <span class="legend-item"><i class="dot booked"></i> Sold</span>
+      <span class="legend-item"><i class="dot recliner"></i> Recliner</span>
+    </div>
 
-      <button class="nav-btn active" data-page="dashboard">
-        ◈ Dashboard
+    <div class="screen-wrap">
+      <div class="screen-curve"></div>
+      <div class="screen-label">ALL EYES THIS WAY · SCREEN</div>
+    </div>
+
+    <div id="seatLayout"></div>
+
+    <div class="booking-bar">
+      <div>
+        <strong id="seatTotal">₹0</strong>
+        <small id="seatCount">No seats selected</small>
+      </div>
+      <button class="gold-btn" id="bookSeatsBtn" onclick="goToPayment()" disabled>
+        BOOK SEATS →
       </button>
+    </div>
+  </div>
+  <div class="panel">
+    <h3 class="gold-text">Your Seat Experience</h3>
+    <p class="muted">Theatre owners can upload real auditorium photos and seat-view images in the owner portal. This sample layout uses demo seat data and does not show verified real seat availability.</p>
+    <div style="height:130px;border-radius:12px;overflow:hidden">
+      <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=900"
+      style="width:100%;height:100%;object-fit:cover" alt="Cinema auditorium preview">
+    </div>
+  </div>
+</section>
 
-      <button class="nav-btn" data-page="customers">
-        ◉ Customers
+<!-- PAYMENT -->
+<section id="paymentPage" class="page">
+  <button class="back-btn" onclick="showPage('seatPage')">← BACK TO SEATS</button>
+  <div class="section-title">
+    <div>
+      <div class="eyebrow">SECURE CHECKOUT</div>
+      <h2>Choose Payment Method</h2>
+    </div>
+    <span class="tag">PAYMENT DEMO</span>
+  </div>
+
+  <div class="payment-layout">
+    <div class="panel">
+      <h3 class="gold-text">Payment Options</h3>
+
+      <label class="payment-option active" onclick="selectPayment('upi',this)">
+        <span class="pay-icon">₹</span>
+        <span><b>UPI</b><small class="muted" style="display:block">Google Pay · PhonePe · Paytm</small></span>
+        <input type="radio" name="payment" value="upi" checked>
+      </label>
+
+      <label class="payment-option" onclick="selectPayment('card',this)">
+        <span class="pay-icon">▤</span>
+        <span><b>Credit / Debit Card</b><small class="muted" style="display:block">Visa · Mastercard · RuPay</small></span>
+        <input type="radio" name="payment" value="card">
+      </label>
+
+      <label class="payment-option" onclick="selectPayment('netbanking',this)">
+        <span class="pay-icon">▦</span>
+        <span><b>Net Banking</b><small class="muted" style="display:block">All supported banks</small></span>
+        <input type="radio" name="payment" value="netbanking">
+      </label>
+
+      <div id="paymentInputArea">
+        <label class="muted">UPI ID (Demo)</label>
+        <input class="field" id="upiInput" placeholder="example@upi">
+      </div>
+
+      <button class="gold-btn" style="width:100%;margin-top:18px" onclick="payNow()">
+        CONTINUE TO PAY →
       </button>
+      <p class="muted" style="font-size:11px;text-align:center">
+        Demo only. No money will be charged.
+      </p>
+    </div>
 
-      <button class="nav-btn" data-page="contests">
-        ★ Contest Management
-      </button>
+    <div class="panel">
+      <h3 class="gold-text">Booking Summary</h3>
+      <p id="paymentMovie" class="muted"></p>
+      <p id="paymentTheatre" class="muted"></p>
+      <p id="paymentSeats" class="muted"></p>
+      <div class="summary-line"><span>Ticket Price</span><b id="ticketAmount"></b></div>
+      <div class="summary-line"><span>Convenience Fee</span><b id="convenienceAmount"></b></div>
+      <div class="summary-line"><span>Taxes (Demo)</span><b id="taxAmount"></b></div>
+      <div class="summary-line total"><span>Total Amount</span><b id="grandTotal"></b></div>
+    </div>
+  </div>
+</section>
 
-      <button class="nav-btn" data-page="audit">
-        ▤ Admin Activity
-      </button>
-    </aside>
+<!-- TICKET -->
+<section id="ticketPage" class="page">
+  <div class="panel success-box">
+    <div class="success-icon">✓</div>
+    <h1 class="gold-text">Demo Booking Created</h1>
+    <p class="muted">This is a sample ticket preview, not a valid entry ticket.</p>
+    <div class="panel" style="max-width:430px;margin:20px auto;text-align:left">
+      <h2 class="gold-text">GOLDEN SCREEN</h2>
+      <div class="summary-line"><span>Booking ID</span><b id="ticketId"></b></div>
+      <div class="summary-line"><span>Movie</span><b id="ticketMovie"></b></div>
+      <div class="summary-line"><span>Theatre</span><b id="ticketTheatre"></b></div>
+      <div class="summary-line"><span>Show</span><b id="ticketShow"></b></div>
+      <div class="summary-line"><span>Seats</span><b id="ticketSeats"></b></div>
+      <div class="summary-line total"><span>Amount</span><b id="ticketAmount"></b></div>
+      <div class="qr-demo">DEMO QR<br>NOT VALID</div>
+    </div>
+    <button class="gold-btn" onclick="showPage('homePage')">BACK TO HOME</button>
+  </div>
+</section>
 
-    <main class="main">
+<!-- SETTINGS -->
+<section id="settingsPage" class="page">
+  <button class="back-btn" onclick="showPage('homePage')">← HOME</button>
+  <div class="section-title"><h2>Settings</h2></div>
+  <div class="panel">
+    <div class="eyebrow">GOLDEN SCREEN</div>
+    <h2 class="gold-text">Preferences</h2>
+    <div class="setting-row">
+      <span>Language</span>
+      <select id="languageSetting">
+        <option>English</option><option>Kannada</option>
+        <option>Hindi</option><option>Tamil</option>
+        <option>Telugu</option><option>Malayalam</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <span>Notifications</span>
+      <select id="notificationSetting">
+        <option>Enabled</option><option>Disabled</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <span>Seat preference</span>
+      <select id="seatPreference">
+        <option>Any seat</option><option>Middle</option>
+        <option>Back row</option><option>Front row</option>
+        <option>Recliner</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <span>Currency</span><b>INR ₹</b>
+    </div>
+    <button class="gold-btn" style="width:100%;margin-top:18px" onclick="saveSettings()">SAVE SETTINGS</button>
+  </div>
+  <div class="panel">
+    <h3>Help & Support</h3>
+    <p class="muted">For booking assistance, refunds and other queries.</p>
+    <button class="outline-btn" onclick="alert('Support contact will be configured by admin.')">CONTACT SUPPORT</button>
+  </div>
+  <div class="panel">
+    <h3>Policies</h3>
+    <p class="muted">Terms & Conditions · Privacy Policy · Cancellation & Refund Policy</p>
+  </div>
+</section>
 
-      <!-- DASHBOARD -->
-      <section id="dashboard" class="page active">
-        <div class="page-heading">
-          <h2>Dashboard</h2>
-          <button id="refreshDashboard" class="secondary">
-            Refresh
-          </button>
-        </div>
+</main>
 
-        <div class="stats">
-          <div class="stat-card">
-            <div class="stat-label">TOTAL CUSTOMERS</div>
-            <div id="totalCustomers" class="stat-value">0</div>
-          </div>
+<footer>
+  <div class="logo">GOLDEN SCREEN</div>
+  <p>YOUR WORLD OF CINEMA</p>
+  <p>© 2026 GOLDEN SCREEN. All rights reserved.</p>
+</footer>
 
-          <div class="stat-card">
-            <div class="stat-label">TOTAL CREDITS</div>
-            <div id="totalCredits" class="stat-value">0</div>
-          </div>
+<nav class="mobile-nav">
+  <button onclick="showPage('homePage')"><span>⌂</span>Home</button>
+  <button onclick="scrollToMovies()"><span>▣</span>Movies</button>
+  <button onclick="openCityModal()"><span>📍</span>City</button>
+  <button onclick="openSettings()"><span>⚙</span>Settings</button>
+</nav>
 
-          <div class="stat-card">
-            <div class="stat-label">TOTAL CONTESTS</div>
-            <div id="totalContests" class="stat-value">0</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-label">ACTIVE CONTESTS</div>
-            <div id="activeContests" class="stat-value">0</div>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <h3>Admin Dashboard</h3>
-          <p class="muted">
-            Manage customers, free-entry contests and admin activities.
-          </p>
-          <p id="dashboardMessage" class="message"></p>
-        </div>
-      </section>
-
-      <!-- CUSTOMERS -->
-      <section id="customers" class="page">
-        <div class="page-heading">
-          <h2>Customer Management</h2>
-          <button id="loadCustomersBtn">Load Customers</button>
-        </div>
-
-        <div class="panel-card">
-          <label>Search by Name / Email / UID</label>
-          <div class="form-grid">
-            <div class="form-field">
-              <input id="customerSearch"
-                placeholder="Search customer...">
-            </div>
-            <div class="form-field">
-              <button id="searchCustomerBtn">Search</button>
-            </div>
-          </div>
-          <p id="customerMessage" class="message"></p>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>UID</th>
-                  <th>Credits</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="customersTable">
-                <tr><td colspan="6" class="empty">
-                  Click Load Customers
-                </td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="customerProfile" class="panel-card hidden">
-          <h3>Customer Profile</h3>
-          <p id="selectedCustomerUid" class="muted"></p>
-          <p id="selectedWalletBalance" class="gold"></p>
-
-          <div class="form-grid">
-            <div class="form-field">
-              <label>Credit Amount</label>
-              <input id="creditAmount" type="number"
-                min="1" placeholder="Enter credits">
-            </div>
-            <div class="form-field">
-              <label>Reason</label>
-              <input id="creditReason"
-                placeholder="Enter reason">
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <button id="addCreditsBtn">Add Credits</button>
-            <button id="deductCreditsBtn" class="danger">
-              Deduct Credits
-            </button>
-            <button id="blockCustomerBtn" class="danger">
-              Block Customer
-            </button>
-            <button id="unblockCustomerBtn" class="success">
-              Unblock Customer
-            </button>
-          </div>
-
-          <h3 style="margin-top:22px">Wallet Transactions</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Type</th>
-                  <th>Amount</th>
-                  <th>Reason</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody id="transactionsTable">
-                <tr><td colspan="4" class="empty">No data</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3 style="margin-top:22px">Customer Orders</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody id="customerOrdersTable">
-                <tr><td colspan="4" class="empty">No data</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- CONTEST MANAGEMENT -->
-      <section id="contests" class="page">
-        <div class="page-heading">
-          <h2>Contest Management</h2>
-          <button id="newContestBtn">＋ Create Contest</button>
-        </div>
-
-        <div id="contestFormCard" class="panel-card">
-          <h3 id="contestFormTitle">Create New Contest</h3>
-
-          <input type="hidden" id="contestId">
-
-          <div class="notice">
-            FREE ENTRY ONLY. Customers will not be charged.
-            Ticket Price, if displayed, is informational only.
-            No wallet credits will be deducted for contest entry.
-          </div>
-
-          <div class="form-grid" style="margin-top:16px">
-
-            <div class="form-field">
-              <label>Contest Type</label>
-              <select id="contestType">
-                <option value="prize_poll">Prize Poll</option>
-                <option value="match">Match Contest</option>
-                <option value="giveaway">Ticket Giveaway</option>
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label>Contest Title</label>
-              <input id="contestTitle"
-                placeholder="Example: RCB Match Free Giveaway">
-            </div>
-
-            <div class="form-field full">
-              <label>Description</label>
-              <textarea id="contestDescription"
-                placeholder="Enter contest description"></textarea>
-            </div>
-
-            <div class="form-field full">
-              <label>Question</label>
-              <input id="contestQuestion"
-                placeholder="Example: Which team will win?">
-            </div>
-
-            <div class="form-field">
-              <label>Ticket Price (Display Only)</label>
-              <input id="ticketPrice" type="number"
-                min="0" value="0">
-            </div>
-
-            <div class="form-field">
-              <label>Contest Start</label>
-              <input id="contestStart" type="datetime-local">
-            </div>
-
-            <div class="form-field">
-              <label>Contest End</label>
-              <input id="contestEnd" type="datetime-local">
-            </div>
-
-            <div class="form-field">
-              <label>Contest Status</label>
-              <select id="contestStatus">
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
-            </div>
-
-            <div class="form-field full">
-              <label>Answer / Poll Options</label>
-              <div id="contestOptions"></div>
-              <button type="button" id="addOptionBtn"
-                class="secondary">＋ Add Option</button>
-            </div>
-
-            <div class="form-field full">
-              <label>Contest Theme</label>
-              <div class="theme-options">
-                <button type="button" class="theme-choice selected"
-                  data-theme="dark">Dark</button>
-                <button type="button" class="theme-choice"
-                  data-theme="gold">Gold</button>
-                <button type="button" class="theme-choice"
-                  data-theme="green">Green</button>
-                <button type="button" class="theme-choice"
-                  data-theme="red">Red</button>
-                <button type="button" class="theme-choice"
-                  data-theme="purple">Purple</button>
-                <button type="button" class="theme-choice"
-                  data-theme="light">Light</button>
-              </div>
-              <input type="hidden" id="contestTheme" value="dark">
-            </div>
-
-          </div>
-
-          <div class="form-actions">
-            <button id="saveContestBtn">Save Contest</button>
-            <button id="cancelContestBtn" class="secondary">
-              Cancel
-            </button>
-          </div>
-          <p id="contestMessage" class="message"></p>
-        </div>
-
-        <div class="panel-card">
-          <div class="page-heading">
-            <h3>All Contests</h3>
-            <button id="reloadContestsBtn" class="secondary">
-              Reload
-            </button>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Contest</th>
-                  <th>Type</th>
-                  <th>Entry</th>
-                  <th>Ticket Display</th>
-                  <th>Start</th>
-                  <th>End</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="contestsTable">
-                <tr><td colspan="8" class="empty">
-                  Loading contests...
-                </td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ADMIN ACTIVITY -->
-      <section id="audit" class="page">
-        <div class="page-heading">
-          <h2>Admin Activity</h2>
-          <button id="loadAuditBtn">Load Activity</button>
-        </div>
-
-        <div class="panel-card">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Action</th>
-                  <th>Admin</th>
-                  <th>Customer</th>
-                  <th>Details</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody id="auditTable">
-                <tr><td colspan="5" class="empty">
-                  Click Load Activity
-                </td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-    </main>
+<!-- CITY MODAL -->
+<div class="overlay" id="cityModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('cityModal')">×</button>
+    <h2>Select Your City</h2>
+    <p class="muted">Choose your city to discover movies and theatres near you.</p>
+    <input class="field" id="citySearch" placeholder="Search your city..." oninput="filterCities()">
+    <div class="city-list" id="cityList"></div>
   </div>
 </div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut,
-  EmailAuthProvider,
-  reauthenticateWithCredential
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-import {
-  getFirestore,
-  doc,
-  getDoc
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+<!-- SETTINGS MODAL -->
+<div class="overlay" id="settingsModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('settingsModal')">×</button>
+    <h2>Quick Settings</h2>
+    <p class="muted">Manage your cinema preferences.</p>
+    <button class="outline-btn" style="width:100%;margin:8px 0" onclick="closeModal('settingsModal');showPage('settingsPage')">OPEN ALL SETTINGS</button>
+    <button class="dark-btn" style="width:100%;margin:8px 0" onclick="openCityModal();closeModal('settingsModal')">CHANGE CITY</button>
+  </div>
+</div>
 
-/* FIREBASE CONFIG */
-const firebaseConfig = {
-  apiKey: "AIzaSyBV38ToxpkslzSfO37KvK4RDCFmZDI8WVo",
-  authDomain: "shuraksha-life.firebaseapp.com",
-  projectId: "shuraksha-life",
-  storageBucket: "shuraksha-life.firebasestorage.app",
-  messagingSenderId: "162801541016",
-  appId: "1:162801541016:web:d0f632dd87fca85ec795ed",
-  measurementId: "G-WH5K4XLEKN"
+<script>
+/* DEMO DATA */
+const movies=[
+ {
+  id:"m1",title:"Pushpa 2: The Rule",
+  language:"Telugu",genre:"Action · Drama",
+  duration:"3h 20m",certificate:"UA",
+  rating:"8.5",
+  description:"A powerful action drama. Select a theatre and showtime to explore available seats.",
+  poster:"https://image.tmdb.org/t/p/w500/1E5baAaEse26fej7uHcjOgEE2t2.jpg"
+ },
+ {
+  id:"m2",title:"Kantara",
+  language:"Kannada",genre:"Action · Thriller",
+  duration:"2h 28m",certificate:"UA",
+  rating:"8.2",
+  description:"Experience a gripping cinematic story on the big screen.",
+  poster:"https://image.tmdb.org/t/p/w500/6dC7ULfiutxwEAs7LjWHL2Tc7Zv.jpg"
+ },
+ {
+  id:"m3",title:"Jawan",
+  language:"Hindi",genre:"Action · Thriller",
+  duration:"2h 49m",certificate:"UA",
+  rating:"7.8",
+  description:"An action-packed movie experience. Book your favourite seats.",
+  poster:"https://image.tmdb.org/t/p/w500/jFt1gS4BG4f4f3V3c4f4b4.jpg"
+ },
+ {
+  id:"m4",title:"Interstellar",
+  language:"English",genre:"Sci-Fi · Adventure",
+  duration:"2h 49m",certificate:"UA",
+  rating:"8.7",
+  description:"A cinematic science-fiction adventure made for the big screen.",
+  poster:"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg"
+ }
+];
+
+const theatres=[
+ {id:"t1",name:"PVR Cinemas",area:"Forum Mall",address:"Koramangala, Bengaluru",rating:"4.5",shows:["10:30 AM","1:45 PM","6:30 PM","9:45 PM"]},
+ {id:"t2",name:"INOX Movies",area:"Garuda Mall",address:"Magrath Road, Bengaluru",rating:"4.3",shows:["11:00 AM","2:30 PM","6:00 PM","9:30 PM"]},
+ {id:"t3",name:"Cinepolis",area:"Royal Meenakshi Mall",address:"Bannerghatta Road, Bengaluru",rating:"4.4",shows:["10:00 AM","1:15 PM","5:15 PM","8:45 PM"]}
+];
+
+const cities=[
+ "Bengaluru","Mysuru","Mangaluru","Hubballi","Belagavi",
+ "Mumbai","Pune","Delhi","Hyderabad","Chennai","Kochi",
+ "Kolkata","Ahmedabad","Jaipur","Lucknow","Coimbatore",
+ "Vijayawada","Visakhapatnam","Thiruvananthapuram","Goa"
+];
+
+let currentMovie=null;
+let currentTheatre=null;
+let currentShow="";
+let selectedDate=0;
+let selectedSeats=[];
+let paymentMethod="upi";
+
+const seatPrices={
+ silver:180,
+ gold:250,
+ premium:350,
+ recliner:550
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const API_URL =
-  "https://autosell-demo.vercel.app/api/admin-customers";
-
-const $ = id => document.getElementById(id);
-
-let currentAdmin = null;
-let customerCache = [];
-let selectedCustomerUid = null;
-let customerPageToken = null;
-
-function message(id, text) {
-  const el = $(id);
-  if (el) el.textContent = text || "";
-}
-
-function safe(value) {
-  return String(value ?? "");
-}
-
-function escapeHTML(value) {
-  return safe(value).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
-
-/* API REQUEST */
-async function adminApi(payload) {
-  if (!currentAdmin) {
-    throw new Error("Admin login required.");
-  }
-
-  const token = await currentAdmin.getIdToken(true);
-
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + token
-    },
-    body: JSON.stringify(payload)
-  });
-
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok || result.success === false) {
-    throw new Error(
-      result.message ||
-      result.error ||
-      "API error: " + response.status
-    );
-  }
-
-  return result;
-}
-
-/* LOGIN / LOGOUT */
-$("loginBtn").addEventListener("click", async () => {
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
-
-  if (!email || !password) {
-    message("loginMessage", "Enter email and password.");
-    return;
-  }
-
-  try {
-    $("loginBtn").disabled = true;
-    message("loginMessage", "Logging in...");
-
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    message("loginMessage", error.message);
-  } finally {
-    $("loginBtn").disabled = false;
-  }
-});
-
-$("loginPassword").addEventListener("keydown", e => {
-  if (e.key === "Enter") $("loginBtn").click();
-});
-
-$("logoutBtn").addEventListener("click", async () => {
-  if (!confirm("Logout from Admin Panel?")) return;
-  await signOut(auth);
-});
-
-/* SUPER ADMIN VERIFICATION */
-async function checkAdmin(user) {
-  const snap = await getDoc(doc(db, "adminUsers", user.uid));
-
-  if (!snap.exists()) {
-    throw new Error("Admin record not found.");
-  }
-
-  const data = snap.data();
-
-  if (data.role !== "super_admin" || data.active !== true) {
-    throw new Error("Super Admin access denied.");
-  }
-
-  currentAdmin = user;
-
-  $("loginScreen").style.display = "none";
-  $("adminApp").style.display = "block";
-  $("adminEmailLabel").textContent = user.email || "";
-
-  message("loginMessage", "");
-  message("dashboardMessage", "Super Admin verified successfully.");
-
-  await loadCustomers();
-  await loadDashboard();
-}
-
-onAuthStateChanged(auth, async user => {
-  if (!user) {
-    currentAdmin = null;
-    $("adminApp").style.display = "none";
-    $("loginScreen").style.display = "flex";
-    return;
-  }
-
-  try {
-    message("loginMessage", "Verifying Admin...");
-    await checkAdmin(user);
-  } catch (error) {
-    currentAdmin = null;
-    await signOut(auth);
-    $("adminApp").style.display = "none";
-    $("loginScreen").style.display = "flex";
-    message("loginMessage", error.message);
-  }
-});
-
 /* NAVIGATION */
-document.querySelectorAll(".nav-btn").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".nav-btn")
-      .forEach(b => b.classList.remove("active"));
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 
-    document.querySelectorAll(".page")
-      .forEach(p => p.classList.remove("active"));
+function scrollToMovies(){
+ showPage("homePage");
+ document.getElementById("movieGrid").scrollIntoView({behavior:"smooth"});
+}
 
-    button.classList.add("active");
+/* MOVIES */
+function renderMovies(){
+ const q=(document.getElementById("movieSearch")?.value||"").toLowerCase();
+ const filtered=movies.filter(m=>m.title.toLowerCase().includes(q));
+ document.getElementById("movieGrid").innerHTML=filtered.map(m=>`
+  <div class="movie-card" onclick="openMovie('${m.id}')">
+   <img src="${m.poster}" alt="${m.title}" onerror="this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500'">
+   <div class="movie-info">
+    <h3>${m.title}</h3>
+    <p>${m.language} · ${m.duration}</p>
+    <span class="tag">★ ${m.rating} · ${m.certificate}</span>
+   </div>
+  </div>
+ `).join("");
+}
 
-    const page = $(button.dataset.page);
-    if (page) page.classList.add("active");
+function openMovie(id){
+ currentMovie=movies.find(m=>m.id===id);
+ if(!currentMovie)return;
+ document.getElementById("detailPoster").src=currentMovie.poster;
+ document.getElementById("detailTitle").textContent=currentMovie.title;
+ document.getElementById("detailMeta").textContent=
+  `${currentMovie.language} · ${currentMovie.genre} · ${currentMovie.duration} · ${currentMovie.certificate}`;
+ document.getElementById("detailDescription").textContent=currentMovie.description;
+ renderDates();
+ renderTheatres();
+ showPage("moviePage");
+}
 
-    if (button.dataset.page === "customers") {
-      loadCustomers();
-    }
+/* DATES */
+function renderDates(){
+ const box=document.getElementById("dateList");
+ box.innerHTML="";
+ for(let i=0;i<5;i++){
+  const d=new Date();d.setDate(d.getDate()+i);
+  const label=d.toLocaleDateString("en-IN",{weekday:"short"});
+  const day=d.getDate();
+  const month=d.toLocaleDateString("en-IN",{month:"short"});
+  const b=document.createElement("button");
+  b.className="date-btn"+(i===selectedDate?" selected":"");
+  b.innerHTML=`${label}<br><b>${day}</b><br>${month}`;
+  b.onclick=()=>{selectedDate=i;renderDates();};
+  box.appendChild(b);
+ }
+}
 
-    if (button.dataset.page === "contests") {
-      document.dispatchEvent(new Event("admin-contests-open"));
-    }
+/* THEATRES */
+function renderTheatres(){
+ document.getElementById("theatreList").innerHTML=theatres.map(t=>`
+  <div class="theatre-card">
+   <div class="theatre-head">
+    <div>
+     <h3>${t.name}</h3>
+     <div class="muted">${t.area} · ${t.address}</div>
+     <p class="gold-text">★ ${t.rating}</p>
+    </div>
+    <span class="tag">AVAILABLE SHOWS</span>
+   </div>
+   <div class="showtimes">
+    ${t.shows.map(s=>`<button class="showtime" onclick="selectShow('${t.id}','${s}')">${s}</button>`).join("")}
+   </div>
+  </div>
+ `).join("");
+}
 
-    if (button.dataset.page === "audit") {
-      loadAudit();
-    }
-  });
+function goToTheatres(){
+ document.getElementById("theatreList").scrollIntoView({behavior:"smooth"});
+}
+
+function selectShow(theatreId,show){
+ currentTheatre=theatres.find(t=>t.id===theatreId);
+ currentShow=show;
+ selectedSeats=[];
+ document.getElementById("seatTheatreName").textContent=currentTheatre.name;
+ document.getElementById("seatShowInfo").textContent=
+  `${currentMovie.title} · ${currentShow} · ${currentTheatre.area}`;
+ renderSeatLayout();
+ showPage("seatPage");
+}
+
+/* PREMIUM SEAT LAYOUT */
+const bookedSeats=["A3","A4","B6","C2","C3","D8","E5","F7","G4"];
+const seatRows=[
+ {row:"A",category:"silver",label:"SILVER · ₹180"},
+ {row:"B",category:"silver",label:"SILVER · ₹180"},
+ {row:"C",category:"gold",label:"GOLD · ₹250"},
+ {row:"D",category:"gold",label:"GOLD · ₹250"},
+ {row:"E",category:"premium",label:"PREMIUM · ₹350"},
+ {row:"F",category:"premium",label:"PREMIUM · ₹350"},
+ {row:"G",category:"recliner",label:"RECLINER · ₹550"}
+];
+
+function renderSeatLayout(){
+ const container=document.getElementById("seatLayout");
+ container.innerHTML=seatRows.map(section=>{
+  let rowHTML="";
+  for(let n=1;n<=10;n++){
+   const id=section.row+n;
+   const booked=bookedSeats.includes(id);
+   const selected=selectedSeats.includes(id);
+   const cls=booked?"booked":selected?"selected":"available";
+   rowHTML+=`<button class="seat ${section.category} ${cls}"
+    ${booked?"disabled":""}
+    onclick="toggleSeat('${id}','${section.category}')"
+    title="${id} · ₹${seatPrices[section.category]}">${n}</button>`;
+   if(n===5)rowHTML+='<span class="seat-gap"></span>';
+  }
+  return `
+   <div class="seat-section">
+    <div class="category-label"><span>${section.label}</span><span>ROW ${section.row}</span></div>
+    <div class="seat-row"><span class="row-label">${section.row}</span>${rowHTML}</div>
+   </div>
+  `;
+ }).join("");
+ updateSeatTotal();
+}
+
+function toggleSeat(id,category){
+ if(selectedSeats.includes(id)){
+  selectedSeats=selectedSeats.filter(s=>s!==id);
+ }else{
+  if(selectedSeats.length>=8){
+   alert("Maximum 8 seats per booking in this demo.");
+   return;
+  }
+  selectedSeats.push(id);
+ }
+ renderSeatLayout();
+}
+
+function getCategory(seat){
+ return seatRows.find(r=>r.row===seat[0]).category;
+}
+
+function getSeatAmount(){
+ return selectedSeats.reduce((sum,s)=>sum+seatPrices[getCategory(s)],0);
+}
+
+function updateSeatTotal(){
+ const total=getSeatAmount();
+ document.getElementById("seatTotal").textContent="₹"+total;
+ document.getElementById("seatCount").textContent=
+  selectedSeats.length?selectedSeats.join(", ")+" · "+selectedSeats.length+" seat(s) selected":"No seats selected";
+ document.getElementById("bookSeatsBtn").disabled=selectedSeats.length===0;
+}
+
+/* DIRECT TO PAYMENT */
+function goToPayment(){
+ if(!selectedSeats.length){
+  alert("Please select your seats first.");
+  return;
+ }
+ const base=getSeatAmount();
+ const convenience=Math.round(base*.05);
+ const tax=Math.round(convenience*.18);
+ const total=base+convenience+tax;
+
+ document.getElementById("paymentMovie").textContent=currentMovie.title;
+ document.getElementById("paymentTheatre").textContent=currentTheatre.name+" · "+currentShow;
+ document.getElementById("paymentSeats").textContent="Seats: "+selectedSeats.join(", ");
+ document.getElementById("ticketAmount").textContent="₹"+base;
+ document.getElementById("convenienceAmount").textContent="₹"+convenience;
+ document.getElementById("taxAmount").textContent="₹"+tax;
+ document.getElementById("grandTotal").textContent="₹"+total;
+
+ showPage("paymentPage");
+}
+
+function selectPayment(method,element){
+ paymentMethod=method;
+ document.querySelectorAll(".payment-option").forEach(x=>x.classList.remove("active"));
+ element.classList.add("active");
+ element.querySelector("input").checked=true;
+
+ const area=document.getElementById("paymentInputArea");
+ if(method==="upi"){
+  area.innerHTML='<label class="muted">UPI ID (Demo)</label><input class="field" id="upiInput" placeholder="example@upi">';
+ }else if(method==="card"){
+  area.innerHTML='<label class="muted">Card Number (Demo)</label><input class="field" placeholder="XXXX XXXX XXXX XXXX"><p class="muted">Card details are not submitted in this demo.</p>';
+ }else{
+  area.innerHTML='<p class="muted">You would be redirected to your bank through a payment gateway in the live version.</p>';
+ }
+}
+
+/* DEMO PAYMENT */
+function payNow(){
+ const base=getSeatAmount();
+ const convenience=Math.round(base*.05);
+ const tax=Math.round(convenience*.18);
+ const total=base+convenience+tax;
+
+ // DEMO ONLY: this does not contact a payment provider.
+ // Never use this function to confirm real bookings.
+ const id="GS-DEMO-"+Date.now().toString().slice(-8);
+
+ document.getElementById("ticketId").textContent=id;
+ document.getElementById("ticketMovie").textContent=currentMovie.title;
+ document.getElementById("ticketTheatre").textContent=currentTheatre.name;
+ document.getElementById("ticketShow").textContent=currentShow;
+ document.getElementById("ticketSeats").textContent=selectedSeats.join(", ");
+ document.getElementById("ticketAmount").textContent="₹"+total;
+
+ showPage("ticketPage");
+}
+
+/* CITY SELECTOR */
+function openCityModal(){
+ document.getElementById("cityModal").style.display="flex";
+ document.getElementById("citySearch").value="";
+ filterCities();
+}
+function filterCities(){
+ const q=document.getElementById("citySearch").value.toLowerCase();
+ const found=cities.filter(c=>c.toLowerCase().includes(q));
+ document.getElementById("cityList").innerHTML=found.length?
+  found.map(c=>`<button class="city-option" onclick="selectCity('${c}')">📍 ${c}</button>`).join("")
+  :'<p class="muted">No city found.</p>';
+}
+function selectCity(city){
+ document.getElementById("cityName").textContent=city;
+ localStorage.setItem("gs_city",city);
+ closeModal("cityModal");
+}
+
+/* SETTINGS */
+function openSettings(){
+ document.getElementById("settingsModal").style.display="flex";
+}
+function saveSettings(){
+ const settings={
+  language:document.getElementById("languageSetting").value,
+  notifications:document.getElementById("notificationSetting").value,
+  seatPreference:document.getElementById("seatPreference").value
+ };
+ localStorage.setItem("gs_settings",JSON.stringify(settings));
+ alert("Settings saved on this device.");
+}
+function closeModal(id){
+ document.getElementById(id).style.display="none";
+}
+
+/* STARTUP */
+const savedCity=localStorage.getItem("gs_city");
+if(savedCity)document.getElementById("cityName").textContent=savedCity;
+
+renderMovies();
+
+document.querySelectorAll(".overlay").forEach(overlay=>{
+ overlay.addEventListener("click",e=>{
+  if(e.target===overlay)overlay.style.display="none";
+ });
 });
-
-/* CUSTOMER LOADING */
-async function loadCustomers() {
-  if (!currentAdmin) return;
-
-  $("customersTable").innerHTML =
-    '<tr><td colspan="6" class="empty">Loading customers...</td></tr>';
-
-  message("customerMessage", "Loading customers...");
-
-  try {
-    const result = await adminApi({
-      action: "list",
-      pageToken: null
-    });
-
-    customerCache = result.customers || [];
-    customerPageToken = result.nextPageToken || null;
-
-    renderCustomers(customerCache);
-
-    message(
-      "customerMessage",
-      customerCache.length + " customer(s) loaded."
-    );
-  } catch (error) {
-    message("customerMessage", "Error: " + error.message);
-    $("customersTable").innerHTML =
-      '<tr><td colspan="6" class="empty">Could not load customers.</td></tr>';
-  }
-}
-
-function renderCustomers(customers) {
-  const tbody = $("customersTable");
-  tbody.replaceChildren();
-
-  if (!customers.length) {
-    tbody.innerHTML =
-      '<tr><td colspan="6" class="empty">No customers found.</td></tr>';
-    return;
-  }
-
-  customers.forEach(customer => {
-    const tr = document.createElement("tr");
-
-    const name = document.createElement("td");
-    name.textContent = customer.name || "-";
-
-    const email = document.createElement("td");
-    email.textContent = customer.email || "-";
-
-    const uid = document.createElement("td");
-    uid.textContent = customer.uid || "-";
-
-    const balance = document.createElement("td");
-    balance.textContent = customer.balance ?? 0;
-
-    const status = document.createElement("td");
-    status.textContent =
-      customer.disabled || customer.blocked ? "Blocked" : "Active";
-
-    const action = document.createElement("td");
-    const viewBtn = document.createElement("button");
-    viewBtn.className = "small-btn";
-    viewBtn.textContent = "Manage";
-    viewBtn.addEventListener("click", () => {
-      viewCustomer(customer.uid);
-    });
-
-    action.appendChild(viewBtn);
-    tr.append(name, email, uid, balance, status, action);
-    tbody.appendChild(tr);
-  });
-}
-
-$("loadCustomersBtn").addEventListener("click", loadCustomers);
-
-$("searchCustomerBtn").addEventListener("click", () => {
-  const q = $("customerSearch").value.trim().toLowerCase();
-
-  const filtered = customerCache.filter(c =>
-    safe(c.name).toLowerCase().includes(q) ||
-    safe(c.email).toLowerCase().includes(q) ||
-    safe(c.uid).toLowerCase().includes(q)
-  );
-
-  renderCustomers(filtered);
-});
-
-$("customerSearch").addEventListener("keydown", e => {
-  if (e.key === "Enter") $("searchCustomerBtn").click();
-});
-
-/* CUSTOMER DETAILS */
-async function viewCustomer(uid) {
-  if (!uid) return;
-
-  selectedCustomerUid = uid;
-  $("customerProfile").classList.remove("hidden");
-
-  $("selectedCustomerUid").textContent = "UID: " + uid;
-  $("selectedWalletBalance").textContent = "Loading customer details...";
-
-  $("transactionsTable").innerHTML =
-    '<tr><td colspan="4" class="empty">Loading...</td></tr>';
-
-  $("customerOrdersTable").innerHTML =
-    '<tr><td colspan="4" class="empty">Loading...</td></tr>';
-
-  try {
-    const result = await adminApi({
-      action: "getCustomer",
-      uid
-    });
-
-    const customer = result.customer || {};
-
-    $("selectedCustomerUid").textContent =
-      "Name: " + (customer.name || "-") +
-      " | Email: " + (customer.email || "-") +
-      " | UID: " + uid;
-
-    $("selectedWalletBalance").textContent =
-      "Available Credits: " + (customer.balance ?? 0);
-
-    renderTransactions(result.transactions || []);
-    renderCustomerOrders(result.orders || []);
-
-    const blocked = customer.disabled || customer.blocked;
-
-    $("blockCustomerBtn").style.display = blocked ? "none" : "inline-block";
-    $("unblockCustomerBtn").style.display = blocked ? "inline-block" : "none";
-
-  } catch (error) {
-    $("selectedWalletBalance").textContent =
-      "Customer details error: " + error.message;
-  }
-}
-
-function renderTransactions(items) {
-  const tbody = $("transactionsTable");
-  tbody.replaceChildren();
-
-  if (!items.length) {
-    tbody.innerHTML =
-      '<tr><td colspan="4" class="empty">No transactions found.</td></tr>';
-    return;
-  }
-
-  items.forEach(item => {
-    const tr = document.createElement("tr");
-
-    [
-      item.type || "-",
-      item.amount ?? item.credits ?? "-",
-      item.reason || "-",
-      item.createdAt || "-"
-    ].forEach(value => {
-      const td = document.createElement("td");
-      td.textContent = safe(value);
-      tr.appendChild(td);
-    });
-
-    tbody.appendChild(tr);
-  });
-}
-
-function renderCustomerOrders(items) {
-  const tbody = $("customerOrdersTable");
-  tbody.replaceChildren();
-
-  if (!items.length) {
-    tbody.innerHTML =
-      '<tr><td colspan="4" class="empty">No orders found.</td></tr>';
-    return;
-  }
-
-  items.forEach(item => {
-    const tr = document.createElement("tr");
-
-    [
-      item.productName || item.name || "-",
-      item.amount ?? item.price ?? "-",
-      item.status || "-",
-      item.createdAt || "-"
-    ].forEach(value => {
-      const td = document.createElement("td");
-      td.textContent = safe(value);
-      tr.appendChild(td);
-    });
-
-    tbody.appendChild(tr);
-  });
-}
-
-/* SECURITY RE-AUTHENTICATION */
-async function verifySuperAdmin() {
-  if (!currentAdmin || !currentAdmin.email) {
-    throw new Error("Super Admin login required.");
-  }
-
-  const password = prompt(
-    "Security Verification: Enter Super Admin password."
-  );
-
-  if (!password) {
-    throw new Error("Security verification cancelled.");
-  }
-
-  const credential = EmailAuthProvider.credential(
-    currentAdmin.email,
-    password
-  );
-
-  await reauthenticateWithCredential(currentAdmin, credential);
-  await currentAdmin.getIdToken(true);
-}
-
-/* ADD / DEDUCT CREDITS */
-async function updateCredits(operation) {
-  const uid = selectedCustomerUid;
-
-  if (!uid) {
-    alert("Select a customer first.");
-    return;
-  }
-
-  const amount = Number($("creditAmount").value);
-  const reason = $("creditReason").value.trim();
-
-  if (!Number.isSafeInteger(amount) || amount <= 0) {
-    alert("Enter a valid whole number of credits.");
-    return;
-  }
-
-  if (reason.length < 3) {
-    alert("Enter a reason (minimum 3 characters).");
-    return;
-  }
-
-  const signedAmount = operation === "add" ? amount : -amount;
-
-  if (!confirm(
-    (operation === "add" ? "ADD " : "DEDUCT ") +
-    amount + " credits?"
-  )) return;
-
-  try {
-    $("addCreditsBtn").disabled = true;
-    $("deductCreditsBtn").disabled = true;
-
-    await verifySuperAdmin();
-
-    const result = await adminApi({
-      action: "updateCredits",
-      uid,
-      amount: signedAmount,
-      reason
-    });
-
-    if (result.success !== true) {
-      throw new Error(result.message || "Credit update failed.");
-    }
-
-    alert(
-      "Credits updated successfully.\n" +
-      "Old Balance: " + result.oldBalance +
-      "\nNew Balance: " + result.newBalance
-    );
-
-    $("creditAmount").value = "";
-    $("creditReason").value = "";
-
-    await loadCustomers();
-    await viewCustomer(uid);
-    await loadAudit();
-
-  } catch (error) {
-    alert("Credit update failed: " + error.message);
-  } finally {
-    $("addCreditsBtn").disabled = false;
-    $("deductCreditsBtn").disabled = false;
-  }
-}
-
-$("addCreditsBtn").addEventListener("click", () => updateCredits("add"));
-$("deductCreditsBtn").addEventListener("click", () => updateCredits("deduct"));
-
-/* BLOCK / UNBLOCK */
-async function setCustomerBlocked(blocked) {
-  const uid = selectedCustomerUid;
-  if (!uid) return;
-
-  if (!confirm(blocked ? "Block this customer?" : "Unblock this customer?")) {
-    return;
-  }
-
-  try {
-    await verifySuperAdmin();
-
-    const result = await adminApi({
-      action: blocked ? "blockCustomer" : "unblockCustomer",
-      uid
-    });
-
-    if (result.success !== true) {
-      throw new Error(result.message || "Customer status update failed.");
-    }
-
-    alert(blocked ? "Customer blocked." : "Customer unblocked.");
-
-    await loadCustomers();
-    await viewCustomer(uid);
-    await loadAudit();
-
-  } catch (error) {
-    alert(error.message);
-  }
-}
-
-$("blockCustomerBtn").addEventListener("click", () => {
-  setCustomerBlocked(true);
-});
-
-$("unblockCustomerBtn").addEventListener("click", () => {
-  setCustomerBlocked(false);
-});
-
-/* AUDIT RECORDS */
-async function loadAudit() {
-  if (!currentAdmin) return;
-
-  $("auditTable").innerHTML =
-    '<tr><td colspan="5" class="empty">Loading...</td></tr>';
-
-  try {
-    const result = await adminApi({ action: "audit" });
-    const records = result.records || [];
-
-    const tbody = $("auditTable");
-    tbody.replaceChildren();
-
-    if (!records.length) {
-      tbody.innerHTML =
-        '<tr><td colspan="5" class="empty">No activity records.</td></tr>';
-      return;
-    }
-
-    records.forEach(record => {
-      const tr = document.createElement("tr");
-
-      [
-        record.operation || record.action || "-",
-        record.adminUid || "-",
-        record.customerUid || "-",
-        record.reason || record.details || "-",
-        record.createdAt || "-"
-      ].forEach(value => {
-        const td = document.createElement("td");
-        td.textContent = safe(value);
-        tr.appendChild(td);
-      });
-
-      tbody.appendChild(tr);
-    });
-
-  } catch (error) {
-    $("auditTable").innerHTML =
-      '<tr><td colspan="5" class="empty">' +
-      escapeHTML(error.message) +
-      '</td></tr>';
-  }
-}
-
-$("loadAuditBtn").addEventListener("click", loadAudit);
-
-/* DASHBOARD */
-async function loadDashboard() {
-  if (!currentAdmin) return;
-
-  try {
-    const result = await adminApi({
-      action: "list",
-      pageToken: null
-    });
-
-    const customers = result.customers || [];
-
-    $("totalCustomers").textContent =
-      result.totalCustomers ?? customers.length;
-
-    $("totalCredits").textContent =
-      result.totalCredits ?? customers.reduce(
-        (sum, c) => sum + Number(c.balance || 0), 0
-      );
-
-  } catch (error) {
-    message("dashboardMessage", "Dashboard: " + error.message);
-  }
-}
-
-$("refreshDashboard").addEventListener("click", async () => {
-  await loadDashboard();
-  await loadCustomers();
-});
-
-/* INITIAL BUTTON VISIBILITY */
-$("unblockCustomerBtn").style.display = "none";
-
-</script>
-<script type="module">
-import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {
-  getFirestore,
-  collection,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  serverTimestamp,
-  Timestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-const app = getApp();
-const auth = getAuth(app);
-const db = getFirestore(app);
-const $ = id => document.getElementById(id);
-
-let contestUnsubscribe = null;
-let contestItems = [];
-let selectedContestTheme = "dark";
-
-function contestMessage(text) {
-  $("contestMessage").textContent = text || "";
-}
-
-function contestDateValue(value) {
-  if (!value) return "";
-  const date = value.toDate ? value.toDate() : new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 16);
-}
-
-function contestDateText(value) {
-  if (!value) return "-";
-  const date = value.toDate ? value.toDate() : new Date(value);
-  if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleString("en-IN");
-}
-
-function addContestOption(value = "") {
-  const row = document.createElement("div");
-  row.className = "option-row";
-
-  const input = document.createElement("input");
-  input.className = "contest-option-input";
-  input.placeholder = "Enter option";
-  input.value = value;
-
-  const remove = document.createElement("button");
-  remove.type = "button";
-  remove.className = "danger";
-  remove.textContent = "Remove";
-  remove.addEventListener("click", () => row.remove());
-
-  row.append(input, remove);
-  $("contestOptions").appendChild(row);
-}
-
-$("addOptionBtn").addEventListener("click", () => addContestOption());
-
-document.querySelectorAll(".theme-choice").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".theme-choice")
-      .forEach(item => item.classList.remove("selected"));
-
-    button.classList.add("selected");
-    selectedContestTheme = button.dataset.theme;
-    $("contestTheme").value = selectedContestTheme;
-  });
-});
-
-function resetContestForm() {
-  $("contestId").value = "";
-  $("contestTitle").value = "";
-  $("contestType").value = "prize_poll";
-  $("contestDescription").value = "";
-  $("contestQuestion").value = "";
-  $("ticketPrice").value = "0";
-  $("contestStart").value = "";
-  $("contestEnd").value = "";
-  $("contestStatus").value = "active";
-  $("contestOptions").replaceChildren();
-  addContestOption();
-  addContestOption();
-
-  selectedContestTheme = "dark";
-  $("contestTheme").value = "dark";
-
-  document.querySelectorAll(".theme-choice")
-    .forEach(item => item.classList.toggle(
-      "selected",
-      item.dataset.theme === "dark"
-    ));
-
-  $("contestFormTitle").textContent = "Create New Contest";
-  $("saveContestBtn").textContent = "Save Contest";
-}
-
-$("newContestBtn").addEventListener("click", () => {
-  resetContestForm();
-  $("contestFormCard").style.display = "block";
-  $("contestFormCard").scrollIntoView({ behavior: "smooth" });
-});
-
-$("cancelContestBtn").addEventListener("click", () => {
-  $("contestFormCard").style.display = "none";
-  contestMessage("");
-});
-
-function collectContestData() {
-  const title = $("contestTitle").value.trim();
-  const description = $("contestDescription").value.trim();
-  const question = $("contestQuestion").value.trim();
-
-  const startValue = $("contestStart").value;
-  const endValue = $("contestEnd").value;
-
-  const startDate = startValue ? new Date(startValue) : null;
-  const endDate = endValue ? new Date(endValue) : null;
-
-  const options = [
-    ...document.querySelectorAll(".contest-option-input")
-  ].map(input => input.value.trim()).filter(Boolean);
-
-  if (title.length < 3) {
-    throw new Error("Enter a contest title.");
-  }
-
-  if (!description) {
-    throw new Error("Enter contest description.");
-  }
-
-  if (!question) {
-    throw new Error("Enter the poll question.");
-  }
-
-  if (options.length < 2) {
-    throw new Error("Add at least two poll options.");
-  }
-
-  if (!startDate || Number.isNaN(startDate.getTime())) {
-    throw new Error("Select a valid start date.");
-  }
-
-  if (!endDate || Number.isNaN(endDate.getTime())) {
-    throw new Error("Select a valid end date.");
-  }
-
-  if (endDate <= startDate) {
-    throw new Error("End date must be after start date.");
-  }
-
-  // Free entry is enforced. No paid entry or wallet deduction.
-  const ticketPrice = Number($("ticketPrice").value || 0);
-
-  if (ticketPrice !== 0) {
-    throw new Error("Free contests must have ticket price ₹0.");
-  }
-
-  return {
-    title,
-    type: $("contestType").value,
-    description,
-    question,
-    entryType: "free",
-    entryFee: 0,
-    ticketPrice: 0,
-    options,
-    startAt: Timestamp.fromDate(startDate),
-    endAt: Timestamp.fromDate(endDate),
-    status: $("contestStatus").value,
-    theme: selectedContestTheme,
-    updatedAt: serverTimestamp()
-  };
-}
-
-/* CREATE / UPDATE */
-$("saveContestBtn").addEventListener("click", async () => {
-  if (!auth.currentUser) {
-    contestMessage("Please login again.");
-    return;
-  }
-
-  try {
-    $("saveContestBtn").disabled = true;
-    contestMessage("Saving contest...");
-
-    const data = collectContestData();
-    const contestId = $("contestId").value;
-
-    if (contestId) {
-      await updateDoc(doc(db, "contests", contestId), data);
-      contestMessage("Contest updated successfully.");
-    } else {
-      data.createdAt = serverTimestamp();
-      data.createdBy = auth.currentUser.uid;
-      await addDoc(collection(db, "contests"), data);
-      contestMessage("Contest created successfully.");
-    }
-
-    $("contestFormCard").style.display = "none";
-    resetContestForm();
-
-  } catch (error) {
-    contestMessage("Error: " + error.message);
-  } finally {
-    $("saveContestBtn").disabled = false;
-  }
-});
-
-/* EDIT */
-function editContest(item) {
-  $("contestId").value = item.id;
-  $("contestTitle").value = item.title || "";
-  $("contestType").value = item.type || "prize_poll";
-  $("contestDescription").value = item.description || "";
-  $("contestQuestion").value = item.question || "";
-  $("ticketPrice").value = "0";
-  $("contestStart").value = contestDateValue(item.startAt);
-  $("contestEnd").value = contestDateValue(item.endAt);
-  $("contestStatus").value = item.status || "active";
-
-  $("contestOptions").replaceChildren();
-  (item.options || []).forEach(option => addContestOption(option));
-
-  selectedContestTheme = item.theme || "dark";
-  $("contestTheme").value = selectedContestTheme;
-
-  document.querySelectorAll(".theme-choice")
-    .forEach(button => button.classList.toggle(
-      "selected",
-      button.dataset.theme === selectedContestTheme
-    ));
-
-  $("contestFormTitle").textContent = "Edit Contest";
-  $("saveContestBtn").textContent = "Update Contest";
-  $("contestFormCard").style.display = "block";
-  $("contestFormCard").scrollIntoView({ behavior: "smooth" });
-}
-
-/* DELETE */
-async function removeContest(item) {
-  if (!confirm("Delete this contest permanently?")) return;
-
-  try {
-    await deleteDoc(doc(db, "contests", item.id));
-    contestMessage("Contest deleted.");
-  } catch (error) {
-    alert("Delete failed: " + error.message);
-  }
-}
-
-/* REAL-TIME CONTEST LIST */
-function renderContests(items) {
-  const tbody = $("contestsTable");
-  tbody.replaceChildren();
-
-  $("totalContests").textContent = items.length;
-
-  const activeCount = items.filter(item =>
-    item.status === "active" &&
-    item.endAt &&
-    (item.endAt.toDate ? item.endAt.toDate() : new Date(item.endAt)) > new Date()
-  ).length;
-
-  $("activeContests").textContent = activeCount;
-
-  if (!items.length) {
-    tbody.innerHTML =
-      '<tr><td colspan="8" class="empty">No contests created yet.</td></tr>';
-    return;
-  }
-
-  items.forEach(item => {
-    const tr = document.createElement("tr");
-
-    const title = document.createElement("td");
-    title.textContent = item.title || "-";
-
-    const type = document.createElement("td");
-    type.textContent = item.type || "-";
-
-    const entry = document.createElement("td");
-    entry.textContent = "FREE";
-
-    const ticket = document.createElement("td");
-    ticket.textContent = "₹0";
-
-    const start = document.createElement("td");
-    start.textContent = contestDateText(item.startAt);
-
-    const end = document.createElement("td");
-    end.textContent = contestDateText(item.endAt);
-
-    const status = document.createElement("td");
-    status.textContent = item.status || "-";
-    status.className = "status " +
-      (item.status === "active" ? "live" : "ended");
-
-    const actions = document.createElement("td");
-
-    const edit = document.createElement("button");
-    edit.className = "small-btn secondary";
-    edit.textContent = "Edit";
-    edit.addEventListener("click", () => editContest(item));
-
-    const del = document.createElement("button");
-    del.className = "small-btn danger";
-    del.textContent = "Delete";
-    del.addEventListener("click", () => removeContest(item));
-
-    actions.append(edit, del);
-    tr.append(title, type, entry, ticket, start, end, status, actions);
-    tbody.appendChild(tr);
-  });
-}
-
-function startContestListener() {
-  if (contestUnsubscribe) return;
-
-  contestUnsubscribe = onSnapshot(
-    collection(db, "contests"),
-    snapshot => {
-      contestItems = snapshot.docs.map(item => ({
-        id: item.id,
-        ...item.data()
-      }));
-
-      contestItems.sort((a, b) => {
-        const aTime = a.startAt?.toMillis
-          ? a.startAt.toMillis() : 0;
-        const bTime = b.startAt?.toMillis
-          ? b.startAt.toMillis() : 0;
-        return bTime - aTime;
-      });
-
-      renderContests(contestItems);
-    },
-    error => {
-      contestMessage("Contest loading error: " + error.message);
-    }
-  );
-}
-
-$("reloadContestsBtn").addEventListener("click", () => {
-  if (contestUnsubscribe) {
-    contestUnsubscribe();
-    contestUnsubscribe = null;
-  }
-  startContestListener();
-});
-
-document.addEventListener("admin-contests-open", startContestListener);
-
-onSnapshot(
-  collection(db, "contests"),
-  snapshot => {
-    contestItems = snapshot.docs.map(item => ({
-      id: item.id,
-      ...item.data()
-    }));
-    renderContests(contestItems);
-  },
-  error => contestMessage("Contest listener: " + error.message)
-);
-
-resetContestForm();
 </script>
 </body>
 </html>
